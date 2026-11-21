@@ -1,0 +1,1387 @@
+[
+ {
+  "slug": "amity-university-noida",
+  "name": "Amity University Uttar Pradesh, Noida",
+  "shortName": "Amity Noida",
+  "category": "ncr-private",
+  "ownership": "Private",
+  "city": "Noida",
+  "state": "Uttar Pradesh",
+  "address": "Noida, Uttar Pradesh",
+  "affiliation": "State private university (Uttar Pradesh)",
+  "approvals": [],
+  "website": "https://noida.amity.edu/",
+  "programmes": [
+   {
+    "name": "Engineering programmes",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "Management programmes",
+    "dept": "Management",
+    "level": "PG"
+   },
+   {
+    "name": "Law programmes",
+    "dept": "Law",
+    "level": "UG"
+   },
+   {
+    "name": "Computer Science / IT programmes",
+    "dept": "Computer Applications & IT",
+    "level": "UG"
+   }
+  ],
+  "approxFee": null,
+  "about": "Amity University Uttar Pradesh has its Noida campus as its flagship centre. The official page highlights disciplines such as engineering, management, computer science, law, nursing, fashion and design. Specific programme lists should be checked on the campus website.",
+  "highlights": [
+   "Noida campus of Amity University",
+   "Disciplines include engineering, management, IT, law, nursing and design",
+   "International accreditation claims listed on the Amity site"
+  ],
+  "contact": {
+   "phone": "0120-2445252"
+  },
+  "sources": [
+   "https://www.amity.edu/"
+  ],
+  "verified": false
+ },
+ {
+  "slug": "sharda-university",
+  "name": "Sharda University",
+  "shortName": "Sharda",
+  "category": "ncr-private",
+  "ownership": "Private",
+  "city": "Greater Noida",
+  "state": "Uttar Pradesh",
+  "address": "Plot No. 32-34, Knowledge Park III, Greater Noida, Uttar Pradesh 201310",
+  "affiliation": "State private university (Uttar Pradesh)",
+  "approvals": [
+   "NAAC A+"
+  ],
+  "website": "https://www.sharda.ac.in/",
+  "programmes": [
+   {
+    "name": "Engineering (Computing Science & Engineering)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "Business Studies programmes",
+    "dept": "Management",
+    "level": "UG"
+   },
+   {
+    "name": "Law programmes",
+    "dept": "Law",
+    "level": "UG"
+   },
+   {
+    "name": "Medical Sciences, Dental, Pharmacy and Nursing programmes",
+    "dept": "Medical & Allied Sciences",
+    "level": "UG"
+   },
+   {
+    "name": "BCA / BCA (AIML)",
+    "dept": "Computer Applications & IT",
+    "level": "UG"
+   },
+   {
+    "name": "Ph.D.",
+    "dept": "Other",
+    "level": "PhD"
+   }
+  ],
+  "approxFee": null,
+  "about": "Sharda University is a private university in Knowledge Park III, Greater Noida. It runs schools of engineering, business, law, medical sciences, dental sciences, pharmacy and nursing, and also offers doctoral programmes.",
+  "highlights": [
+   "NAAC A+ accredited",
+   "NIRF University rank 87 as stated on its site",
+   "Schools of medicine, dental, pharmacy, nursing, law and business"
+  ],
+  "contact": {
+   "phone": "+91-120-4570000"
+  },
+  "sources": [
+   "https://www.sharda.ac.in/"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "galgotias-university",
+  "name": "Galgotias University",
+  "shortName": "Galgotias",
+  "category": "ncr-private",
+  "ownership": "Private",
+  "city": "Greater Noida",
+  "state": "Uttar Pradesh",
+  "address": "Plot No. 2, Sector 17-A, Yamuna Expressway, Opposite Buddha International Circuit, Greater Noida, Gautam Buddh Nagar, Uttar Pradesh 203201",
+  "affiliation": "State private university (Uttar Pradesh)",
+  "approvals": [
+   "UGC recognised",
+   "NAAC A+",
+   "BCI, PCI, INC, NCTE as applicable"
+  ],
+  "website": "https://galgotiasuniversity.edu.in/",
+  "programmes": [
+   {
+    "name": "Computer Science & Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "Management programmes",
+    "dept": "Management",
+    "level": "UG"
+   },
+   {
+    "name": "Law programmes",
+    "dept": "Law",
+    "level": "UG"
+   },
+   {
+    "name": "B.Pharm",
+    "dept": "Medical & Allied Sciences",
+    "level": "UG"
+   },
+   {
+    "name": "Nursing and Health Sciences",
+    "dept": "Medical & Allied Sciences",
+    "level": "UG"
+   },
+   {
+    "name": "Design and Media programmes",
+    "dept": "Design & Architecture",
+    "level": "UG"
+   },
+   {
+    "name": "Ph.D.",
+    "dept": "Other",
+    "level": "PhD"
+   }
+  ],
+  "approxFee": null,
+  "about": "Galgotias University is a UGC-recognised private university on the Yamuna Expressway in Greater Noida. It offers undergraduate, postgraduate, diploma and doctoral programmes in engineering, management, law, pharmacy, nursing, design and more.",
+  "highlights": [
+   "UGC recognised, NAAC A+",
+   "Programmes in AI, ML, data science, cyber security, aviation and more",
+   "Industry-integrated and global pathway programmes"
+  ],
+  "contact": {
+   "email": "registrar@galgotiasuniversity.edu.in"
+  },
+  "sources": [
+   "https://galgotiasuniversity.edu.in/"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "gl-bajaj-institute-of-technology-and-management",
+  "name": "G.L. Bajaj Institute of Technology and Management",
+  "shortName": "GL Bajaj",
+  "category": "ncr-private",
+  "ownership": "Private",
+  "city": "Greater Noida",
+  "state": "Uttar Pradesh",
+  "address": "Plot No. 2, APJ Abdul Kalam Road, Knowledge Park 3, Greater Noida, Uttar Pradesh 201306",
+  "affiliation": "Not stated on page",
+  "approvals": [
+   "NAAC A+",
+   "DSIR-SIRO recognised"
+  ],
+  "website": "https://www.glbitm.org/",
+  "programmes": [
+   {
+    "name": "B.Tech Computer Science and Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Computer Science & Engineering (AI)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Computer Science & Engineering (AIML)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Computer Science & Engineering (Data Science)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Computer Science & Information Technology",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Electrical and Computer Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Electronics and Communication Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Mechanical Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "MBA",
+    "dept": "Management",
+    "level": "PG"
+   },
+   {
+    "name": "MBA (Business Analytics)",
+    "dept": "Management",
+    "level": "PG"
+   },
+   {
+    "name": "MCA",
+    "dept": "Computer Applications & IT",
+    "level": "PG"
+   }
+  ],
+  "approxFee": null,
+  "about": "G.L. Bajaj Institute of Technology and Management is an engineering and management institute in Knowledge Park III, Greater Noida. It offers B.Tech in computing, electronics and mechanical streams along with MBA and MCA.",
+  "highlights": [
+   "NAAC A+ in first cycle",
+   "Recognised SIRO by Government of India",
+   "QS I-GAUGE Diamond rating (2022)"
+  ],
+  "contact": {
+   "phone": "8010-000-234"
+  },
+  "sources": [
+   "https://www.glbitm.org/"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "kr-mangalam-university",
+  "name": "K.R. Mangalam University",
+  "shortName": "KRMU",
+  "category": "ncr-private",
+  "ownership": "Private",
+  "city": "Gurugram",
+  "state": "Haryana",
+  "address": "Sohna Road, Gurugram, Haryana 122103",
+  "affiliation": "State private university (Haryana)",
+  "approvals": [
+   "NAAC A"
+  ],
+  "website": "https://www.krmangalam.edu.in/",
+  "programmes": [
+   {
+    "name": "Engineering & Technology programmes",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "Management & Commerce programmes",
+    "dept": "Management",
+    "level": "UG"
+   },
+   {
+    "name": "Legal Studies programmes",
+    "dept": "Law",
+    "level": "UG"
+   },
+   {
+    "name": "Medical & Allied Sciences / Physiotherapy",
+    "dept": "Medical & Allied Sciences",
+    "level": "UG"
+   },
+   {
+    "name": "Architecture & Design programmes",
+    "dept": "Design & Architecture",
+    "level": "UG"
+   },
+   {
+    "name": "Hotel Management & Catering Technology",
+    "dept": "Hospitality & Tourism",
+    "level": "UG"
+   },
+   {
+    "name": "Education programmes",
+    "dept": "Education",
+    "level": "UG"
+   }
+  ],
+  "approxFee": {
+   "text": "B.Tech CSE Rs 2,50,000 per year (Rs 1,25,000 per semester) for 2026-27; CSE specialisations Rs 2,70,000-2,90,000 per year; may rise up to 10% per year as stated on the page.",
+   "sourceUrl": "https://www.krmangalam.edu.in/fee-structure"
+  },
+  "about": "K.R. Mangalam University is a private university on Sohna Road, Gurugram. It describes 100+ multidisciplinary programmes across schools including AI, engineering, management, law, medical sciences, design and hotel management.",
+  "highlights": [
+   "NAAC A accredited",
+   "100+ programmes claimed",
+   "Schools include Zenith School of AI and Emerging Media"
+  ],
+  "contact": {
+   "phone": "01148884888"
+  },
+  "sources": [
+   "https://www.krmangalam.edu.in/",
+   "https://www.krmangalam.edu.in/fee-structure"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "niet-greater-noida",
+  "name": "Noida Institute of Engineering and Technology",
+  "shortName": "NIET",
+  "category": "ncr-private",
+  "ownership": "Private",
+  "city": "Greater Noida",
+  "state": "Uttar Pradesh",
+  "address": "Greater Noida, Uttar Pradesh",
+  "affiliation": "Autonomous institute (UP)",
+  "approvals": [
+   "NAAC A (CGPA 3.23)",
+   "NBA: ECE, ME, CSE, MBA, MCA"
+  ],
+  "website": "https://www.niet.co.in/",
+  "programmes": [
+   {
+    "name": "B.Tech Computer Science & Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Computer Science",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Information Technology",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Electronics & Communication Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Electronics Engineering (VLSI Design and Technology)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Mechanical Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Biotechnology",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech CSE (Data Science)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech CSE (AI & ML)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech CSE (Cyber Security)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Computer Science & Business Systems",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech CSE (IoT)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech CSE (Artificial Intelligence)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Mathematics and Computing",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "BCA",
+    "dept": "Computer Applications & IT",
+    "level": "UG"
+   },
+   {
+    "name": "BBA",
+    "dept": "Management",
+    "level": "UG"
+   },
+   {
+    "name": "M.Tech",
+    "dept": "Engineering & Technology",
+    "level": "PG"
+   },
+   {
+    "name": "MCA",
+    "dept": "Computer Applications & IT",
+    "level": "PG"
+   },
+   {
+    "name": "MBA",
+    "dept": "Management",
+    "level": "PG"
+   },
+   {
+    "name": "Advanced Diploma in Automotive Mechatronics",
+    "dept": "Engineering & Technology",
+    "level": "Diploma"
+   }
+  ],
+  "approxFee": null,
+  "about": "NIET is an autonomous engineering and management institute in Greater Noida. It offers a wide range of B.Tech branches including AI, data science and cyber security, plus BCA, BBA, M.Tech, MCA and MBA.",
+  "highlights": [
+   "NAAC A, CGPA 3.23",
+   "NBA accredited ECE, ME, CSE, MBA and MCA",
+   "International twinning B.Tech variants"
+  ],
+  "contact": {
+   "phone": "+91-8010-500-700",
+   "email": "admission@niet.co.in"
+  },
+  "sources": [
+   "https://www.niet.co.in/"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "noida-international-university",
+  "name": "Noida International University",
+  "shortName": "NIU",
+  "category": "ncr-private",
+  "ownership": "Private",
+  "city": "Greater Noida",
+  "state": "Uttar Pradesh",
+  "address": "Plot No. 1, Sector-17 A, Yamuna Expressway, Gautam Budh Nagar, Uttar Pradesh 201312",
+  "affiliation": "State private university (UP Act No. 27 of 2010)",
+  "approvals": [
+   "UGC 2(f) and 12(B)",
+   "NAAC A+ (3.44)",
+   "NBA: MBA and B.Tech CSE"
+  ],
+  "website": "https://www.niu.edu.in/",
+  "programmes": [
+   {
+    "name": "B.Tech",
+    "dept": "Engineering & Technology",
+    "level": "UG",
+    "duration": "4 years"
+   },
+   {
+    "name": "MBA",
+    "dept": "Management",
+    "level": "PG",
+    "duration": "2 years"
+   },
+   {
+    "name": "BA LLB",
+    "dept": "Law",
+    "level": "UG"
+   },
+   {
+    "name": "BBA LLB",
+    "dept": "Law",
+    "level": "UG"
+   },
+   {
+    "name": "LLM",
+    "dept": "Law",
+    "level": "PG"
+   },
+   {
+    "name": "BBA",
+    "dept": "Management",
+    "level": "UG"
+   },
+   {
+    "name": "BCA",
+    "dept": "Computer Applications & IT",
+    "level": "UG"
+   },
+   {
+    "name": "MCA",
+    "dept": "Computer Applications & IT",
+    "level": "PG"
+   },
+   {
+    "name": "B.Sc (Agriculture) Hons",
+    "dept": "Other",
+    "level": "UG"
+   },
+   {
+    "name": "B.Pharm",
+    "dept": "Medical & Allied Sciences",
+    "level": "UG"
+   },
+   {
+    "name": "Allied Health Sciences",
+    "dept": "Medical & Allied Sciences",
+    "level": "UG"
+   }
+  ],
+  "approxFee": null,
+  "about": "Noida International University is a private university established under UP Legislature Act 27 of 2010, on the Yamuna Expressway. It claims 150+ programmes across 14 schools.",
+  "highlights": [
+   "Recognised under UGC Sections 2(f) and 12(B)",
+   "NAAC A+ with 3.44 score",
+   "NBA accreditation for MBA and B.Tech CSE"
+  ],
+  "contact": {
+   "phone": "0120-4862200",
+   "email": "admissions@niu.edu.in"
+  },
+  "sources": [
+   "https://www.niu.edu.in/"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "sushant-university",
+  "name": "Sushant University",
+  "shortName": "Sushant",
+  "category": "ncr-private",
+  "ownership": "Private",
+  "city": "Gurugram",
+  "state": "Haryana",
+  "address": "Gurugram, Haryana",
+  "established": 2012,
+  "affiliation": "Haryana Private Universities Act 2006",
+  "approvals": [],
+  "website": "https://www.sushantuniversity.edu.in/",
+  "programmes": [
+   {
+    "name": "Architecture programmes",
+    "dept": "Design & Architecture",
+    "level": "UG"
+   },
+   {
+    "name": "Hotel and Tourism (Vatel)",
+    "dept": "Hospitality & Tourism",
+    "level": "UG"
+   },
+   {
+    "name": "Business programmes",
+    "dept": "Management",
+    "level": "UG"
+   },
+   {
+    "name": "Engineering programmes",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "Law programmes",
+    "dept": "Law",
+    "level": "UG"
+   },
+   {
+    "name": "Design programmes",
+    "dept": "Design & Architecture",
+    "level": "UG"
+   },
+   {
+    "name": "Health Sciences",
+    "dept": "Medical & Allied Sciences",
+    "level": "UG"
+   }
+  ],
+  "approxFee": null,
+  "about": "Sushant University, Gurugram, was established in 2012 under the Haryana Private Universities Act 2006. It has ten schools including architecture, hospitality (Vatel), business, engineering, law and design.",
+  "highlights": [
+   "Established 2012",
+   "Vatel Hotel and Tourism Business School",
+   "Ten schools and departments"
+  ],
+  "contact": {
+   "phone": "1800-270-5520",
+   "email": "info@sushantuniversity.edu.in"
+  },
+  "sources": [
+   "https://www.sushantuniversity.edu.in/"
+  ],
+  "verified": false
+ },
+ {
+  "slug": "gd-goenka-university",
+  "name": "GD Goenka University",
+  "shortName": "GDGU",
+  "category": "ncr-private",
+  "ownership": "Private",
+  "city": "Gurugram",
+  "state": "Haryana",
+  "address": "Gate No. 3, GD Goenka Education City, Gurugram-Sohna Road, Haryana 122103",
+  "affiliation": "State private university (Haryana)",
+  "approvals": [
+   "NAAC A+"
+  ],
+  "website": "https://www.gdgoenkauniversity.com/",
+  "programmes": [
+   {
+    "name": "B.Tech CSE",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech ECE",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Civil Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Mechanical Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Aerospace Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech AI/ML",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "BA LL.B",
+    "dept": "Law",
+    "level": "UG"
+   },
+   {
+    "name": "BBA LL.B",
+    "dept": "Law",
+    "level": "UG"
+   },
+   {
+    "name": "B.Com",
+    "dept": "Commerce & Arts",
+    "level": "UG"
+   },
+   {
+    "name": "BBA",
+    "dept": "Management",
+    "level": "UG"
+   },
+   {
+    "name": "B.Pharm",
+    "dept": "Medical & Allied Sciences",
+    "level": "UG"
+   },
+   {
+    "name": "BCA",
+    "dept": "Computer Applications & IT",
+    "level": "UG"
+   },
+   {
+    "name": "B.Des",
+    "dept": "Design & Architecture",
+    "level": "UG"
+   },
+   {
+    "name": "M.Tech",
+    "dept": "Engineering & Technology",
+    "level": "PG"
+   },
+   {
+    "name": "MBA",
+    "dept": "Management",
+    "level": "PG"
+   },
+   {
+    "name": "MCA",
+    "dept": "Computer Applications & IT",
+    "level": "PG"
+   },
+   {
+    "name": "LLM",
+    "dept": "Law",
+    "level": "PG"
+   },
+   {
+    "name": "Diploma in Culinary Arts",
+    "dept": "Hospitality & Tourism",
+    "level": "Diploma"
+   },
+   {
+    "name": "Ph.D.",
+    "dept": "Other",
+    "level": "PhD"
+   }
+  ],
+  "approxFee": null,
+  "about": "GD Goenka University is a private university at GD Goenka Education City on the Gurugram-Sohna Road. It offers programmes across engineering, law, management, pharmacy, design and hospitality.",
+  "highlights": [
+   "NAAC A+ accredited",
+   "NIRF 2023 Pharmacy rank band 100-150",
+   "QS I-GAUGE Gold rating"
+  ],
+  "contact": {
+   "phone": "+91-9910000062",
+   "email": "admissions@gdgu.org"
+  },
+  "sources": [
+   "https://www.gdgoenkauniversity.com/"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "abes-engineering-college",
+  "name": "ABES Engineering College",
+  "shortName": "ABES EC",
+  "category": "ncr-private",
+  "ownership": "Private",
+  "city": "Ghaziabad",
+  "state": "Uttar Pradesh",
+  "address": "Ghaziabad, Uttar Pradesh",
+  "established": 2000,
+  "affiliation": "Dr. A.P.J. Abdul Kalam Technical University (AKTU)",
+  "approvals": [
+   "AICTE",
+   "NBA: CSE, ECE, ME",
+   "NAAC A"
+  ],
+  "website": "https://www.abes.ac.in/",
+  "programmes": [
+   {
+    "name": "B.Tech Computer Science & Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG",
+    "intake": "900"
+   },
+   {
+    "name": "B.Tech CSE (AI & ML)",
+    "dept": "Engineering & Technology",
+    "level": "UG",
+    "intake": "360"
+   },
+   {
+    "name": "B.Tech CSE (Data Science)",
+    "dept": "Engineering & Technology",
+    "level": "UG",
+    "intake": "180"
+   },
+   {
+    "name": "B.Tech Electronics & Communication Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG",
+    "intake": "180"
+   },
+   {
+    "name": "B.Tech Electrical and Computer Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG",
+    "intake": "120"
+   },
+   {
+    "name": "B.Tech Mechanical Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG",
+    "intake": "60"
+   },
+   {
+    "name": "BCA",
+    "dept": "Computer Applications & IT",
+    "level": "UG",
+    "intake": "120"
+   },
+   {
+    "name": "MCA",
+    "dept": "Computer Applications & IT",
+    "level": "PG",
+    "intake": "180"
+   },
+   {
+    "name": "M.Tech CSE",
+    "dept": "Engineering & Technology",
+    "level": "PG",
+    "intake": "12"
+   },
+   {
+    "name": "M.Tech ECE",
+    "dept": "Engineering & Technology",
+    "level": "PG",
+    "intake": "6"
+   },
+   {
+    "name": "MBA",
+    "dept": "Management",
+    "level": "PG"
+   }
+  ],
+  "approxFee": null,
+  "about": "ABES Engineering College, Ghaziabad, was established in 2000 and is affiliated to AKTU. It offers B.Tech in computing, electronics and mechanical streams along with BCA, MCA, M.Tech and MBA.",
+  "highlights": [
+   "Established 2000",
+   "AKTU affiliated, AICTE approved",
+   "NBA accredited CSE, ECE and ME",
+   "NAAC A"
+  ],
+  "contact": {},
+  "sources": [
+   "https://www.abes.ac.in/"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "jss-academy-of-technical-education-noida",
+  "name": "JSS Academy of Technical Education, Noida",
+  "shortName": "JSSATEN",
+  "category": "ncr-private",
+  "ownership": "Private",
+  "city": "Noida",
+  "state": "Uttar Pradesh",
+  "address": "C-20/1, Sector-62, Noida, Gautam Buddha Nagar, Uttar Pradesh 201301",
+  "established": 1998,
+  "affiliation": "Dr. A.P.J. Abdul Kalam Technical University (AKTU), Lucknow",
+  "approvals": [
+   "AICTE",
+   "NBA (CSE, ECE, IT, ME, EE)"
+  ],
+  "website": "https://www.jssaten.ac.in/",
+  "programmes": [
+   {
+    "name": "B.Tech Computer Science & Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech CSE (AI & ML)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech CSE (Data Science)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Electronics & Communication Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Civil Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Information Technology",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Electrical & Electronics Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Electrical Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Mechanical Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "M.Tech CSE",
+    "dept": "Engineering & Technology",
+    "level": "PG"
+   },
+   {
+    "name": "M.Tech AI & ML",
+    "dept": "Engineering & Technology",
+    "level": "PG"
+   },
+   {
+    "name": "M.Tech Production Engineering",
+    "dept": "Engineering & Technology",
+    "level": "PG"
+   },
+   {
+    "name": "MBA",
+    "dept": "Management",
+    "level": "PG"
+   },
+   {
+    "name": "MBA (Innovation, Entrepreneurship & Venture Development)",
+    "dept": "Management",
+    "level": "PG"
+   },
+   {
+    "name": "MCA",
+    "dept": "Computer Applications & IT",
+    "level": "PG"
+   }
+  ],
+  "approxFee": null,
+  "about": "JSS Academy of Technical Education, Noida, run by JSS Mahavidyapeetha, was established in 1998 and is affiliated to AKTU. It offers nine B.Tech branches and M.Tech, MBA and MCA programmes.",
+  "highlights": [
+   "Established 1998",
+   "Nine B.Tech branches",
+   "AKTU affiliated, AICTE approved, NBA accredited UG programmes"
+  ],
+  "contact": {
+   "phone": "0120-2401442",
+   "email": "principal@jssaten.ac.in"
+  },
+  "sources": [
+   "https://www.jssaten.ac.in/"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "shiv-nadar-university",
+  "name": "Shiv Nadar Institution of Eminence",
+  "shortName": "SNIoE",
+  "category": "ncr-private",
+  "ownership": "Private",
+  "city": "Greater Noida",
+  "state": "Uttar Pradesh",
+  "address": "Gautam Buddha Nagar - 201314, Uttar Pradesh",
+  "established": 2011,
+  "affiliation": "State private university (Uttar Pradesh)",
+  "approvals": [],
+  "website": "https://snu.edu.in/",
+  "programmes": [
+   {
+    "name": "B.Tech Civil Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Mechanical Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Computer Science and Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Chemical Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Electrical Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "Management & Entrepreneurship programmes",
+    "dept": "Management",
+    "level": "UG"
+   }
+  ],
+  "approxFee": null,
+  "about": "Shiv Nadar University (Institution of Eminence) is in Gautam Buddha Nagar and was established in 2011. Its site lists schools of engineering, management, natural sciences and humanities.",
+  "highlights": [
+   "Established 2011",
+   "Departments: Civil, Mechanical, CSE, Chemical, Electrical",
+   "Schools of Management, Natural Sciences, Humanities"
+  ],
+  "contact": {
+   "phone": "+91-120-7170100"
+  },
+  "sources": [
+   "https://snu.edu.in/about/"
+  ],
+  "verified": false
+ },
+ {
+  "slug": "ajay-kumar-garg-engineering-college",
+  "name": "Ajay Kumar Garg Engineering College",
+  "shortName": "AKGEC",
+  "category": "ncr-private",
+  "ownership": "Private",
+  "city": "Ghaziabad",
+  "state": "Uttar Pradesh",
+  "address": "27th Km Milestone, Delhi-Meerut Expressway, P.O. Adhyatmik Nagar, Ghaziabad - 201015",
+  "established": 1998,
+  "affiliation": "Dr. A.P.J. Abdul Kalam Technical University, Lucknow",
+  "approvals": [
+   "AICTE",
+   "NBA"
+  ],
+  "website": "https://www.akgec.ac.in/",
+  "programmes": [
+   {
+    "name": "B.Tech CSE",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech IT",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech CSE (AI&ML)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech CSE (DS)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech CS (Hindi)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech ECE",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Mechanical Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Electrical & Electronics Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Civil Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "M.Tech",
+    "dept": "Engineering & Technology",
+    "level": "PG",
+    "intake": "51 (sanctioned, total)"
+   },
+   {
+    "name": "MCA",
+    "dept": "Computer Applications & IT",
+    "level": "PG",
+    "intake": "120"
+   }
+  ],
+  "approxFee": null,
+  "about": "Ajay Kumar Garg Engineering College was established in 1998 on the Delhi-Meerut Expressway in Ghaziabad and is affiliated to AKTU. It offers B.Tech, M.Tech and MCA.",
+  "highlights": [
+   "Established 1998",
+   "B.Tech sanctioned intake 1,320 per its site",
+   "AKTU affiliated"
+  ],
+  "contact": {
+   "phone": "8744052891",
+   "email": "info@akgec.ac.in"
+  },
+  "sources": [
+   "https://www.akgec.ac.in/"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "ims-ghaziabad-university-courses-campus",
+  "name": "IMS Ghaziabad (University Courses Campus)",
+  "shortName": "IMS UCC",
+  "category": "ncr-private",
+  "ownership": "Private",
+  "city": "Ghaziabad",
+  "state": "Uttar Pradesh",
+  "address": "NH-09, Adhyatmik Nagar, Ghaziabad, Uttar Pradesh 201015",
+  "established": 1990,
+  "affiliation": "Not stated on page",
+  "approvals": [
+   "NAAC accredited"
+  ],
+  "website": "https://www.imsuc.ac.in/",
+  "programmes": [
+   {
+    "name": "BBA",
+    "dept": "Management",
+    "level": "UG"
+   },
+   {
+    "name": "BCA",
+    "dept": "Computer Applications & IT",
+    "level": "UG"
+   },
+   {
+    "name": "BJMC",
+    "dept": "Journalism & Media",
+    "level": "UG"
+   },
+   {
+    "name": "B.Sc (Hons) Biotechnology",
+    "dept": "Other",
+    "level": "UG"
+   },
+   {
+    "name": "B.Sc (Hons) Microbiology",
+    "dept": "Other",
+    "level": "UG"
+   },
+   {
+    "name": "M.Sc",
+    "dept": "Other",
+    "level": "PG"
+   },
+   {
+    "name": "MIB (Master of International Business)",
+    "dept": "Management",
+    "level": "PG"
+   }
+  ],
+  "approxFee": null,
+  "about": "IMS Ghaziabad (University Courses Campus), established in 1990, offers management, computer applications, media and science programmes at Adhyatmik Nagar, Ghaziabad.",
+  "highlights": [
+   "Established 1990",
+   "NAAC accredited",
+   "BBA, BCA, BJMC and Hons. science programmes"
+  ],
+  "contact": {
+   "phone": "0120-4980000",
+   "email": "admission@imsuc.ac.in"
+  },
+  "sources": [
+   "https://www.imsuc.ac.in/"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "accurate-group-of-institutions",
+  "name": "Accurate Group of Institutions",
+  "shortName": "Accurate",
+  "category": "ncr-private",
+  "ownership": "Private",
+  "city": "Greater Noida",
+  "state": "Uttar Pradesh",
+  "address": "49, Knowledge Park III, Greater Noida, Uttar Pradesh",
+  "established": 2006,
+  "affiliation": "AKTU, Lucknow and CCS University, Meerut",
+  "approvals": [
+   "AICTE",
+   "PCI",
+   "BCI",
+   "NAAC"
+  ],
+  "website": "https://www.accurate.in/",
+  "programmes": [
+   {
+    "name": "B.Tech",
+    "dept": "Engineering & Technology",
+    "level": "UG",
+    "duration": "4 years"
+   },
+   {
+    "name": "MCA",
+    "dept": "Computer Applications & IT",
+    "level": "PG",
+    "duration": "2 years"
+   },
+   {
+    "name": "MBA",
+    "dept": "Management",
+    "level": "PG",
+    "duration": "2 years"
+   },
+   {
+    "name": "PGDM",
+    "dept": "Management",
+    "level": "PG",
+    "duration": "2 years"
+   },
+   {
+    "name": "BCA",
+    "dept": "Computer Applications & IT",
+    "level": "UG",
+    "duration": "3 years"
+   },
+   {
+    "name": "BBA",
+    "dept": "Management",
+    "level": "UG",
+    "duration": "3 years"
+   },
+   {
+    "name": "B.Com (Hons)",
+    "dept": "Commerce & Arts",
+    "level": "UG",
+    "duration": "3 years"
+   },
+   {
+    "name": "B.Pharm",
+    "dept": "Medical & Allied Sciences",
+    "level": "UG",
+    "duration": "4 years"
+   },
+   {
+    "name": "D.Pharm",
+    "dept": "Medical & Allied Sciences",
+    "level": "Diploma",
+    "duration": "2 years"
+   },
+   {
+    "name": "M.Pharm",
+    "dept": "Medical & Allied Sciences",
+    "level": "PG",
+    "duration": "2 years"
+   },
+   {
+    "name": "BA LLB",
+    "dept": "Law",
+    "level": "UG",
+    "duration": "5 years"
+   },
+   {
+    "name": "LLB",
+    "dept": "Law",
+    "level": "UG",
+    "duration": "3 years"
+   },
+   {
+    "name": "Diploma in Engineering (Polytechnic)",
+    "dept": "Engineering & Technology",
+    "level": "Diploma",
+    "duration": "3 years"
+   }
+  ],
+  "approxFee": null,
+  "about": "Accurate Group of Institutions, established 2006, is a multi-institute campus in Knowledge Park III, Greater Noida. It offers engineering, management, pharmacy, law and polytechnic programmes.",
+  "highlights": [
+   "Established 2006",
+   "Affiliated to AKTU and CCS University",
+   "Six constituent institutes"
+  ],
+  "contact": {
+   "phone": "1800-180-3515"
+  },
+  "sources": [
+   "https://www.accurate.in/"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "kcc-institute-of-technology-and-management",
+  "name": "KCC Institute of Technology and Management",
+  "shortName": "KCC ITM",
+  "category": "ncr-private",
+  "ownership": "Private",
+  "city": "Greater Noida",
+  "state": "Uttar Pradesh",
+  "address": "2B-2C, Knowledge Park-III, Greater Noida 201306",
+  "affiliation": "AKTU (B.Tech); IP University (BBA, BCA, BAJMC, B.Com Hons, BA LLB, BBA LLB)",
+  "approvals": [],
+  "website": "https://www.kccitm.edu.in/",
+  "programmes": [
+   {
+    "name": "B.Tech Computer Science & Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Mechanical Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Electronics & Communication Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech CSE (AI & ML)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech CSE (Data Science)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech CSE (Artificial Intelligence)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Artificial Intelligence and Machine Learning",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "BBA",
+    "dept": "Management",
+    "level": "UG"
+   },
+   {
+    "name": "BCA",
+    "dept": "Computer Applications & IT",
+    "level": "UG"
+   },
+   {
+    "name": "BAJMC",
+    "dept": "Journalism & Media",
+    "level": "UG"
+   },
+   {
+    "name": "B.Com (Hons.)",
+    "dept": "Commerce & Arts",
+    "level": "UG"
+   },
+   {
+    "name": "BA LLB (H)",
+    "dept": "Law",
+    "level": "UG"
+   },
+   {
+    "name": "BBA LLB (H)",
+    "dept": "Law",
+    "level": "UG"
+   }
+  ],
+  "approxFee": null,
+  "about": "KCC Institutes in Knowledge Park III, Greater Noida, run KCC ITM and the KCC Institute of Legal and Higher Education. B.Tech is affiliated to AKTU while management, computer, media, commerce and law programmes are affiliated to IP University.",
+  "highlights": [
+   "Knowledge Park III, Greater Noida",
+   "B.Tech under AKTU",
+   "BBA, BCA, BAJMC, B.Com and integrated law under IP University"
+  ],
+  "contact": {
+   "phone": "+91 92100 65555"
+  },
+  "sources": [
+   "https://www.kccitm.edu.in/"
+  ],
+  "verified": true
+ }
+]

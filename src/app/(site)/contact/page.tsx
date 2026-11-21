@@ -1,0 +1,67 @@
+import PageHero from "@/components/layout/PageHero";
+import { getLiveSite } from "@/lib/content";
+import { coursesForSite } from "@/data/courses";
+import EnquiryForm from "@/components/pages/EnquiryForm";
+import { JsonLd, breadcrumbLd, crumbs, pageMetadata, siteUrl, telLink, ui, waLink } from "@/components/pages/meta";
+
+export const generateMetadata = () => pageMetadata("/contact", "Contact Us", "Visit, call, WhatsApp or email us for admission guidance and counselling.");
+
+export default async function ContactPage() {
+  const site = await getLiveSite();
+  const c = site.contact;
+  const courses = site.key === "jee" ? ["B.Tech / B.E."] : site.key === "cuet" ? ["BBA", "BCA", "B.Com", "BA", "B.Sc"] : coursesForSite("guidance").flatMap((x) => x.programmes.slice(0, 3));
+  const mapUrl = (addr: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}`;
+  return (
+    <>
+      <JsonLd data={breadcrumbLd(site, [{ name: "Contact", path: "/contact" }])} />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ContactPage",
+          url: siteUrl(site, "/contact"),
+          name: `Contact ${site.name}`,
+          mainEntity: { "@type": "Organization", name: site.name, telephone: c.phones[0], email: c.emails[0], address: c.offices.map((o) => ({ "@type": "PostalAddress", streetAddress: o.address, addressCountry: "IN" })) },
+        }}
+      />
+      <PageHero title="Contact Us" subtitle="We are happy to help with your questions." crumbs={crumbs({ label: "Contact" })} />
+      <div className={`${ui.section} grid gap-8 lg:grid-cols-[1fr_1.2fr]`}>
+        <div className="min-w-0 space-y-5">
+          {c.whatsapp && (
+            <a href={waLink(c.whatsapp, `Hello ${site.name}, I would like some guidance.`)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#1FA855] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 sm:w-auto">
+              Chat on WhatsApp<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          )}
+          {c.phones.length > 0 && (
+            <section className={ui.card} aria-labelledby="ph">
+              <h2 id="ph" className={ui.h3}>Phone</h2>
+              <ul className="mt-2 space-y-1 text-sm">
+                {c.phones.map((p) => <li key={p}><a className="font-medium text-slate-800 hover:text-[var(--accent,#E0243A)] hover:underline" href={telLink(p)}>{p}</a></li>)}
+              </ul>
+            </section>
+          )}
+          {c.emails.length > 0 && (
+            <section className={ui.card} aria-labelledby="em">
+              <h2 id="em" className={ui.h3}>Email</h2>
+              <ul className="mt-2 space-y-1 text-sm">
+                {c.emails.map((e) => <li key={e}><a className="font-medium text-slate-800 [overflow-wrap:anywhere] hover:text-[var(--accent,#E0243A)] hover:underline" href={`mailto:${e}`}>{e}</a></li>)}
+              </ul>
+            </section>
+          )}
+          {c.offices.map((o) => (
+            <section key={o.address} className={ui.card}>
+              <h2 className={ui.h3}>{o.label}</h2>
+              <address className="mt-2 text-sm not-italic text-slate-700">{o.address}</address>
+              <a className="mt-2 inline-block text-sm font-semibold text-[var(--navy,#0B2559)] underline underline-offset-2" href={mapUrl(o.address)} target="_blank" rel="noopener noreferrer">
+                View on map<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </section>
+          ))}
+          <p className={ui.muted}>Office hours: {c.hours ?? "Mon to Sat, 10:00 AM to 7:00 PM"}</p>
+        </div>
+        <div className="min-w-0">
+          <EnquiryForm courses={courses} heading="Send us an enquiry" />
+        </div>
+      </div>
+    </>
+  );
+}

@@ -1,0 +1,802 @@
+[
+ {
+  "slug": "manav-rachna-international-institute-of-research-and-studies",
+  "name": "Manav Rachna International Institute of Research and Studies",
+  "shortName": "MRIIRS",
+  "category": "deemed",
+  "ownership": "Deemed",
+  "city": "Faridabad",
+  "state": "Haryana",
+  "address": "Faridabad, Haryana",
+  "affiliation": "Deemed to be University (Section 3, UGC Act 1956)",
+  "approvals": [
+   "UGC Deemed University",
+   "NAAC A++",
+   "AICTE (Engineering, Architecture, MBA, MCA)"
+  ],
+  "website": "https://www.mriirs.edu.in/",
+  "programmes": [
+   {
+    "name": "B.Tech Computer Science & Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Civil Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Electrical & Electronics Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Mechanical Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Electronics & Communication Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Biotechnology",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech CSE (Cloud Computing)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "MBA",
+    "dept": "Management",
+    "level": "PG"
+   },
+   {
+    "name": "MCA",
+    "dept": "Computer Applications & IT",
+    "level": "PG"
+   },
+   {
+    "name": "Allied Health Sciences",
+    "dept": "Medical & Allied Sciences",
+    "level": "UG"
+   },
+   {
+    "name": "Hotel Management",
+    "dept": "Hospitality & Tourism",
+    "level": "UG"
+   },
+   {
+    "name": "Media Studies",
+    "dept": "Journalism & Media",
+    "level": "UG"
+   },
+   {
+    "name": "Architecture & Design",
+    "dept": "Design & Architecture",
+    "level": "UG"
+   },
+   {
+    "name": "Dental Sciences",
+    "dept": "Medical & Allied Sciences",
+    "level": "UG"
+   },
+   {
+    "name": "Ph.D.",
+    "dept": "Other",
+    "level": "PhD"
+   }
+  ],
+  "approxFee": null,
+  "about": "MRIIRS, formerly Manav Rachna International University, is a deemed-to-be university under Section 3 of the UGC Act. It is NAAC A++ accredited and offers engineering, management, health, hospitality and design programmes.",
+  "highlights": [
+   "Deemed to be University u/s 3 UGC Act",
+   "NAAC A++",
+   "Biotechnology B.Tech NBA accredited"
+  ],
+  "contact": {
+   "phone": "0129-4259000"
+  },
+  "sources": [
+   "https://www.mriirs.edu.in/"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "jamia-hamdard",
+  "name": "Jamia Hamdard",
+  "shortName": "Jamia Hamdard",
+  "category": "deemed",
+  "ownership": "Deemed",
+  "city": "New Delhi",
+  "state": "Delhi",
+  "address": "Hamdard Nagar, New Delhi-110062",
+  "affiliation": "Deemed to be University",
+  "approvals": [
+   "NAAC A+ (2023)"
+  ],
+  "website": "https://www.jamiahamdard.ac.in/",
+  "programmes": [
+   {
+    "name": "Pharmacy programmes",
+    "dept": "Medical & Allied Sciences",
+    "level": "UG"
+   },
+   {
+    "name": "Medical Sciences (HIMSR)",
+    "dept": "Medical & Allied Sciences",
+    "level": "UG"
+   },
+   {
+    "name": "Unani Medical programmes",
+    "dept": "Medical & Allied Sciences",
+    "level": "UG"
+   },
+   {
+    "name": "Nursing programmes",
+    "dept": "Medical & Allied Sciences",
+    "level": "UG"
+   },
+   {
+    "name": "Allied Health Sciences",
+    "dept": "Medical & Allied Sciences",
+    "level": "UG"
+   },
+   {
+    "name": "Engineering Sciences and Technology",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "Management and Business Studies",
+    "dept": "Management",
+    "level": "PG"
+   },
+   {
+    "name": "Legal Studies",
+    "dept": "Law",
+    "level": "UG"
+   },
+   {
+    "name": "Humanities and Social Sciences",
+    "dept": "Commerce & Arts",
+    "level": "UG"
+   }
+  ],
+  "approxFee": null,
+  "about": "Jamia Hamdard in Hamdard Nagar, New Delhi, runs schools in pharmacy, medicine, Unani, nursing, engineering, management, law and sciences. Its site reports NAAC A+ accreditation (2023).",
+  "highlights": [
+   "NAAC A+ (2023)",
+   "NIRF 2025 Pharmacy rank 1 per its site",
+   "Twelve schools and institutes"
+  ],
+  "contact": {
+   "phone": "01126059688",
+   "email": "registrar@jamiahamdard.ac.in"
+  },
+  "sources": [
+   "https://www.jamiahamdard.ac.in/"
+  ],
+  "verified": false
+ },
+ {
+  "slug": "jaypee-institute-of-information-technology",
+  "name": "Jaypee Institute of Information Technology",
+  "shortName": "JIIT",
+  "category": "deemed",
+  "ownership": "Deemed",
+  "city": "Noida",
+  "state": "Uttar Pradesh",
+  "address": "A-10, Sector-62, Noida-201309, Uttar Pradesh",
+  "affiliation": "Deemed to be University",
+  "approvals": [],
+  "website": "https://www.jiit.ac.in/",
+  "programmes": [
+   {
+    "name": "B.Tech Computer Science & Engineering / IT",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Electronics and Communication Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Mechanical Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Biotechnology",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "BCA",
+    "dept": "Computer Applications & IT",
+    "level": "UG"
+   },
+   {
+    "name": "B.Sc",
+    "dept": "Other",
+    "level": "UG"
+   },
+   {
+    "name": "B.Com",
+    "dept": "Commerce & Arts",
+    "level": "UG"
+   },
+   {
+    "name": "BBA",
+    "dept": "Management",
+    "level": "UG"
+   },
+   {
+    "name": "M.Tech",
+    "dept": "Engineering & Technology",
+    "level": "PG"
+   },
+   {
+    "name": "MCA",
+    "dept": "Computer Applications & IT",
+    "level": "PG"
+   },
+   {
+    "name": "MBA",
+    "dept": "Management",
+    "level": "PG"
+   },
+   {
+    "name": "M.Des",
+    "dept": "Design & Architecture",
+    "level": "PG"
+   },
+   {
+    "name": "Ph.D.",
+    "dept": "Other",
+    "level": "PhD"
+   }
+  ],
+  "approxFee": {
+   "text": "Regular B.Tech (general category, AY 2026-27): Rs 3,79,000 in year 1, rising to Rs 4,39,000 in year 4 (tuition plus development fee).",
+   "sourceUrl": "https://www.jiit.ac.in/fee-structure"
+  },
+  "about": "JIIT is a technology-focused institute in Sector 62, Noida. Its site lists B.Tech, integrated, BCA, BBA, MBA, MCA and doctoral programmes.",
+  "highlights": [
+   "Sector 62 Noida campus",
+   "Departments in CSE/IT, ECE, Mechanical, Biotechnology",
+   "Approvals page lists UGC, AICTE, NAAC, NBA"
+  ],
+  "contact": {
+   "phone": "+91-9999912862",
+   "email": "admission@mail.jiit.ac.in"
+  },
+  "sources": [
+   "https://www.jiit.ac.in/",
+   "https://www.jiit.ac.in/fee-structure"
+  ],
+  "verified": false
+ },
+ {
+  "slug": "kiet-deemed-to-be-university",
+  "name": "KIET Deemed to be University",
+  "shortName": "KIET",
+  "category": "deemed",
+  "ownership": "Deemed",
+  "city": "Ghaziabad",
+  "state": "Uttar Pradesh",
+  "address": "Ghaziabad-Meerut Road, Ghaziabad 201206",
+  "affiliation": "Deemed to be University",
+  "approvals": [
+   "NAAC A+",
+   "NBA (select programmes)",
+   "DSIR-SIRO"
+  ],
+  "website": "https://www.kiet.edu/",
+  "programmes": [
+   {
+    "name": "B.Tech (CS, Mechanical, Electrical & Electronics and others)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Pharm",
+    "dept": "Medical & Allied Sciences",
+    "level": "UG"
+   },
+   {
+    "name": "Diploma in Pharmacy",
+    "dept": "Medical & Allied Sciences",
+    "level": "Diploma"
+   },
+   {
+    "name": "Advanced Diploma in Automotive Mechatronics",
+    "dept": "Engineering & Technology",
+    "level": "Diploma"
+   },
+   {
+    "name": "Postgraduate programmes",
+    "dept": "Other",
+    "level": "PG"
+   },
+   {
+    "name": "Ph.D.",
+    "dept": "Other",
+    "level": "PhD"
+   }
+  ],
+  "approxFee": null,
+  "about": "KIET, run by Krishna Charitable Society, is on the Ghaziabad-Meerut Road. Its site presents it as a deemed-to-be university with NAAC A+ accreditation.",
+  "highlights": [
+   "NAAC A+",
+   "QS I-GAUGE Diamond rating",
+   "DSIR-SIRO recognised"
+  ],
+  "contact": {
+   "phone": "+91-8445557599",
+   "email": "admissions@kiet.edu"
+  },
+  "sources": [
+   "https://www.kiet.edu/"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "lingayas-vidyapeeth",
+  "name": "Lingaya's Vidyapeeth",
+  "shortName": "Lingaya's",
+  "category": "deemed",
+  "ownership": "Deemed",
+  "city": "Faridabad",
+  "state": "Haryana",
+  "address": "Nachauli, Jasana Road, Faridabad, Haryana 121002",
+  "affiliation": "Deemed to be University (Section 3, UGC Act 1956)",
+  "approvals": [
+   "UGC Deemed University"
+  ],
+  "website": "https://www.lingayasvidyapeeth.edu.in/",
+  "programmes": [
+   {
+    "name": "Undergraduate programmes",
+    "dept": "Other",
+    "level": "UG"
+   },
+   {
+    "name": "Postgraduate programmes",
+    "dept": "Other",
+    "level": "PG"
+   },
+   {
+    "name": "Ph.D.",
+    "dept": "Other",
+    "level": "PhD"
+   }
+  ],
+  "approxFee": null,
+  "about": "Lingaya's Vidyapeeth is a deemed-to-be university under Section 3 of the UGC Act, with its campus at Nachauli, Faridabad. It accepts CUET scores for admission.",
+  "highlights": [
+   "Deemed to be University u/s 3 UGC Act",
+   "Faridabad campus",
+   "Head office in Malviya Nagar, New Delhi"
+  ],
+  "contact": {
+   "phone": "1800-120-4613",
+   "email": "admission@lingayasvidyapeeth.edu.in"
+  },
+  "sources": [
+   "https://www.lingayasvidyapeeth.edu.in/"
+  ],
+  "verified": false
+ },
+ {
+  "slug": "santosh-deemed-to-be-university",
+  "name": "Santosh Deemed to be University",
+  "shortName": "Santosh",
+  "category": "deemed",
+  "ownership": "Deemed",
+  "city": "Ghaziabad",
+  "state": "Uttar Pradesh",
+  "address": "No. 1, Santosh Nagar, Ghaziabad, Delhi NCR - 201009",
+  "affiliation": "Deemed to be University",
+  "approvals": [
+   "NAAC accredited"
+  ],
+  "website": "https://www.santosh.ac.in/",
+  "programmes": [
+   {
+    "name": "MBBS",
+    "dept": "Medical & Allied Sciences",
+    "level": "UG"
+   },
+   {
+    "name": "BDS",
+    "dept": "Medical & Allied Sciences",
+    "level": "UG"
+   },
+   {
+    "name": "B.Sc Anaesthesia Technology",
+    "dept": "Medical & Allied Sciences",
+    "level": "UG"
+   },
+   {
+    "name": "MD/MS",
+    "dept": "Medical & Allied Sciences",
+    "level": "PG"
+   },
+   {
+    "name": "MDS",
+    "dept": "Medical & Allied Sciences",
+    "level": "PG"
+   },
+   {
+    "name": "M.Sc Medical Biochemistry",
+    "dept": "Medical & Allied Sciences",
+    "level": "PG"
+   },
+   {
+    "name": "Ph.D.",
+    "dept": "Medical & Allied Sciences",
+    "level": "PhD"
+   }
+  ],
+  "approxFee": null,
+  "about": "Santosh Deemed to be University in Ghaziabad is a medical and dental university. Its colleges began in 1995 and it offers MBBS, BDS, allied health, postgraduate and doctoral programmes.",
+  "highlights": [
+   "Medical college began 1995, MBBS from 1996",
+   "NAAC accredited",
+   "DM super-speciality courses"
+  ],
+  "contact": {
+   "phone": "0120-4933350"
+  },
+  "sources": [
+   "https://www.santosh.ac.in/"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "indian-institute-of-foreign-trade",
+  "name": "Indian Institute of Foreign Trade",
+  "shortName": "IIFT",
+  "category": "deemed",
+  "ownership": "Deemed",
+  "city": "New Delhi",
+  "state": "Delhi",
+  "address": "IIFT Bhawan, B-21, Qutab Institutional Area, New Delhi - 110016",
+  "established": 1963,
+  "affiliation": "Deemed to be University",
+  "approvals": [
+   "Deemed to be University"
+  ],
+  "website": "https://www.iift.ac.in/",
+  "programmes": [
+   {
+    "name": "MBA (International Business)",
+    "dept": "Management",
+    "level": "PG"
+   },
+   {
+    "name": "MBA (Business Analytics)",
+    "dept": "Management",
+    "level": "PG"
+   },
+   {
+    "name": "PGDM (International Business)",
+    "dept": "Management",
+    "level": "PG"
+   },
+   {
+    "name": "MA (Economics)",
+    "dept": "Commerce & Arts",
+    "level": "PG"
+   },
+   {
+    "name": "Integrated Programme in Management",
+    "dept": "Management",
+    "level": "UG"
+   },
+   {
+    "name": "Doctoral Programme",
+    "dept": "Other",
+    "level": "PhD"
+   }
+  ],
+  "approxFee": null,
+  "about": "IIFT is a deemed university for international business, based in Qutab Institutional Area, New Delhi, with campuses in Kolkata, Kakinada and GIFT City. It offers MBA, economics and doctoral programmes.",
+  "highlights": [
+   "Foundation year 1963 (implied by its 63rd Foundation Day notice)",
+   "Campuses in Delhi, Kolkata, Kakinada, GIFT City",
+   "MBA in International Business and Business Analytics"
+  ],
+  "contact": {
+   "phone": "+91-11-39147200"
+  },
+  "sources": [
+   "https://www.iift.ac.in/"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "indian-law-institute",
+  "name": "The Indian Law Institute",
+  "shortName": "ILI",
+  "category": "deemed",
+  "ownership": "Deemed",
+  "city": "New Delhi",
+  "state": "Delhi",
+  "address": "Opp. Supreme Court of India, Bhagwan Das Road, New Delhi-110001",
+  "established": 1956,
+  "affiliation": "Deemed to be University (Section 3, UGC Act 1956)",
+  "approvals": [
+   "UGC Deemed University"
+  ],
+  "website": "https://ili.ac.in/",
+  "programmes": [
+   {
+    "name": "LL.M. (One Year)",
+    "dept": "Law",
+    "level": "PG",
+    "duration": "1 year"
+   },
+   {
+    "name": "PG Diploma Courses",
+    "dept": "Law",
+    "level": "Diploma",
+    "duration": "1 year"
+   },
+   {
+    "name": "Ph.D.",
+    "dept": "Law",
+    "level": "PhD"
+   }
+  ],
+  "approxFee": null,
+  "about": "The Indian Law Institute, opposite the Supreme Court in New Delhi, was established in 1956 and is a deemed university. It offers LL.M., PG diplomas, doctoral research and online certificate courses.",
+  "highlights": [
+   "Established 1956",
+   "Deemed to be University u/s 3 UGC Act",
+   "One-year LL.M."
+  ],
+  "contact": {},
+  "sources": [
+   "https://ili.ac.in/"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "niepa",
+  "name": "National Institute of Educational Planning and Administration",
+  "shortName": "NIEPA",
+  "category": "deemed",
+  "ownership": "Deemed",
+  "city": "New Delhi",
+  "state": "Delhi",
+  "address": "17-B, Sri Aurobindo Marg, NCERT Campus, New Delhi-110016",
+  "established": 1979,
+  "affiliation": "Deemed to be University (since 2006), Government of India",
+  "approvals": [
+   "Deemed to be University"
+  ],
+  "website": "https://www.niepa.ac.in/",
+  "programmes": [
+   {
+    "name": "MAAIE",
+    "dept": "Education",
+    "level": "PG"
+   },
+   {
+    "name": "MAED",
+    "dept": "Education",
+    "level": "PG"
+   },
+   {
+    "name": "MASLM",
+    "dept": "Education",
+    "level": "PG"
+   },
+   {
+    "name": "PG Diploma in Educational Planning and Administration (PGDEPA)",
+    "dept": "Education",
+    "level": "Diploma"
+   },
+   {
+    "name": "Ph.D.",
+    "dept": "Education",
+    "level": "PhD"
+   }
+  ],
+  "approxFee": null,
+  "about": "NIEPA in New Delhi traces its origins to 1962 and was renamed NIEPA in 1979. It has been a deemed university fully maintained by the Government of India since 2006, focused on education planning and administration.",
+  "highlights": [
+   "Deemed university since August 2006",
+   "Origins as UNESCO regional centre in 1962",
+   "Masters, PGD and Ph.D. programmes"
+  ],
+  "contact": {
+   "phone": "+91-11-26544820",
+   "email": "niepa@niepa.ac.in"
+  },
+  "sources": [
+   "https://www.niepa.ac.in/"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "terisas",
+  "name": "TERI School of Advanced Studies",
+  "shortName": "TERI SAS",
+  "category": "deemed",
+  "ownership": "Deemed",
+  "city": "New Delhi",
+  "state": "Delhi",
+  "address": "Plot No. 10, Institutional Area, Vasant Kunj, New Delhi - 110070",
+  "affiliation": "Deemed to be University (not stated on fetched page)",
+  "approvals": [
+   "UGC approval listed",
+   "AICTE approval listed"
+  ],
+  "website": "https://www.terisas.ac.in/",
+  "programmes": [
+   {
+    "name": "B.A. Policy and Development Studies",
+    "dept": "Commerce & Arts",
+    "level": "UG",
+    "duration": "4 years"
+   },
+   {
+    "name": "B.Sc. Environmental Studies / Data Science / Economics / Biotechnology",
+    "dept": "Other",
+    "level": "UG",
+    "duration": "4 years"
+   },
+   {
+    "name": "BBA",
+    "dept": "Management",
+    "level": "UG",
+    "duration": "4 years"
+   },
+   {
+    "name": "M.Tech Renewable Energy Engineering and Management",
+    "dept": "Engineering & Technology",
+    "level": "PG",
+    "duration": "2 years"
+   },
+   {
+    "name": "MBA (Sustainability Management)",
+    "dept": "Management",
+    "level": "PG",
+    "duration": "2 years"
+   },
+   {
+    "name": "LLM (Environment / Infrastructure and Business Law)",
+    "dept": "Law",
+    "level": "PG",
+    "duration": "1 year"
+   },
+   {
+    "name": "Ph.D.",
+    "dept": "Other",
+    "level": "PhD"
+   }
+  ],
+  "approxFee": null,
+  "about": "TERI School of Advanced Studies in Vasant Kunj, New Delhi focuses on sustainability, energy, environment and policy. It offers four-year undergraduate, integrated, master's, doctoral and online programmes.",
+  "highlights": [
+   "Vasant Kunj, New Delhi",
+   "MBA in Sustainability Management, also online",
+   "UGC and AICTE approvals listed on site"
+  ],
+  "contact": {
+   "phone": "+91 11 71800222",
+   "email": "registrar@terisas.ac.in"
+  },
+  "sources": [
+   "https://www.terisas.ac.in/"
+  ],
+  "verified": false
+ },
+ {
+  "slug": "srm-institute-delhi-ncr-campus",
+  "name": "SRM Institute of Science and Technology, Delhi-NCR Campus",
+  "shortName": "SRM Delhi-NCR",
+  "category": "deemed",
+  "ownership": "Deemed",
+  "city": "Ghaziabad",
+  "state": "Uttar Pradesh",
+  "address": "Delhi-Meerut Road, Modinagar, Ghaziabad (U.P.) 201204",
+  "affiliation": "SRM Institute of Science and Technology (campus)",
+  "approvals": [
+   "UGC logo shown",
+   "NAAC A++"
+  ],
+  "website": "https://www.srmup.in/",
+  "programmes": [
+   {
+    "name": "B.Tech Computer Science and Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech AI & Data Science",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Electronics",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech Mechanical Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   }
+  ],
+  "approxFee": null,
+  "about": "The Delhi-NCR campus of SRM Institute of Science and Technology is at Modinagar, Ghaziabad. Its site states NAAC A++ accreditation and a NIRF 2025 university rank of 11.",
+  "highlights": [
+   "Modinagar campus on Delhi-Meerut Road",
+   "NAAC A++",
+   "NIRF 2025 University rank 11 per its site"
+  ],
+  "contact": {
+   "phone": "1800 889 3496",
+   "email": "dean.ncr@srmist.edu.in"
+  },
+  "sources": [
+   "https://www.srmup.in/"
+  ],
+  "verified": false
+ },
+ {
+  "slug": "bharati-vidyapeeth-new-delhi",
+  "name": "Bharati Vidyapeeth (Deemed to be University), New Delhi Campus (BVIMR)",
+  "shortName": "Bharati Vidyapeeth Delhi",
+  "category": "deemed",
+  "ownership": "Deemed",
+  "city": "New Delhi",
+  "state": "Delhi",
+  "address": "A-4, Paschim Vihar, New Rohtak Road, New Delhi",
+  "affiliation": "Bharati Vidyapeeth (Deemed to be University), Pune (BVIMR constituent); BVCOE and BVICAM affiliated to GGSIP University",
+  "approvals": [],
+  "website": "https://bvp.bharatividyapeeth.edu/index.php/experience-campus-life/new-delhi",
+  "programmes": [
+   {
+    "name": "Management programmes (BVIMR)",
+    "dept": "Management",
+    "level": "PG"
+   },
+   {
+    "name": "Engineering (BVCOE, GGSIPU)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "Computer Applications (BVICAM, GGSIPU)",
+    "dept": "Computer Applications & IT",
+    "level": "PG"
+   }
+  ],
+  "approxFee": null,
+  "about": "Bharati Vidyapeeth's New Delhi campus is an 8-acre educational complex at Paschim Vihar beside the metro station. Only BVIMR is a constituent unit of the deemed university; BVCOE and BVICAM are affiliated to GGSIP University.",
+  "highlights": [
+   "8-acre Paschim Vihar complex",
+   "BVIMR is a constituent of the deemed university",
+   "BVCOE and BVICAM affiliated to GGSIPU"
+  ],
+  "contact": {
+   "phone": "011-25278443",
+   "email": "coedelhi@bharatividyapeeth.edu"
+  },
+  "sources": [
+   "https://bvp.bharatividyapeeth.edu/index.php/experience-campus-life/new-delhi"
+  ],
+  "verified": false
+ }
+]

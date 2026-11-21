@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "plugins": [], "incremental": false, "module": "esnext", "types": ["node"] },
+  "include": ["next-env.d.ts", "src/server/**/*.ts", "scripts/**/*.ts", "drizzle.config.ts"]
+}

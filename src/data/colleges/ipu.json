@@ -1,0 +1,989 @@
+[
+ {
+  "slug": "mait-delhi",
+  "name": "Maharaja Agrasen Institute of Technology",
+  "shortName": "MAIT",
+  "category": "ipu",
+  "ownership": "Private",
+  "city": "Delhi",
+  "state": "Delhi",
+  "address": "PSP Area, Plot No-1, Sector-22, Rohini, Delhi-110086",
+  "established": 1999,
+  "affiliation": "Guru Gobind Singh Indraprastha University (GGSIPU)",
+  "approvals": [
+   "AICTE",
+   "NBA (see college site)"
+  ],
+  "website": "https://www.mait.ac.in",
+  "programmes": [
+   {
+    "name": "B.Tech – Computer Science & Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – CSE (AI & ML)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – Computer Science & Technology",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – Electronics & Communication Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – Electronics Engineering (VLSI Design & Technology)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – Electrical & Electronics Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – Information Technology",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – Mechanical Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "BBA",
+    "dept": "Management",
+    "level": "UG"
+   },
+   {
+    "name": "BBA-MBA (5-year integrated)",
+    "dept": "Management",
+    "level": "PG"
+   },
+   {
+    "name": "MBA",
+    "dept": "Management",
+    "level": "PG"
+   }
+  ],
+  "approxFee": null,
+  "about": "MAIT is a self-financed engineering and management institute in Rohini, Delhi, set up in 1999 by the Maharaja Agrasen Technical Education Society. It is affiliated to GGSIPU and offers B.Tech in several branches alongside BBA and MBA programmes.",
+  "highlights": [
+   "Established 1999 by Maharaja Agrasen Technical Education Society",
+   "Eight B.Tech branches including CSE (AI & ML) and VLSI",
+   "Also offers BBA, MBA and 5-year integrated BBA-MBA",
+   "AICTE and NBA status pages listed on official site"
+  ],
+  "contact": {
+   "phone": "+91-8448186942",
+   "email": "mait@mait.ac.in"
+  },
+  "sources": [
+   "https://www.mait.ac.in"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "bpit-delhi",
+  "name": "Bhagwan Parshuram Institute of Technology",
+  "shortName": "BPIT",
+  "category": "ipu",
+  "ownership": "Private",
+  "city": "Delhi",
+  "state": "Delhi",
+  "address": "PSP-4, Dr. K.N. Katju Marg, Sector-17, Rohini, New Delhi-110089",
+  "affiliation": "Guru Gobind Singh Indraprastha University (GGSIPU)",
+  "approvals": [
+   "AICTE",
+   "NBA (CSE, ECE, EEE B.Tech)"
+  ],
+  "website": "https://bpitindia.edu.in",
+  "programmes": [
+   {
+    "name": "B.Tech – Computer Science & Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – CSE (Data Science)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – Information Technology",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – Electronics & Communication Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – Electrical & Electronics Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "MBA",
+    "dept": "Management",
+    "level": "PG"
+   }
+  ],
+  "approxFee": null,
+  "about": "BPIT, run by the Bhartiya Brahmin Charitable Trust, is a GGSIPU-affiliated technical institute in Rohini Sector-17. Its site lists B.Tech in computing, IT, electronics and electrical streams plus an MBA through its School of Business Administration.",
+  "highlights": [
+   "Affiliated to GGSIPU and approved by AICTE",
+   "NBA-accredited B.Tech in CSE, ECE and EEE",
+   "School of Business Administration offers MBA"
+  ],
+  "contact": {
+   "phone": "011-2757 1080",
+   "email": "bpitindia@yahoo.com"
+  },
+  "sources": [
+   "https://bpitindia.edu.in",
+   "https://bpitindia.ac.in/"
+  ],
+  "verified": false
+ },
+ {
+  "slug": "bvcoe-delhi",
+  "name": "Bharati Vidyapeeth's College of Engineering",
+  "shortName": "BVCOE",
+  "category": "ipu",
+  "ownership": "Private",
+  "city": "New Delhi",
+  "state": "Delhi",
+  "address": "A-4, Paschim Vihar, New Delhi 110063",
+  "established": 1999,
+  "affiliation": "Guru Gobind Singh Indraprastha University (GGSIPU)",
+  "approvals": [
+   "AICTE",
+   "ISO 9001:2015"
+  ],
+  "website": "https://www.bvcoend.ac.in",
+  "programmes": [
+   {
+    "name": "B.Tech – Computer Science & Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – Information Technology",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – Electronics & Communication Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – Electrical & Electronics Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – Instrumentation & Control Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "BBA",
+    "dept": "Management",
+    "level": "UG"
+   },
+   {
+    "name": "BCA",
+    "dept": "Computer Applications & IT",
+    "level": "UG"
+   },
+   {
+    "name": "B.Com (Hons)",
+    "dept": "Commerce & Arts",
+    "level": "UG"
+   }
+  ],
+  "approxFee": null,
+  "about": "Bharati Vidyapeeth's College of Engineering in Paschim Vihar has been operating since 1999 and is affiliated to GGSIPU. Its official site lists B.Tech departments along with BBA, BCA and B.Com (Hons) admissions.",
+  "highlights": [
+   "Established 1999",
+   "AICTE approved and ISO 9001:2015 certified",
+   "Located opposite Paschim Vihar East Metro Station"
+  ],
+  "contact": {
+   "phone": "011-25278444 / 011-25278443",
+   "email": "coedelhi@bharatividyapeeth.edu"
+  },
+  "sources": [
+   "https://www.bvcoend.ac.in"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "vips-tc-delhi",
+  "name": "Vivekananda Institute of Professional Studies - Technical Campus",
+  "shortName": "VIPS-TC",
+  "category": "ipu",
+  "ownership": "Private",
+  "city": "Delhi",
+  "state": "Delhi",
+  "address": "AU Block (Outer Ring Road), Pitampura, Delhi-110034",
+  "established": 2000,
+  "affiliation": "Guru Gobind Singh Indraprastha University (GGSIPU)",
+  "approvals": [
+   "AICTE",
+   "NAAC A++",
+   "NBA accredited",
+   "UGC 2(f)",
+   "Bar Council of India",
+   "ISO 9001:2015"
+  ],
+  "website": "https://www.vips.edu",
+  "programmes": [
+   {
+    "name": "B.Tech – Computer Science & Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG",
+    "duration": "4 years",
+    "intake": "180"
+   },
+   {
+    "name": "B.Tech – AI & Data Science",
+    "dept": "Engineering & Technology",
+    "level": "UG",
+    "duration": "4 years",
+    "intake": "120"
+   },
+   {
+    "name": "B.Tech – AI & Machine Learning",
+    "dept": "Engineering & Technology",
+    "level": "UG",
+    "duration": "4 years",
+    "intake": "180"
+   },
+   {
+    "name": "B.Tech – Internet of Things",
+    "dept": "Engineering & Technology",
+    "level": "UG",
+    "duration": "4 years",
+    "intake": "60"
+   },
+   {
+    "name": "B.Tech – VLSI",
+    "dept": "Engineering & Technology",
+    "level": "UG",
+    "duration": "4 years",
+    "intake": "120"
+   },
+   {
+    "name": "B.Tech – CS & Applied Mathematics",
+    "dept": "Engineering & Technology",
+    "level": "UG",
+    "duration": "4 years",
+    "intake": "120"
+   },
+   {
+    "name": "B.Tech – Cyber Security",
+    "dept": "Engineering & Technology",
+    "level": "UG",
+    "duration": "4 years",
+    "intake": "120"
+   },
+   {
+    "name": "B.A. LL.B. (Hons.)",
+    "dept": "Law",
+    "level": "UG",
+    "duration": "5 years",
+    "intake": "300"
+   },
+   {
+    "name": "BBA LL.B. (Hons.)",
+    "dept": "Law",
+    "level": "UG",
+    "duration": "5 years",
+    "intake": "240"
+   },
+   {
+    "name": "LL.B.",
+    "dept": "Law",
+    "level": "UG",
+    "duration": "3 years",
+    "intake": "30"
+   },
+   {
+    "name": "BCA",
+    "dept": "Computer Applications & IT",
+    "level": "UG",
+    "duration": "4 years",
+    "intake": "300"
+   },
+   {
+    "name": "B.A. (JMC)",
+    "dept": "Journalism & Media",
+    "level": "UG",
+    "duration": "4 years",
+    "intake": "300"
+   },
+   {
+    "name": "B.Com (Hons.)",
+    "dept": "Commerce & Arts",
+    "level": "UG",
+    "duration": "4 years",
+    "intake": "240"
+   },
+   {
+    "name": "BBA",
+    "dept": "Management",
+    "level": "UG",
+    "duration": "4 years",
+    "intake": "360"
+   },
+   {
+    "name": "BBA-MBA (5-year integrated)",
+    "dept": "Management",
+    "level": "PG",
+    "duration": "5 years",
+    "intake": "60"
+   },
+   {
+    "name": "B.A. Economics (Hons.)",
+    "dept": "Commerce & Arts",
+    "level": "UG",
+    "duration": "4 years",
+    "intake": "240"
+   },
+   {
+    "name": "B.A. English (Hons.)",
+    "dept": "Commerce & Arts",
+    "level": "UG",
+    "duration": "4 years",
+    "intake": "120"
+   }
+  ],
+  "approxFee": null,
+  "about": "VIPS-TC, established in 2000 in Pitampura, is a multi-disciplinary GGSIPU-affiliated campus covering engineering, law, management, computer applications and media. Its website lists NAAC A++ accreditation and a wide set of undergraduate programmes with seat counts.",
+  "highlights": [
+   "NAAC Grade A++",
+   "Recognised by Bar Council of India for law programmes",
+   "Seven B.Tech specialisations incl. Cyber Security and IoT",
+   "Established 2000"
+  ],
+  "contact": {
+   "phone": "+91 9319299512",
+   "email": "vipsedu@vips.edu"
+  },
+  "sources": [
+   "https://www.vips.edu"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "jims-rohini",
+  "name": "Jagan Institute of Management Studies, Rohini",
+  "shortName": "JIMS Rohini",
+  "category": "ipu",
+  "ownership": "Private",
+  "city": "Delhi",
+  "state": "Delhi",
+  "address": "3, Institutional Area, Sector-5, Rohini (near Rithala Metro Station), Delhi-110085",
+  "affiliation": "Guru Gobind Singh Indraprastha University (GGSIPU)",
+  "approvals": [
+   "AICTE",
+   "NAAC",
+   "NBA (see official site)"
+  ],
+  "website": "https://www.jimsindia.org",
+  "programmes": [
+   {
+    "name": "BBA",
+    "dept": "Management",
+    "level": "UG"
+   },
+   {
+    "name": "BCA",
+    "dept": "Computer Applications & IT",
+    "level": "UG"
+   },
+   {
+    "name": "B.A. Economics (Hons.)",
+    "dept": "Commerce & Arts",
+    "level": "UG"
+   },
+   {
+    "name": "MCA",
+    "dept": "Computer Applications & IT",
+    "level": "PG"
+   },
+   {
+    "name": "PGDM",
+    "dept": "Management",
+    "level": "PG"
+   },
+   {
+    "name": "PGDM (International Business)",
+    "dept": "Management",
+    "level": "PG"
+   },
+   {
+    "name": "PGDM (Retail Management)",
+    "dept": "Management",
+    "level": "PG"
+   },
+   {
+    "name": "Fellow Programme in Management (FPM)",
+    "dept": "Management",
+    "level": "PhD"
+   }
+  ],
+  "approxFee": null,
+  "about": "JIMS Rohini is a management and computer applications institute in Rohini, Delhi, associated with GGSIPU. It offers BBA, BCA, MCA, several PGDM tracks and a fellow programme.",
+  "highlights": [
+   "Near Rithala Metro Station",
+   "Offers PGDM variants in International Business and Retail",
+   "Fellow Programme in Management"
+  ],
+  "contact": {
+   "phone": "+91 45184000"
+  },
+  "sources": [
+   "https://www.jimsindia.org"
+  ],
+  "verified": false
+ },
+ {
+  "slug": "gtbit-delhi",
+  "name": "Guru Tegh Bahadur Institute of Technology",
+  "shortName": "GTBIT",
+  "category": "ipu",
+  "ownership": "Aided",
+  "city": "New Delhi",
+  "state": "Delhi",
+  "address": "New Delhi",
+  "established": 1999,
+  "affiliation": "Guru Gobind Singh Indraprastha University (GGSIPU)",
+  "approvals": [
+   "AICTE"
+  ],
+  "website": "https://www.gtbit.ac.in",
+  "programmes": [
+   {
+    "name": "B.Tech – Computer Science & Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – Information Technology",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – CSE (AI & ML)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – CSE (Data Science)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – AI & Machine Learning",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – AI & Data Science",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – Electronics & Communication Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – Electrical & Electronics Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   }
+  ],
+  "approxFee": null,
+  "about": "GTBIT was established in 1999 by the Delhi Sikh Gurdwara Management Committee and is affiliated to GGSIPU. It offers B.Tech in computing, AI, electronics and electrical streams.",
+  "highlights": [
+   "Established 1999 by DSGMC",
+   "AICTE approved",
+   "Several AI and data-science B.Tech branches"
+  ],
+  "contact": {
+   "phone": "+91 011 455 999 00",
+   "email": "contactus@gtbit.ac.in"
+  },
+  "sources": [
+   "https://www.gtbit.ac.in/"
+  ],
+  "verified": false
+ },
+ {
+  "slug": "dias-rohini",
+  "name": "Delhi Institute of Advanced Studies",
+  "shortName": "DIAS",
+  "category": "ipu",
+  "ownership": "Private",
+  "city": "New Delhi",
+  "state": "Delhi",
+  "address": "Plot No 6, Sector-25, Rohini, New Delhi-110085",
+  "affiliation": "Guru Gobind Singh Indraprastha University (GGSIPU)",
+  "approvals": [
+   "AICTE"
+  ],
+  "website": "https://www.dias.ac.in",
+  "programmes": [
+   {
+    "name": "MBA",
+    "dept": "Management",
+    "level": "PG"
+   },
+   {
+    "name": "MBA (Financial Management)",
+    "dept": "Management",
+    "level": "PG"
+   },
+   {
+    "name": "BBA",
+    "dept": "Management",
+    "level": "UG"
+   },
+   {
+    "name": "B.Com (Hons)",
+    "dept": "Commerce & Arts",
+    "level": "UG"
+   }
+  ],
+  "approxFee": null,
+  "about": "DIAS is a self-financing institute in Rohini affiliated to GGSIPU. It runs MBA, MBA in Financial Management, BBA and B.Com (Hons).",
+  "highlights": [
+   "Self-financing, GGSIPU affiliated",
+   "MBA with Financial Management specialisation",
+   "AICTE approval document published for 2026-27"
+  ],
+  "contact": {
+   "phone": "+91-11-27932742",
+   "email": "dias@dias.ac.in"
+  },
+  "sources": [
+   "https://www.dias.ac.in"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "tips-dwarka",
+  "name": "Trinity Institute of Professional Studies",
+  "shortName": "TIPS Dwarka",
+  "category": "ipu",
+  "ownership": "Private",
+  "city": "New Delhi",
+  "state": "Delhi",
+  "address": "Sector 9, Institutional Area, Dwarka, New Delhi-110075",
+  "affiliation": "Guru Gobind Singh Indraprastha University (GGSIPU)",
+  "approvals": [
+   "NAAC Grade A",
+   "AICTE",
+   "Bar Council of India",
+   "UGC"
+  ],
+  "website": "https://www.tips.edu.in",
+  "programmes": [
+   {
+    "name": "BBA",
+    "dept": "Management",
+    "level": "UG"
+   },
+   {
+    "name": "BCA",
+    "dept": "Computer Applications & IT",
+    "level": "UG"
+   },
+   {
+    "name": "B.A. (JMC)",
+    "dept": "Journalism & Media",
+    "level": "UG"
+   },
+   {
+    "name": "B.Com (Hons)",
+    "dept": "Commerce & Arts",
+    "level": "UG"
+   },
+   {
+    "name": "B.A. LL.B.",
+    "dept": "Law",
+    "level": "UG"
+   }
+  ],
+  "approxFee": null,
+  "about": "TIPS is a GGSIPU-affiliated institute in Dwarka offering BBA, BCA, journalism, commerce and law programmes. Its site states NAAC Grade A and Bar Council of India approval for law.",
+  "highlights": [
+   "NAAC Grade A (CGPA 3.23)",
+   "Near Dwarka Sector 10 Metro",
+   "Law programme approved by Bar Council of India"
+  ],
+  "contact": {
+   "phone": "011-45636921",
+   "email": "tips@tips.edu.in"
+  },
+  "sources": [
+   "https://www.tips.edu.in"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "iitm-janakpuri",
+  "name": "Institute of Innovation in Technology & Management",
+  "shortName": "IITM Janakpuri",
+  "category": "ipu",
+  "ownership": "Private",
+  "city": "New Delhi",
+  "state": "Delhi",
+  "address": "Janakpuri, New Delhi",
+  "affiliation": "Guru Gobind Singh Indraprastha University (GGSIPU)",
+  "approvals": [
+   "AICTE",
+   "GNCTD",
+   "UGC 2(f)",
+   "NAAC Grade A"
+  ],
+  "website": "https://www.iitmjp.ac.in",
+  "programmes": [
+   {
+    "name": "BBA",
+    "dept": "Management",
+    "level": "UG"
+   },
+   {
+    "name": "BCA",
+    "dept": "Computer Applications & IT",
+    "level": "UG"
+   },
+   {
+    "name": "B.Com (Hons)",
+    "dept": "Commerce & Arts",
+    "level": "UG"
+   }
+  ],
+  "approxFee": null,
+  "about": "IITM in Janakpuri is affiliated to GGSIPU and offers BBA, BCA and B.Com (Hons). Its site lists AICTE approval, UGC 2(f) recognition and NAAC Grade A.",
+  "highlights": [
+   "NAAC Grade A",
+   "UGC 2(f) recognised",
+   "Approved by Govt. of NCT of Delhi"
+  ],
+  "contact": {},
+  "sources": [
+   "https://www.iitmjp.ac.in"
+  ],
+  "verified": false
+ },
+ {
+  "slug": "bvicam-delhi",
+  "name": "Bharati Vidyapeeth's Institute of Computer Applications and Management",
+  "shortName": "BVICAM",
+  "category": "ipu",
+  "ownership": "Private",
+  "city": "New Delhi",
+  "state": "Delhi",
+  "address": "A-4, Paschim Vihar, Rohtak Road, New Delhi-110063",
+  "affiliation": "Guru Gobind Singh Indraprastha University (GGSIPU)",
+  "approvals": [
+   "AICTE"
+  ],
+  "website": "https://www.bvicam.in",
+  "programmes": [
+   {
+    "name": "MCA",
+    "dept": "Computer Applications & IT",
+    "level": "PG"
+   },
+   {
+    "name": "B.A. (JMC)",
+    "dept": "Journalism & Media",
+    "level": "UG"
+   }
+  ],
+  "approxFee": null,
+  "about": "BVICAM is a GGSIPU-affiliated institute at Paschim Vihar offering MCA and a B.A. in Journalism and Mass Communication. Admissions follow Govt. of NCT Delhi rules.",
+  "highlights": [
+   "Affiliated to GGSIPU",
+   "MCA and BA (JMC) offered",
+   "Admissions under GNCTD norms"
+  ],
+  "contact": {
+   "phone": "+91-8826883338",
+   "email": "mca@bvicam.ac.in"
+  },
+  "sources": [
+   "https://www.bvicam.in"
+  ],
+  "verified": false
+ },
+ {
+  "slug": "msit-delhi",
+  "name": "Maharaja Surajmal Institute of Technology",
+  "shortName": "MSIT",
+  "category": "ipu",
+  "ownership": "Private",
+  "city": "New Delhi",
+  "state": "Delhi",
+  "address": "C-4, Janakpuri, New Delhi",
+  "affiliation": "Guru Gobind Singh Indraprastha University (GGSIPU)",
+  "approvals": [
+   "AICTE",
+   "NAAC A",
+   "NBA (CSE, IT, ECE, EEE)",
+   "ISO 9001:2015"
+  ],
+  "website": "https://www.msit.in",
+  "programmes": [
+   {
+    "name": "B.Tech – Computer Science & Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – Information Technology",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – Electronics & Communication Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – Electrical & Electronics Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   }
+  ],
+  "approxFee": null,
+  "about": "MSIT is a Janakpuri-based engineering college affiliated to GGSIPU. Its official site states NAAC A grade, AICTE approval, ISO 9001:2015 certification and NBA accreditation for CSE, IT, ECE and EEE; programme lists were not readable, so only the NBA-accredited branches are shown.",
+  "highlights": [
+   "NAAC A grade",
+   "NBA accreditation for CSE, IT, ECE, EEE",
+   "ISO 9001:2015 certified"
+  ],
+  "contact": {
+   "phone": "011-65215941"
+  },
+  "sources": [
+   "https://msit.in/",
+   "https://msit.in/media/uploads/2026/03/18/information-bulletin_2025.pdf"
+  ],
+  "verified": false
+ },
+ {
+  "slug": "hmritm-delhi",
+  "name": "HMR Institute of Technology & Management",
+  "shortName": "HMRITM",
+  "category": "ipu",
+  "ownership": "Private",
+  "city": "New Delhi",
+  "state": "Delhi",
+  "address": "Hamidpur, Delhi",
+  "affiliation": "Guru Gobind Singh Indraprastha University (GGSIPU)",
+  "approvals": [
+   "AICTE"
+  ],
+  "website": "https://hmritm.ac.in/",
+  "programmes": [
+   {
+    "name": "B.Tech – Computer Science & Engineering",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – Information Technology",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – AI & Machine Learning",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – AI & Data Science",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – CSE (Cyber Security)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – Computer Science & Technology",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   },
+   {
+    "name": "B.Tech – CSE (Data Science)",
+    "dept": "Engineering & Technology",
+    "level": "UG"
+   }
+  ],
+  "approxFee": null,
+  "about": "HMRITM is a private engineering institute in Hamidpur, Delhi, admitting through GGSIPU. Its site lists B.Tech programmes in computing, AI, data science and cyber security, including lateral entry.",
+  "highlights": [
+   "B.Tech lateral entry offered",
+   "AICTE approvals page published",
+   "Admissions via GGSIPU counselling"
+  ],
+  "contact": {},
+  "sources": [
+   "https://hmritm.ac.in/"
+  ],
+  "verified": false
+ },
+ {
+  "slug": "maims-rohini",
+  "name": "Maharaja Agrasen Institute of Management Studies",
+  "shortName": "MAIMS",
+  "category": "ipu",
+  "ownership": "Private",
+  "city": "Delhi",
+  "state": "Delhi",
+  "address": "Maharaja Agrasen Chowk, Sector 22, Rohini, Delhi-110086",
+  "affiliation": "Guru Gobind Singh Indraprastha University (GGSIPU)",
+  "approvals": [
+   "UGC 2(f)",
+   "NAAC A++",
+   "Bar Council of India",
+   "ISO 9001:2015",
+   "AICTE"
+  ],
+  "website": "https://www.maims.ac.in/",
+  "programmes": [
+   {
+    "name": "BBA",
+    "dept": "Management",
+    "level": "UG"
+   },
+   {
+    "name": "B.Com (Hons)",
+    "dept": "Commerce & Arts",
+    "level": "UG"
+   },
+   {
+    "name": "B.A. (Hons) Economics",
+    "dept": "Commerce & Arts",
+    "level": "UG"
+   },
+   {
+    "name": "B.A. (JMC)",
+    "dept": "Journalism & Media",
+    "level": "UG"
+   },
+   {
+    "name": "B.A. LL.B.",
+    "dept": "Law",
+    "level": "UG"
+   },
+   {
+    "name": "BBA LL.B.",
+    "dept": "Law",
+    "level": "UG"
+   },
+   {
+    "name": "BCA",
+    "dept": "Computer Applications & IT",
+    "level": "UG"
+   },
+   {
+    "name": "BBA-MBA (integrated)",
+    "dept": "Management",
+    "level": "PG"
+   }
+  ],
+  "approxFee": null,
+  "about": "MAIMS in Rohini is a GGSIPU-affiliated management institute offering BBA, commerce, economics, media, law, BCA and an integrated BBA-MBA. Its site states NAAC A++ and Bar Council of India recognition.",
+  "highlights": [
+   "NAAC Grade A++",
+   "Recognised by Bar Council of India",
+   "UGC 2(f) recognised",
+   "ISO 9001:2015 certified"
+  ],
+  "contact": {
+   "phone": "8448186947",
+   "email": "director@maims.ac.in"
+  },
+  "sources": [
+   "https://www.maims.ac.in/"
+  ],
+  "verified": true
+ },
+ {
+  "slug": "rdias-rohini",
+  "name": "Rukmini Devi Institute of Advanced Studies",
+  "shortName": "RDIAS",
+  "category": "ipu",
+  "ownership": "Private",
+  "city": "Delhi",
+  "state": "Delhi",
+  "address": "2A & 2B, Phase-1, Madhuban Chowk, Outer Ring Road, Rohini, Delhi-110085",
+  "affiliation": "Guru Gobind Singh Indraprastha University (GGSIPU)",
+  "approvals": [
+   "AICTE",
+   "NAAC A",
+   "UGC 2(f)",
+   "ISO 9001:2015",
+   "SFRC Category A+ (GNCTD)"
+  ],
+  "website": "https://www.rdias.ac.in/",
+  "programmes": [
+   {
+    "name": "MBA",
+    "dept": "Management",
+    "level": "PG",
+    "duration": "2 years",
+    "intake": "120 (shift 1) + 60 (shift 2)"
+   },
+   {
+    "name": "BBA",
+    "dept": "Management",
+    "level": "UG",
+    "duration": "4 years",
+    "intake": "180 (shift 1) + 180 (shift 2)"
+   },
+   {
+    "name": "B.Com (Hons.)",
+    "dept": "Commerce & Arts",
+    "level": "UG",
+    "duration": "4 years",
+    "intake": "60 (shift 1) + 60 (shift 2)"
+   }
+  ],
+  "approxFee": null,
+  "about": "RDIAS in Rohini is run by the Seth Pokhar Mal Educational Society and affiliated to GGSIPU. It offers MBA, BBA and B.Com (Hons.) in two shifts.",
+  "highlights": [
+   "NAAC Grade A",
+   "SFRC Category A+ by GNCTD",
+   "Two-shift teaching",
+   "Over 25 years of academic experience"
+  ],
+  "contact": {
+   "phone": "011-27864596",
+   "email": "admin@rdias.ac.in"
+  },
+  "sources": [
+   "https://www.rdias.ac.in/"
+  ],
+  "verified": true
+ }
+]

@@ -1,0 +1,43 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { and, eq, gte, isNull, lte, sql, type SQL } from "drizzle-orm";
+import { z } from "zod";
+import { badRequest, listQuery, searchAny, where } from "./deps";
+import { adminUsers, leads, userSiteRoles } from "@/server/db/schema";
+import { LEAD_STATUSES } from "@/server/db/enums";
+import { db } from "@/server/db";
+import { qDate, qs, siteCond } from "./util";
+
+export const leadListQuery = listQuery.catchall(z.any());
+
+/** WHERE for the lead list + export (same filters). */
+export function leadWhere(q: Record<string, unknown> & { q?: string }, sites: string[], adminUserId: string): SQL | undefined {
+  const assigned = qs(q.assignedTo);
+  return where(
+    siteCond(leads.siteId, sites),
+    isNull(leads.deletedAt),
+    searchAny([leads.name, leads.mobile, leads.email, leads.city, leads.message], q.q),
+    qs(q.status) ? eq(leads.status, qs(q.status) as any) : undefined,
+    qs(q.source) ? eq(leads.source, qs(q.source)!) : undefined,
+    qs(q.course) ? eq(leads.course, qs(q.course)!) : undefined,
+    qs(q.city) ? eq(leads.city, qs(q.city)!) : undefined,
+    assigned === "me" ? eq(leads.assignedTo, adminUserId) : assigned === "unassigned" ? isNull(leads.assignedTo) : assigned ? eq(leads.assignedTo, assigned) : undefined,
+    qDate(q.from) ? gte(leads.createdAt, qDate(q.from)!) : undefined,
+    qDate(q.to, true) ? lte(leads.createdAt, qDate(q.to, true)!) : undefined,
+  );
+}
+
+export const LEAD_SORTS = { createdAt: leads.createdAt, name: leads.name, status: leads.status, source: leads.source, course: leads.course, city: leads.city, mobile: leads.mobile } as const;
+
+export const leadStatusSchema = z.enum(LEAD_STATUSES);
+
+/** An assignee must be an active admin with access to the lead's site (or a super admin). */
+export async function assertAssignable(userId: string, siteId: string): Promise<{ id: string; name: string }> {
+  const [u] = await db.select({ id: adminUsers.id, name: adminUsers.name, sa: adminUsers.isSuperAdmin, status: adminUsers.status, deletedAt: adminUsers.deletedAt })
+    .from(adminUsers).where(eq(adminUsers.id, userId)).limit(1);
+  if (!u || u.deletedAt || u.status !== "active") throw badRequest("Unknown or inactive assignee");
+  if (!u.sa) {
+    const [r] = await db.select({ n: sql<number>`1` }).from(userSiteRoles).where(and(eq(userSiteRoles.userId, userId), eq(userSiteRoles.siteId, siteId))).limit(1);
+    if (!r) throw badRequest("That user has no access to this lead's site");
+  }
+  return { id: u.id, name: u.name };
+}
