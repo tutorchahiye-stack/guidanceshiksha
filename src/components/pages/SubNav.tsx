@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSitePath } from "@/lib/use-site-path";
 
 /** Pill sub-navigation for a group of pages (admission/*, portal/*). Horizontally scrollable on phones. */
 export default function SubNav({ items, label }: { items: { label: string; href: string }[]; label: string }) {
-  const path = usePathname();
+  const path = useSitePath();
   return (
     <nav aria-label={label} className="-mx-4 mb-8 overflow-x-auto px-4 sm:mx-0 sm:px-0">
       <ul className="flex w-max min-w-full gap-2 sm:w-auto sm:flex-wrap">

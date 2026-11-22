@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
-import { usePathname } from "next/navigation";
+import { useSitePath } from "@/lib/use-site-path";
 import { submitLead } from "@/lib/lead-client";
 
 type Props = {
@@ -27,7 +27,7 @@ function sourceFor(path: string): string {
 /** Enquiry form for content pages (contact, college and exam detail): POSTs to /api/public/leads. */
 export default function EnquiryForm({ courses = [], defaultCourse = "", heading = "Send an enquiry", compact = false, submitLabel = "Submit enquiry", source }: Props) {
   const id = useId();
-  const path = usePathname() ?? "";
+  const path = useSitePath() ?? "";
   const [done, setDone] = useState<null | { queued: boolean }>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
 import type { SiteConfig } from "@/sites/types";
-import { isIndexableHost, isPrivatePath } from "./hosts";
+import { envAllowsIndexing, isPrivatePath } from "./hosts";
 import { absoluteUrl, canonicalPath, clampDescription, siteOrigin } from "./urls";
 
 export { absoluteUrl, canonicalPath, clampDescription, siteOrigin };
@@ -16,14 +15,12 @@ export function defaultImagePath(site: SiteConfig, path: string): string {
   return site.seo.ogImage || "/opengraph-image";
 }
 
-/** Whether the current request may be indexed (production domain on a production deployment). */
+/**
+ * Whether this DEPLOYMENT may be indexed (VERCEL_ENV=production). Pages are static and shared by every host, so the host check
+ * (production domains only) is enforced by middleware (X-Robots-Tag), robots.txt and next.config headers instead of in the HTML.
+ */
 export async function requestIsIndexable(): Promise<boolean> {
-  try {
-    const h = await headers();
-    return isIndexableHost(h.get("x-forwarded-host") ?? h.get("host"));
-  } catch {
-    return false;
-  }
+  return envAllowsIndexing();
 }
 
 export type BuildMetadataInput = {

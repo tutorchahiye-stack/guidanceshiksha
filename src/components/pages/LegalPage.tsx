@@ -1,13 +1,13 @@
 import Link from "next/link";
 import PageHero from "@/components/layout/PageHero";
-import { getSite } from "@/lib/site";
+import { getSiteByKey } from "@/lib/site";
 import { getLegal, type LegalKind } from "@/data/legal";
 import { JsonLd, breadcrumbLd, crumbs, pageMetadata, ui } from "./meta";
 
-export async function legalMetadata(kind: LegalKind) {
-  const site = await getSite();
+export async function legalMetadata(siteKey: string, kind: LegalKind) {
+  const site = getSiteByKey(siteKey);
   const doc = getLegal(site, kind);
-  return pageMetadata(`/${kind}`, doc.title, doc.description);
+  return pageMetadata(siteKey, `/${kind}`, doc.title, doc.description);
 }
 
 const OTHERS: { kind: LegalKind; label: string }[] = [
@@ -17,8 +17,8 @@ const OTHERS: { kind: LegalKind; label: string }[] = [
   { kind: "disclaimer", label: "Disclaimer" },
 ];
 
-export default async function LegalPage({ kind }: { kind: LegalKind }) {
-  const site = await getSite();
+export default function LegalPage({ kind, siteKey }: { kind: LegalKind; siteKey: string }) {
+  const site = getSiteByKey(siteKey);
   const doc = getLegal(site, kind);
   return (
     <>

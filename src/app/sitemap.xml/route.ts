@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { getSite } from "@/lib/site";
+import { getSiteFromRequest } from "@/lib/site";
 import { isIndexableHost } from "@/lib/seo/hosts";
 import { SITEMAP_CHUNK, XML_HEADERS, collectSitemapEntries, sitemapIndexXml, urlsetXml } from "@/lib/seo/sitemap-data";
 import { absoluteUrl } from "@/lib/seo/urls";
@@ -16,7 +16,7 @@ export async function GET() {
   if (!isIndexableHost(h.get("x-forwarded-host") ?? h.get("host"))) {
     return new Response("Not found", { status: 404, headers: { "X-Robots-Tag": "noindex" } });
   }
-  const site = await getSite();
+  const site = await getSiteFromRequest();
   const entries = await collectSitemapEntries(site);
   if (entries.length <= SITEMAP_CHUNK) return new Response(urlsetXml(entries), { headers: XML_HEADERS });
   const n = Math.ceil(entries.length / SITEMAP_CHUNK);

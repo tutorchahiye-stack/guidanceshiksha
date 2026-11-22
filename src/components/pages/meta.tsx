@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getSite } from "@/lib/site";
-import { getLiveSite } from "@/lib/content";
+import { getSiteByKey } from "@/lib/site";
+import { getLiveSiteByKey } from "@/lib/content";
 import { buildMetadata, type BuildMetadataInput } from "@/lib/seo/metadata";
 import { siteOrigin } from "@/lib/seo/urls";
 import { breadcrumbListLd } from "@/lib/seo/jsonld";
@@ -19,8 +19,8 @@ export function siteUrl(site: SiteConfig, path = "") {
  * Standard per-page metadata. Delegates to the central buildMetadata(): per-site title template, clamped description,
  * clean canonical (query stripped), Open Graph + Twitter, robots (noindex off production / on private paths).
  */
-export async function pageMetadata(path: string, title: string, description?: string, opts: Partial<Omit<BuildMetadataInput, "site" | "path" | "title" | "description">> = {}): Promise<Metadata> {
-  const site = await getLiveSite();
+export async function pageMetadata(siteKey: string, path: string, title: string, description?: string, opts: Partial<Omit<BuildMetadataInput, "site" | "path" | "title" | "description">> = {}): Promise<Metadata> {
+  const site = await getLiveSiteByKey(siteKey);
   return buildMetadata({ site, path, title, description, ...opts });
 }
 
@@ -35,8 +35,8 @@ export function crumbs(...items: { label: string; href?: string }[]) {
 }
 
 /** For jee/cuet-only pages: returns the site, or triggers notFound() on the guidance site. */
-export async function requireScholarshipSite(): Promise<SiteConfig & { key: "jee" | "cuet" }> {
-  const site = await getSite();
+export function requireScholarshipSite(siteKey: string): SiteConfig & { key: "jee" | "cuet" } {
+  const site = getSiteByKey(siteKey);
   if (site.key === "guidance") notFound();
   return site as SiteConfig & { key: "jee" | "cuet" };
 }

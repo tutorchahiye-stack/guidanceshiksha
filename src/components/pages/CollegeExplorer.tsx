@@ -179,8 +179,7 @@ function FilterPanel({ idp, f, set, cities, courseOptions, onClear }: PanelProps
 
 const PAGE = 24;
 
-export default function CollegeExplorer({ colleges, initialQs }: { colleges: CollegeListItem[]; initialQs?: string }) {
-  const sp = useSearchParams();
+export default function CollegeExplorer({ colleges, qs: spStr = "" }: { colleges: CollegeListItem[]; qs?: string }) {
   const idp = useId().replace(/:/g, "");
   const cities = useMemo(() => Array.from(new Set(colleges.map((c) => c.city))).sort(), [colleges]);
   const courseOptions = useMemo(() => {
@@ -193,8 +192,7 @@ export default function CollegeExplorer({ colleges, initialQs }: { colleges: Col
     return Array.from(cnt.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map((e) => e[0]);
   }, [colleges]);
 
-  const spStr = sp.toString();
-  const [f, setF] = useState<F>(() => parse(new URLSearchParams(initialQs ?? spStr), cities));
+  const [f, setF] = useState<F>(() => parse(new URLSearchParams(spStr), cities));
   const lastQs = useRef(toQs(f));
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<F>(f);
@@ -345,4 +343,14 @@ export default function CollegeExplorer({ colleges, initialQs }: { colleges: Col
       )}
     </div>
   );
+}
+
+/**
+ * Reads the URL query on the client (useSearchParams) and feeds it to the explorer. The page is statically generated:
+ * wrap this in <Suspense fallback={<CollegeExplorer colleges={...} />}> so the default list is in the prerendered HTML (SEO)
+ * and filters from the URL (?course=..&city=..) are applied after hydration.
+ */
+export function CollegeExplorerLive({ colleges }: { colleges: CollegeListItem[] }) {
+  const sp = useSearchParams();
+  return <CollegeExplorer colleges={colleges} qs={sp.toString()} />;
 }

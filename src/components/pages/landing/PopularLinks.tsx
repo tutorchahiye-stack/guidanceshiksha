@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getSite } from "@/lib/site";
+import { getSiteByKey } from "@/lib/site";
 import { loadLanding } from "@/lib/seo/landing";
 import { ADMISSION_YEAR } from "@/data/seo-landing";
 import { guidesForSite } from "@/data/seo/guides";
@@ -8,8 +8,8 @@ import { guidesForSite } from "@/data/seo/guides";
  * "Popular searches" internal-link block: city pages, course pages and guides.
  * Server component; renders nothing when there is nothing to link to. Safe to mount in the footer or home page.
  */
-export default async function PopularLinks({ className = "", heading = "Popular searches", showGuides = true }: { className?: string; heading?: string; showGuides?: boolean }) {
-  const site = await getSite();
+export default async function PopularLinks({ siteKey, className = "", heading = "Popular searches", showGuides = true }: { siteKey: string; className?: string; heading?: string; showGuides?: boolean }) {
+  const site = getSiteByKey(siteKey);
   const guides = showGuides ? guidesForSite(site.key).slice(0, 6) : [];
   let cities: { slug: string; name: string; n: number }[] = [];
   let courses: { slug: string; short: string }[] = [];

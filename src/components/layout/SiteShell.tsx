@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { getLiveSite as getSite } from "@/lib/content";
+import type { SiteConfig } from "@/sites/types";
 import { IconSprite } from "@/components/ui/Icon";
 import { EnquiryModal } from "@/components/ui/EnquiryModal";
 import { BackToTop } from "@/components/ui/BackToTop";
@@ -8,9 +8,8 @@ import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { FloatingCTA } from "./FloatingCTA";
 
-/** Public site chrome (header, footer, floating CTAs, enquiry modal). Used by src/app/(site)/layout.tsx. */
-export async function SiteShell({ children }: { children: ReactNode }) {
-  const site = await getSite();
+/** Public site chrome (header, footer, floating CTAs, enquiry modal). Rendered by the site root layout (src/app/sites/[site]/layout.tsx) with the site resolved from the route param. */
+export function SiteShell({ site, children }: { site: SiteConfig; children: ReactNode }) {
   return (
     <>
       <IconSprite />

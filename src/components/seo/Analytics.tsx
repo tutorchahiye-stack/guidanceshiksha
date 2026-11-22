@@ -1,6 +1,7 @@
 "use client";
 import Script from "next/script";
 import { useEffect, useState } from "react";
+import { isProdHost } from "@/lib/seo/hosts";
 
 const KEY = "cookie-consent";
 const GRANTED = { ad_storage: "granted", analytics_storage: "granted", ad_user_data: "granted", ad_personalization: "granted" };
@@ -17,8 +18,11 @@ const readConsent = (): string | null => {
  * Google Consent Mode v2 defaults (all denied) are set by the inline script from <AnalyticsLoader/>.
  * IDs are validated server side; nothing renders when no ID is configured.
  */
-export function Analytics({ gaId, gtmId, pixelId }: { gaId?: string; gtmId?: string; pixelId?: string }) {
+export function Analytics({ gaId, gtmId, pixelId, allowNonProd = false }: { gaId?: string; gtmId?: string; pixelId?: string; allowNonProd?: boolean }) {
   const [granted, setGranted] = useState(false);
+  // The page HTML is static (CDN cached, shared by every host): the production-domain gate is evaluated in the browser.
+  const [hostOk, setHostOk] = useState(false);
+  useEffect(() => { setHostOk(allowNonProd || isProdHost(window.location.hostname)); }, [allowNonProd]);
 
   useEffect(() => {
     const apply = (v: unknown) => {
@@ -37,7 +41,7 @@ export function Analytics({ gaId, gtmId, pixelId }: { gaId?: string; gtmId?: str
     return () => document.removeEventListener("cookie-consent", onEvent);
   }, []);
 
-  if (!granted) return null;
+  if (!granted || !hostOk) return null;
   return (
     <>
       {gtmId && (

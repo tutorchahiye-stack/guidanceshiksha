@@ -81,7 +81,7 @@ export async function getPost(key: SiteKey, slug: string): Promise<Post | undefi
   return st && st.sites.includes(key) ? st : undefined;
 }
 /** Slugs for generateStaticParams (static data only: DB-only posts render on demand). */
-export const staticPostSlugs = (): string[] => Array.from(new Set(ALL_SITES.flatMap((k) => postsForSite(k).map((p) => p.slug))));
+export const staticPostSlugs = (key?: SiteKey): string[] => Array.from(new Set((key ? [key] : ALL_SITES).flatMap((k) => postsForSite(k).map((p) => p.slug))));
 
 // ------------------------------------------------------------------------------------------------ faqs
 async function loadFaqs(key: SiteKey): Promise<FaqItem[] | null> {

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSitePath } from "@/lib/use-site-path";
 import { useEffect, useRef, useState } from "react";
 import type { NavItem } from "@/sites/types";
 import { Icon } from "@/components/ui/Icon";
@@ -11,7 +11,7 @@ const BP = "(max-width:1200px)";
 
 /** Primary navigation: hover/focus dropdowns + mega columns on desktop, hamburger drawer with accordions on mobile. */
 export function NavMenu({ nav, cta, phone, whatsapp }: Props) {
-  const path = usePathname();
+  const path = useSitePath();
   const [on, setOn] = useState(false);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const menu = useRef<HTMLUListElement>(null);

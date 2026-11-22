@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { getLiveSite } from "@/lib/content";
+import { getLiveSiteFromRequest } from "@/lib/content";
 import { isIndexableHost } from "@/lib/seo/hosts";
 import { absoluteUrl } from "@/lib/seo/urls";
 import { getAllColleges, getExams } from "@/server/content/directory";
@@ -10,9 +10,9 @@ export const dynamic = "force-dynamic";
 /** /llms.txt: plain-markdown summary of the site for AI crawlers (see llmstxt.org). Facts only, from site config + content layer. */
 export async function GET() {
   const h = await headers();
-  const out = { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" };
+  const out = { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400", Vary: "Host" };
   if (!isIndexableHost(h.get("x-forwarded-host") ?? h.get("host"))) return new Response("Not available", { status: 404, headers: { ...out, "X-Robots-Tag": "noindex" } });
-  const s = await getLiveSite();
+  const s = await getLiveSiteFromRequest();
   const u = (p: string) => absoluteUrl(s, p);
   const [colleges, exams] = await Promise.all([getAllColleges().catch(() => []), getExams().catch(() => [])]);
   const L: string[] = [

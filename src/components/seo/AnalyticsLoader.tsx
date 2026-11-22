@@ -1,7 +1,6 @@
-import { headers } from "next/headers";
 import type { SiteKey } from "@/sites/types";
 import { getSiteSettings } from "@/server/content/settings";
-import { isIndexableHost } from "@/lib/seo/hosts";
+import { envAllowsIndexing } from "@/lib/seo/hosts";
 import { Analytics } from "./Analytics";
 
 const GA = /^G-[A-Z0-9]{4,20}$/;
@@ -28,19 +27,20 @@ const CONSENT_DEFAULT =
   "try{if(localStorage.getItem('cookie-consent')==='accepted'){gtag('consent','update',{ad_storage:'granted',analytics_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'})}}catch(e){}";
 
 /**
- * Server component for the root layout. Emits the Consent Mode v2 "denied" defaults (tiny inline script) and the
+ * Server component for the site root layout (static: no headers()). Emits the Consent Mode v2 "denied" defaults (tiny inline script) and the
  * consent-gated <Analytics/> loader. Renders nothing when no ID is configured or on non-production hosts
  * (set ANALYTICS_ALLOW_NON_PROD=1 to test on a preview deployment).
  */
 export async function AnalyticsLoader({ siteKey }: { siteKey: SiteKey }) {
-  const h = await headers();
-  if (!isIndexableHost(h.get("x-forwarded-host") ?? h.get("host")) && process.env.ANALYTICS_ALLOW_NON_PROD !== "1") return null;
+  const allowNonProd = process.env.ANALYTICS_ALLOW_NON_PROD === "1";
+  // Static render: the deployment must be a production one; the production-domain check happens client-side (Analytics).
+  if (!envAllowsIndexing() && !allowNonProd) return null;
   const ids = await resolveAnalyticsIds(siteKey);
   if (!ids.gaId && !ids.gtmId && !ids.pixelId) return null;
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULT }} />
-      <Analytics {...ids} />
+      <Analytics {...ids} allowNonProd={allowNonProd} />
     </>
   );
 }

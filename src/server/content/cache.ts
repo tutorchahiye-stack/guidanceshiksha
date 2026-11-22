@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 
 /** Default freshness: admin edits call revalidateTag so this is only the safety net. */
-export const REVALIDATE_SECONDS = 600;
+export const REVALIDATE_SECONDS = 3600;
 
 const NO_CONTEXT = /incrementalCache missing|static generation store|workStore|Invariant/i;
 
@@ -21,6 +21,21 @@ export async function cached<T>(keyParts: string[], fn: () => Promise<T>, opts: 
   }
 }
 
+/** Short ISR window used while the database is unreachable (see markDegraded). */
+export const DEGRADED_REVALIDATE_SECONDS = 60;
+
+/**
+ * Called when a loader FAILED and the static fallback is rendered. A static/ISR page that rendered from the fallback must not
+ * be served for the normal window (e.g. a build where the DB was unreachable would otherwise bake stale static data for an hour):
+ * touching a (unique-key, so always a MISS) unstable_cache entry with a short `revalidate` lowers the enclosing page's revalidate to DEGRADED_REVALIDATE_SECONDS,
+ * so the page is regenerated on a later request once the DB is back. No-op outside a Next render.
+ */
+export async function markDegraded(): Promise<void> {
+  try {
+    await unstable_cache(async () => 1, ["content", "db-degraded", Math.random().toString(36).slice(2)], { revalidate: DEGRADED_REVALIDATE_SECONDS })();
+  } catch { /* not in a Next render context */ }
+}
+
 /**
  * Run a DB loader; on error, or when it returns null (= "no rows, use the static data"), return `fallback()`.
  * The public site must keep rendering when the database is empty or unreachable.
@@ -31,6 +46,7 @@ export async function orFallback<T>(label: string, load: () => Promise<T | null>
     if (v !== null && v !== undefined) return v;
   } catch (e) {
     console.warn(`[content:${label}] database unavailable, using static data:`, e instanceof Error ? e.message : e);
+    await markDegraded();
   }
   return fallback();
 }

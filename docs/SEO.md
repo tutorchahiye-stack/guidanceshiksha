@@ -1,7 +1,7 @@
 # Technical SEO and Core Web Vitals
 
 One codebase serves three sites by host: `guidance-shiksha.in`, `jeescholarship.com`, `cuetscholarship.com`.
-Every SEO surface below is site-aware (resolved from the request host through `x-site`).
+Every SEO surface below is site-aware. Public pages are static/ISR per site under `src/app/sites/[site]/` (middleware rewrites host -> `/sites/<key>/<path>`; see docs/DEPLOY.md); only robots.txt, sitemaps, llms.txt and manifest.webmanifest stay host-aware route handlers (resolved through `x-site`). Because the HTML is shared by every host, "production domains only" is enforced by `X-Robots-Tag` (middleware) and robots.txt; the meta robots tag only reflects the deployment (`VERCEL_ENV`).
 
 ## Keep the new domain separate from the old site
 
@@ -14,19 +14,19 @@ but it is treated as non-indexable (`Disallow: /`, `X-Robots-Tag: noindex`). Can
 
 | Area | Where |
 | --- | --- |
-| Central metadata: title template per site, 150-160 char descriptions, clean canonical (query/hash/trailing slash stripped), OG (`en_IN`), Twitter `summary_large_image`, robots (`max-image-preview:large`), authors/publisher, hreflang `en-IN`, verification, theme-color, format-detection off | `src/lib/seo/metadata.ts` (`buildMetadata`), `src/components/pages/meta.tsx` (`pageMetadata` delegates), `src/app/layout.tsx` |
+| Central metadata: title template per site, 150-160 char descriptions, clean canonical (query/hash/trailing slash stripped), OG (`en_IN`), Twitter `summary_large_image`, robots (`max-image-preview:large`), authors/publisher, hreflang `en-IN`, verification, theme-color, format-detection off | `src/lib/seo/metadata.ts` (`buildMetadata`), `src/components/pages/meta.tsx` (`pageMetadata` delegates), `src/app/sites/[site]/layout.tsx` |
 | Hosts, indexing rules, private paths | `src/lib/seo/hosts.ts` |
-| OG / Twitter images (1200x630, nodejs, no font fetch): site card + per-page for `colleges/[slug]`, `news/[slug]`, `exams/[slug]` | `src/app/opengraph-image.tsx`, `twitter-image.tsx`, `src/lib/seo/brand.tsx`, `(site)/*/[slug]/opengraph-image.tsx` |
-| Icons / PWA: `icon` (32), `apple-icon` (180), `/icons/192`, `/icons/512`, `/icons/512-maskable`, `/favicon.ico`, `manifest.ts` | `src/app/icon.tsx`, `apple-icon.tsx`, `icons/[size]/route.ts`, `favicon.ico/route.ts`, `manifest.ts` |
-| robots.txt (site-aware; `Disallow: /` on non-production) | `src/app/robots.ts` |
+| OG / Twitter images (1200x630, nodejs, no font fetch): site card + per-page for `colleges/[slug]`, `news/[slug]`, `exams/[slug]` | `src/app/sites/[site]/opengraph-image.tsx`, `twitter-image.tsx`, `src/lib/seo/brand.tsx`, `sites/[site]/*/[slug]/opengraph-image.tsx` |
+| Icons / PWA: `icon` (32), `apple-icon` (180), `/icons/192`, `/icons/512`, `/icons/512-maskable`, `/favicon.ico`, `manifest.ts` | `src/app/sites/[site]/icon.tsx`, `apple-icon.tsx`, `icons/[size]/route.ts`, `favicon.ico/route.ts`; `src/app/manifest.webmanifest/route.ts` |
+| robots.txt (site-aware; `Disallow: /` on non-production) | `src/app/robots.txt/route.ts` |
 | Sitemap: static routes + DB colleges/exams/posts (`lastmod` = `updated_at`) + `getSeoLandingPaths()`; auto-split into `/sitemap-chunks/N.xml` above 5,000 URLs | `src/app/sitemap.xml/route.ts`, `sitemap-chunks/[id]/route.ts`, `src/lib/seo/sitemap-data.ts` |
 | `/llms.txt` | `src/app/llms.txt/route.ts` |
 | JSON-LD: Organization+EducationalOrganization, WebSite+SearchAction (home), BreadcrumbList, FAQPage, Article/NewsArticle, CollegeOrUniversity, ItemList, Course, Event (only with a real date) | `src/lib/seo/jsonld.ts`, `src/components/seo/*`; validate with `npx tsx scripts/check-jsonld.ts` |
 | Analytics: GA4 + GTM + Meta Pixel, Consent Mode v2 defaults denied, loaded only after "Accept" in the cookie banner, `lazyOnload`; off on non-production hosts. `track()` in `src/lib/track.ts` unchanged | `src/components/seo/Analytics.tsx`, `AnalyticsLoader.tsx` |
 | Headers: HSTS, nosniff, Referrer-Policy, Permissions-Policy, X-Frame-Options, CSP **report-only** (GA/GTM/Pixel/Razorpay allowed), cache headers for `/brand`, `/banners`, `/institutes`; image formats avif/webp + Supabase remote patterns | `next.config.mjs` |
 | Redirects: `www.<domain>` to apex (308), lower-case paths (308), trailing slash handled by Next, legacy `/examination`, `/application-procedure` kept | `next.config.mjs`, `src/middleware.ts` |
-| Staging safety: only a production domain on `VERCEL_ENV=production` is indexable; everything else gets robots `Disallow: /`, `X-Robots-Tag: noindex`, meta robots noindex, no sitemap, no analytics | `hosts.ts`, `middleware.ts`, `next.config.mjs`, `robots.ts` |
-| On-page: single `h1` per page (home gets a visually hidden one), banner image has explicit width/height/sizes + eager/high priority for slide 1, skip link + landmarks exist | `(site)/page.tsx`, `BannerSlider.tsx` |
+| Staging safety: only a production domain on `VERCEL_ENV=production` is indexable; everything else gets robots `Disallow: /`, `X-Robots-Tag: noindex`, meta robots noindex, no sitemap, no analytics | `hosts.ts`, `middleware.ts` (X-Robots-Tag), `next.config.mjs`, `robots.txt/route.ts` |
+| On-page: single `h1` per page (home gets a visually hidden one), banner image has explicit width/height/sizes + eager/high priority for slide 1, skip link + landmarks exist | `sites/[site]/page.tsx`, `BannerSlider.tsx` |
 
 Indexing rules: `/admin`, `/api`, `/registration`, `/pay`, `/portal` (hub), `/portal/admit-card|result|mock-test` are noindex and disallowed.
 `/portal/syllabus` and `/portal/scholarship` are public content and stay indexable. Internal search (`?q=`) is `noindex, follow`;
