@@ -98,7 +98,6 @@ function Leads() {
       {tab === "incomplete" ? <DraftsTab onChanged={reloadAll} /> : <>
       <FilterBar activeCount={Object.values(L.filters).filter(Boolean).length} onClear={() => { for (const k of Object.keys(L.filters)) L.setFilter(k, ""); L.setQ(""); }}>
         <SearchInput value={L.q} onChange={L.setQ} placeholder="Search name, phone, e-mail, city" />
-        {sites.length > 1 && <FilterSelect label="Site" all="All sites" value={L.filters.site ?? ""} onChange={(v) => L.setFilter("site", v)} options={me.sites.map((s) => ({ value: s.key, label: s.name }))} />}
         <FilterSelect label="Status" all="All statuses" value={L.filters.status ?? ""} onChange={(v) => L.setFilter("status", v)} options={STATUSES.map((s) => ({ value: s, label: label(s) }))} />
         <FilterSelect label="Course" all="All courses" value={L.filters.course ?? ""} onChange={(v) => L.setFilter("course", v)} options={facets.courses ?? []} />
         <FilterSelect label="Source" all="All sources" value={L.filters.source ?? ""} onChange={(v) => L.setFilter("source", v)} options={facets.sources ?? []} />

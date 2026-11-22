@@ -38,7 +38,6 @@ function Students() {
       <PageHeader title="Students" subtitle={`One shared student record across all sites${L.meta ? ` - ${L.meta.total} students` : ""}`} />
       <div className="mb-3 flex flex-wrap gap-2">
         <SearchInput value={L.q} onChange={L.setQ} placeholder="Search name, phone, e-mail" />
-        {sites.length > 1 && <FilterSelect label="Site" all="All sites" value={L.filters.site ?? ""} onChange={(v) => L.setFilter("site", v)} options={me.sites.map((s) => ({ value: s.key, label: s.name }))} />}
         <FilterSelect label="City" all="All cities" value={L.filters.city ?? ""} onChange={(v) => L.setFilter("city", v)} options={cities} />
         <FilterSelect label="Status" all="Any status" value={L.filters.status ?? ""} onChange={(v) => L.setFilter("status", v)} options={[{ value: "active", label: "Active" }, { value: "blocked", label: "Blocked" }]} />
       </div>

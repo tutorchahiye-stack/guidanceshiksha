@@ -58,7 +58,6 @@ function Apps() {
         } />
       <div className="mb-3 flex flex-wrap gap-2">
         <SearchInput value={L.q} onChange={L.setQ} placeholder="Search applicant, application no., mobile" />
-        {sites.length > 1 && <FilterSelect label="Site" all="All sites" value={L.filters.site ?? ""} onChange={(v) => L.setFilter("site", v)} options={me.sites.map((s) => ({ value: s.key, label: s.name }))} />}
         {view === "table" && <FilterSelect label="Status" all="All statuses" value={L.filters.status ?? ""} onChange={(v) => L.setFilter("status", v)} options={APP_FLOW.map((s) => ({ value: s, label: APP_LABEL[s] }))} />}
       </div>
       {L.error && <p role="alert" className="mb-2" style={{ color: "var(--a-bad)" }}>{L.error}</p>}

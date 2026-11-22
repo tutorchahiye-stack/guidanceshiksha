@@ -46,7 +46,6 @@ function Payments() {
       </div>
       <div className="mb-3 flex flex-wrap gap-2">
         <SearchInput value={L.q} onChange={L.setQ} placeholder="Search student, receipt, order, application" />
-        {sites.length > 1 && <FilterSelect label="Site" all="All sites" value={L.filters.site ?? ""} onChange={(v) => L.setFilter("site", v)} options={me.sites.map((s) => ({ value: s.key, label: s.name }))} />}
         <FilterSelect label="Status" all="All statuses" value={L.filters.status ?? ""} onChange={(v) => L.setFilter("status", v)} options={(["paid", "pending", "created", "failed", "refunded"] as const).map((s) => ({ value: s, label: label(s) }))} />
         <label className="flex items-center gap-1.5 text-[12.5px]"><span className="a-muted">From</span><input type="date" className="a-input" style={{ width: "auto" }} value={L.filters.from ?? ""} onChange={(e) => L.setFilter("from", e.target.value)} aria-label="From date" /></label>
         <label className="flex items-center gap-1.5 text-[12.5px]"><span className="a-muted">To</span><input type="date" className="a-input" style={{ width: "auto" }} value={L.filters.to ?? ""} onChange={(e) => L.setFilter("to", e.target.value)} aria-label="To date" /></label>

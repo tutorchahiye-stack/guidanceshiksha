@@ -33,7 +33,6 @@ function Audit() {
       <PageHeader title="Activity Log" subtitle="Every change made in the admin panel" />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <SearchInput value={L.q} onChange={L.setQ} placeholder="Search action, user, item" />
-        {sites.length > 1 && <FilterSelect label="Site" all="All sites" value={L.filters.site ?? ""} onChange={(v) => L.setFilter("site", v)} options={me.sites.map((s) => ({ value: s.key, label: s.name }))} />}
         <FilterSelect label="Item type" all="All items" value={L.filters.entity ?? ""} onChange={(v) => L.setFilter("entity", v)} options={entities} />
         <input className="a-input" style={{ width: 170 }} aria-label="User e-mail" placeholder="User e-mail" value={L.filters.user ?? ""} onChange={(e) => L.setFilter("user", e.target.value)} />
         <label className="flex items-center gap-1.5 text-[12.5px]"><span className="a-muted">From</span><input type="date" className="a-input" style={{ width: "auto" }} value={L.filters.from ?? ""} onChange={(e) => L.setFilter("from", e.target.value)} /></label>

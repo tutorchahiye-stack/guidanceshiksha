@@ -173,3 +173,11 @@
   .a-toast-wrap { bottom: 72px !important; }
 }
 @media (prefers-reduced-motion: reduce) { .a-skel, .a-spin { animation: none; } }
+
+/* button text colours: `.adm button { color: inherit }` was overriding the variants */
+.adm .a-btn-primary, .adm .a-btn-primary:hover { color: var(--a-accent-fg); }
+.adm .a-btn-danger-solid, .adm .a-btn-danger-solid:hover { color: #fff; }
+.adm .a-btn-danger { color: var(--a-bad); }
+/* Tailwind responsive-visibility utilities lose to the unlayered .a-btn display rule: restore them */
+.adm .a-btn.hidden { display: none; }
+@media (min-width: 768px) { .adm .a-btn.md\:hidden { display: none; } .adm .a-btn.md\:inline-flex { display: inline-flex; } }
