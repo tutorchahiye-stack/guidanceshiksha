@@ -42,7 +42,7 @@ export const jee: SiteConfig = {
     ],
     promo: { name: "Guidance Shiksha - Admission Consultancy", text: "Not sure which college or course to choose? Talk to our admission counsellors.", cta: { label: "Get free admission counselling", href: "https://guidanceshiksha.in" }, external: true, image: "/promo/jee-guidance-counselling-strip-desktop.webp", mobileImage: "/promo/jee-guidance-counselling-strip-mobile.webp", alt: "Need help choosing a college? Get free admission counselling from Guidance Shiksha" },
     countdown: {
-      label: "Joint Entrance Exam Admission cum Scholarship Test - last date to register",
+      label: "JEE Scholarship Test: registration closes in",
       // TODO: placeholder date. Replace once the organisers announce the registration deadline.
       date: "2027-06-30T23:59:59",
       text: "Exam and scholarship dates: To be announced. Register now to be notified.",

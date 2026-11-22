@@ -762,3 +762,12 @@ h3{font-size:16px}
 
 /* sub-navigation pills (portal/exams): active pill text must be white on navy */
 nav[aria-label] a[aria-current="page"].inline-flex{color:#fff!important}
+
+/* ===== latest-notices strip: white, bulleted, slow ===== */
+.ticker.slim{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ticker.slim .lab{background:var(--navy);color:#fff;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase}
+.ticker.slim .tk a{color:var(--navy);font-size:14px;font-weight:600;padding:9px 6px 9px 0;border-right:0}
+.ticker.slim .tk a:after{content:"\2022";display:inline-block;margin:0 16px;color:var(--red);font-size:18px;line-height:1}
+.ticker.slim .tk a:hover{color:var(--red)}
+/* countdown: short title only */
+.cds-l{font-size:clamp(15px,1.6vw,19px)!important}

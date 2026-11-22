@@ -45,7 +45,7 @@ export const guidance: SiteConfig = {
       { image: "/banners/guidance_banners/guidance-banner-4-desktop.webp", mobileImage: "/banners/guidance_banners/guidance-banner-4-mobile.webp", alt: "CUET and JEE Scholarship Tests. Merit-based scholarship opportunities", href: "/scholarships", cta: "Know More" },
     ],
     countdown: {
-      label: "Admissions 2027 - last date to register",
+      label: "Admissions 2027 close in",
       // TODO: placeholder date. Replace with the official last date to register once confirmed.
       date: "2027-06-30T23:59:59",
       text: "Register now and get free counselling.",

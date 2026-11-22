@@ -118,10 +118,10 @@ export default async function CollegeDetail({ params }: Params) {
                   <li><span>Category</span><b>{CATEGORY_NAMES[c.category]}</b></li>
                   <li><span>Ownership</span><b>{c.ownership}</b></li>
                   <li><span>Location</span><b>{[c.address, c.state && !c.address.includes(c.state) ? c.state : ""].filter(Boolean).join(", ")}</b>{" "}<a href={mapUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--red)] underline">Map<span className="sr-only"> (opens in a new tab)</span></a></li>
-                  <li>
+                  {r.fee && (<li>
                     <span>Approx. fee</span><b>{feeLabel(r)}</b>
                     {c.approxFee?.sourceUrl && /^https?:/i.test(c.approxFee.sourceUrl) && (<>{" "}<a href={c.approxFee.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-[var(--red)] underline">Source: official website<span className="sr-only"> (opens in a new tab)</span></a></>)}
-                  </li>
+                  </li>)}
                   {c.approvals.length > 0 && <li><span>Approvals</span><b>{c.approvals.join(", ")}</b></li>}
                 </ul>
                 {c.highlights.length > 0 && <ul className="cd-bl" style={{ marginTop: 12 }}>{c.highlights.slice(0, 5).map((h) => <li key={h}>{h}</li>)}</ul>}

@@ -41,7 +41,7 @@ export function CountdownStrip({ countdown, countdowns }: { countdown?: Countdow
       <div className="wrap cds-in">
         <div className="cds-txt">
           <p className="cds-l"><span className="cds-dot" aria-hidden="true" />{c.label}</p>
-          {c.subtitle && <p className="cds-s">{c.subtitle}</p>}
+          
         </div>
         {hasTimer && (
           <div className="cds-t" role="timer" aria-label={`Time left: ${vals ? vals.map((v, i) => `${v} ${UNITS[i]}`).join(" ") : "loading"}`}>

@@ -6,6 +6,7 @@ import { BackToTop } from "@/components/ui/BackToTop";
 import { ClientExtras } from "./ClientExtras";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
+import { SiteSearch } from "./SiteSearch";
 import { FloatingCTA } from "./FloatingCTA";
 import { getChromeData } from "./chrome-data";
 
@@ -17,6 +18,7 @@ export async function SiteShell({ site, children }: { site: SiteConfig; children
       <IconSprite />
       <a className="skip" href="#main">Skip to content</a>
       <Header site={site} nav={chrome.nav} />
+      <SiteSearch siteKey={site.key} />
       <main id="main">{children}</main>
       <Footer site={site} data={chrome} />
       <FloatingCTA site={site} />

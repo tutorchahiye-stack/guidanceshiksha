@@ -4,40 +4,16 @@ import EnquiryForm from "./EnquiryForm";
 import { Icon } from "@/components/ui/Icon";
 import { fmtDate, telLink, waLink } from "./meta";
 import type { SiteConfig } from "@/sites/types";
+import { getPosts } from "@/server/content/site-content";
 
 export type RailNotice = { id: string; title: string; date: string; url: string; source: string };
 export type RailLink = { label: string; href: string };
 
-const OFFICIAL = new Set(["IPU", "NTA"]);
-const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "2-digit", timeZone: "UTC" });
-const mon = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" });
-
-function Notices({ title, items }: { title: string; items: RailNotice[] }) {
-  if (!items.length) return null;
-  return (
-    <>
-      <p className="cw-t">{title}</p>
-      <ul className="cw-n">
-        {items.map((n) => {
-          const ext = /^https?:\/\//i.test(n.url);
-          return (
-            <li key={n.id}>
-              <time dateTime={n.date}><b>{day(n.date)}</b>{mon(n.date)}</time>
-              {ext ? <a href={n.url} target="_blank" rel="noopener noreferrer nofollow">{n.title}<span className="sr-only"> ({fmtDate(n.date)}, opens in a new tab)</span></a> : <Link href={n.url}>{n.title}</Link>}
-            </li>
-          );
-        })}
-      </ul>
-    </>
-  );
-}
-
 /** Right-hand widgets of the colleges / course pages: short enquiry form, latest notices (official vs Guidance), popular links, help card. Server component. */
-export default function CollegeRail({ site, notices, cities = [], courses = [], enquiryHeading = "Get free counselling", source }: {
-  site: SiteConfig; notices: RailNotice[]; cities?: RailLink[]; courses?: RailLink[]; enquiryHeading?: string; source?: string;
+export default async function CollegeRail({ site, cities = [], courses = [], enquiryHeading = "Get free counselling", source }: {
+  site: SiteConfig; notices?: RailNotice[]; cities?: RailLink[]; courses?: RailLink[]; enquiryHeading?: string; source?: string;
 }) {
-  const official = notices.filter((n) => OFFICIAL.has(n.source)).slice(0, 3);
-  const own = notices.filter((n) => !OFFICIAL.has(n.source)).slice(0, 3);
+  const posts = await getPosts(site.key).then((l) => [...l.filter((x) => x.type === "blog"), ...l.filter((x) => x.type !== "blog")].slice(0, 3)).catch(() => []);
   const wa = site.contact.whatsapp;
   const phone = site.contact.phones[0];
   return (
@@ -45,19 +21,22 @@ export default function CollegeRail({ site, notices, cities = [], courses = [], 
       <div id="enquire" className="scroll-mt-24">
         <EnquiryForm compact courses={site.enquiryCourses} heading={enquiryHeading} source={source ?? "Colleges Page"} />
       </div>
-      {(official.length > 0 || own.length > 0) && (
-        <section className="cw" aria-labelledby="rail-notices">
-          <h3 id="rail-notices">Latest notices</h3>
-          <Notices title={site.key === "guidance" ? "IPU notices" : "Official notices"} items={official} />
-          <Notices title={`${site.shortName} updates`} items={own} />
-          <p style={{ marginTop: 10 }}><Link href="/notices" className="font-semibold text-[var(--red)] underline">All notices</Link></p>
-        </section>
-      )}
       {(cities.length > 0 || courses.length > 0) && (
         <section className="cw" aria-labelledby="rail-pop">
           <h3 id="rail-pop">Popular searches</h3>
           {cities.length > 0 && (<><p className="cw-t">Cities</p><ul className="cw-links">{cities.map((l) => <li key={l.href}><Link href={l.href}>{l.label}</Link></li>)}</ul></>)}
           {courses.length > 0 && (<><p className="cw-t">Courses</p><ul className="cw-links">{courses.map((l) => <li key={l.href}><Link href={l.href}>{l.label}</Link></li>)}</ul></>)}
+        </section>
+      )}
+      {posts.length > 0 && (
+        <section className="cw" aria-labelledby="rail-blog">
+          <h3 id="rail-blog">Latest from the blog</h3>
+          <ul className="cw-n">
+            {posts.slice(0, 3).map((p) => (
+              <li key={p.slug}><span><Link href={`/${p.type}/${p.slug}`}>{p.title}</Link><small style={{ display: "block", color: "var(--muted)", fontSize: 12 }}>{fmtDate(p.date)}</small></span></li>
+            ))}
+          </ul>
+          <p style={{ marginTop: 10 }}><Link href="/blog" className="font-semibold text-[var(--red)] underline">All articles</Link></p>
         </section>
       )}
       <section className="cw cw-help" aria-labelledby="rail-help">

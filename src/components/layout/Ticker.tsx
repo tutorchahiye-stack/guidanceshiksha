@@ -6,7 +6,7 @@ export function Ticker({ label = "Latest", items, className = "" }: { label?: st
   return (
     <div className={`ticker ${className}`.trim()} aria-label={label}>
       <span className="lab">{label}</span>
-      <div className="tk">
+      <div className="tk" style={{ animationDuration: `${Math.max(90, items.length * 26)}s` }}>
         {items.map((t, i) => <Link key={`a${i}`} href={t.href}>{t.label}</Link>)}
         {items.map((t, i) => <Link key={`b${i}`} href={t.href} aria-hidden="true" tabIndex={-1}>{t.label}</Link>)}
         {items.map((t, i) => <Link key={`c${i}`} href={t.href} aria-hidden="true" tabIndex={-1}>{t.label}</Link>)}

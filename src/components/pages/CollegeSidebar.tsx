@@ -22,7 +22,7 @@ export default function CollegeSidebar({ r, sections, official }: { r: CIRow; se
             <tr><td>City</td><td>{r.city}</td></tr>
             {r.est && <tr><td>Established</td><td>{r.est}</td></tr>}
             <tr><td>Programmes</td><td>{r.p.length}</td></tr>
-            <tr><td>Approx. fee</td><td>{r.fee ?? "On request"}</td></tr>
+            {r.fee && <tr><td>Approx. fee</td><td>{r.fee}</td></tr>}
           </tbody>
         </table>
       </div>

@@ -1,0 +1,20 @@
+.pv-cover{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/7;background:var(--navy);margin-bottom:18px}
+.pv-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.pv-gen{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:clamp(14px,3vw,28px);color:#fff;background:linear-gradient(135deg,var(--navy-d),var(--navy) 45%,var(--blue))}
+.pv-gen .pill{align-self:flex-start;background:var(--yel);color:var(--navy);font:700 12px var(--f-body),system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:5px 12px;border-radius:999px}
+.pv-gen strong{font:600 clamp(16px,3.4vw,30px)/1.25 var(--f-head),system-ui,sans-serif;max-width:88%;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pv-gen img{position:absolute;top:clamp(12px,2.5vw,22px);right:clamp(12px,2.5vw,22px);width:clamp(36px,7vw,56px);height:auto;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:12px;padding:6px}
+.pv-head h1{font-size:clamp(26px,4.4vw,38px);line-height:1.2;margin:10px 0}
+.pv-by{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:#5b6a85;margin:0 0 14px}
+.pv-by b{color:var(--navy)}
+.pv-cat{display:inline-block;background:#eef3fc;color:var(--blue-d);font:600 12px var(--f-body),system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;padding:4px 10px;border-radius:999px}
+.pv-share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.pv-share b{font-size:14px;margin-right:4px;color:var(--navy)}
+.pv-share a,.pv-share button{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;border:0;cursor:pointer;flex:none}
+.pv-rel{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.pv-rc{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid #e3e9f4;border-radius:12px;background:#fff}
+.pv-rc small{font-size:12px;color:#6b7a96}
+.pv-rc a{font:600 15px/1.35 var(--f-body),system-ui,sans-serif;color:var(--navy)}
+.pv-rc:hover{border-color:var(--blue)}
+.pv-help p{font-size:14px;margin:6px 0 12px}
+.pv-help .btn{width:100%;min-height:44px;font-size:14px}

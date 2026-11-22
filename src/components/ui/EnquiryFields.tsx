@@ -1,6 +1,7 @@
 "use client";
 /** Shared field widgets for the enquiry forms: fixed +91 phone, email with typo hints, searchable grouped combobox, consent checkbox. Styles: src/styles/home.css (.eq-*). */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { fuzzyRank } from "@/lib/fuzzy";
 import "@/styles/home.css";
 
 export type OptionGroup = { label: string; items: string[] };
@@ -77,7 +78,7 @@ export function Combobox({ id, label, value, onChange, groups, placeholder, erro
     const out: OptionGroup[] = [];
     for (const g of groups) {
       const gm = !!s && norm(g.label).includes(s);
-      const items = (!s || gm ? g.items : g.items.filter((i) => norm(i).includes(s))).slice(0, left);
+      const items = (!s || gm ? g.items : fuzzyRank(q, g.items, (i) => [i], left)).slice(0, left);
       if (items.length) { out.push({ label: g.label, items }); left -= items.length; }
       if (left <= 0) break;
     }

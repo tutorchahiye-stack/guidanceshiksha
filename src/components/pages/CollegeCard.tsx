@@ -33,7 +33,7 @@ export default function CollegeCard({ c }: { c: CollegeListItem }) {
         )}
         <p className="!flex-none text-[14px]">
           <span className="font-semibold text-[var(--navy)]">Approx. fee: </span>
-          {c.feeText ? <span>{c.feeText}</span> : <span>Fee on request</span>}
+          {c.feeText ? <span>{c.feeText}</span> : null}
         </p>
         <div className="ac mt-auto pt-2">
           <Link href={`/colleges/${c.slug}`} className="btn ghost">View details<span className="sr-only"> of {c.name}</span></Link>

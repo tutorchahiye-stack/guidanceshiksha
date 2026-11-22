@@ -432,3 +432,6 @@ a.hm-mi:hover{border-color:var(--navy)}
 .hm-cp .hm-more,.hm-cp .hm-more:hover{color:#fff}
 /* room above the first step badge so it does not touch the heading underline */
 .hm-steps{margin-top:24px}
+/* participating institutes: much slower */
+.hm-mr{animation-duration:170s!important}
+.hm-mr.rev{animation-duration:190s!important}

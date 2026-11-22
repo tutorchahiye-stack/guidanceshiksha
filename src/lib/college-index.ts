@@ -44,7 +44,7 @@ export const FEE_BUCKETS: { key: string; label: string; test: (m: number | null)
   { key: "1-3", label: "₹1 – 3 lakh / year", test: (m) => m != null && m >= 1e5 && m < 3e5 },
   { key: "3-6", label: "₹3 – 6 lakh / year", test: (m) => m != null && m >= 3e5 && m < 6e5 },
   { key: "6p", label: "Above ₹6 lakh / year", test: (m) => m != null && m >= 6e5 },
-  { key: "na", label: "Fee on request", test: (m) => m == null },
+  { key: "na", label: "Fee not listed", test: (m) => m == null },
 ];
 
 /** Group long free-text affiliation lines into a short facet label. */

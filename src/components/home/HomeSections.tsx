@@ -40,10 +40,7 @@ export async function HomeSections({ site: base }: { site: SiteConfig }) {
   }));
 
   const courseNames = depts.flatMap((d) => d.courses.slice(0, 2).map((c) => ({ label: shortCourse(c.name), href: c.slug ? `/colleges/course/${c.slug}` : "/courses" })));
-  const tickerItems = [
-    ...noticeTabs.flatMap((t) => t.items.slice(0, 2)).map((n) => ({ label: n.title, href: n.url })),
-    ...courseNames.slice(0, 14).map((c) => ({ label: `${c.label} admissions open`, href: c.href })),
-  ].slice(0, 20);
+  const tickerItems = noticeTabs.flatMap((t) => t.items.slice(0, 3)).map((n) => ({ label: n.title, href: n.url })).slice(0, 8);
 
   const by = (g: CollegeGroup) => colleges.filter((c) => c.group === g);
   const readyDownloads = dls.filter((d) => d.ready).map((d) => ({ label: d.title, href: d.href ?? "/downloads" }));
