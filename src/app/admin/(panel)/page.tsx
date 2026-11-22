@@ -42,7 +42,7 @@ export default function DashboardPage() {
             {d.payments && <div className="col-span-2 lg:col-span-1"><StatCard label="Payments" value={inrPaise(d.payments.paise)} delta={delta(d.payments.paise, d.payments.prevPaise)} icon="pay" hint={`${d.payments.count} successful`} /></div>}
           </div>
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-3">
+          <div className="mt-4 grid items-start gap-4 lg:grid-cols-3">
             {d.trend && (
               <section className="a-card min-w-0 p-4 lg:col-span-2" aria-label="Trend">
                 <h2 className="a-h2 mb-3">Sign-ups and leads trend</h2>
