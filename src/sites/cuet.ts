@@ -1,5 +1,5 @@
 import type { SiteConfig } from "./types";
-import { PARTICIPATING_INSTITUTES, COURSE_DEPTS, CUET_STRIP, DOWNLOADS, FOOTER_CATEGORIES, FOOTER_LINKS, JEE_STRIP, PLACEHOLDER_TESTIMONIALS, buildNav } from "./shared";
+import { PARTICIPATING_INSTITUTES, COURSE_DEPTS, CUET_STRIP, DOWNLOADS, FOOTER_CATEGORIES, FOOTER_LINKS, JEE_STRIP, PLACEHOLDER_TESTIMONIALS, buildNav, HEAD_OFFICE_CONTACT } from "./shared";
 
 const TBA = "To be announced";
 
@@ -18,14 +18,7 @@ export const cuet: SiteConfig = {
       "Register for the Common University Admission cum Scholarship Test 2026 for undergraduate programmes: BBA, BA, B.Com, BCA, B.Sc and more. 3-hour, 90-question online aptitude test with a merit-based scholarship opportunity.",
     keywords: ["CUET scholarship", "undergraduate scholarship test 2026", "BBA BA B.Com BCA B.Sc admission", "university admission scholarship test", "Common University Admission cum Scholarship Test"],
   },
-  contact: {
-    phones: ["+91 79827 00975"],
-    emails: [], // TODO: add support email once confirmed
-    whatsapp: "917982700975",
-    offices: [{ label: "Office", address: "62 Sunview Apartment, Sector-11, Dwarka, New Delhi - 110075" }],
-    hours: "Mon-Fri, 10:00 AM - 7:00 PM",
-    social: [],
-  },
+  contact: HEAD_OFFICE_CONTACT,
   legalEntity: "GIPSM Technology India Pvt Ltd",
   disclaimer:
     "The Common University Admission cum Scholarship Test is a private scholarship test. It is not the CUET (UG) conducted by the National Testing Agency and is not run by the Government of India or any university. Scholarship availability, amounts and dates are decided by the participating institutions and will be announced on this website. Participation does not guarantee admission or a scholarship.",

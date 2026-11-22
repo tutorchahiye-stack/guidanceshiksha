@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { ADMISSION_YEAR } from "@/data/programmes";
 import { apiFetch } from "./api";
 import { usePortal } from "./context";
+import { uiStep } from "./flow";
 import { LogoImage } from "@/components/ui/LogoImage";
 import { Icon } from "./Icon";
 import { QrCode } from "./QrCode";
@@ -93,20 +94,20 @@ export function AppForm({ user: u, edit = false }: { user: User; edit?: boolean 
   return (
     <div className="af">
       <AfHead a={a} title={`APPLICATION FORM – ADMISSION ${ADMISSION_YEAR}`} />
-      <FormSection title="1. Candidate Details" step={1} edit={edit}>
+      <FormSection title="1. Candidate Details" step={uiStep("personal")} edit={edit}>
         <PairRows items={[["Candidate Name", u.name], ["Date of Birth", u.dob], ["Father's Name", u.father], ["Gender", u.gender], ["Mother's Name", u.mother], ["Category", val(a, "cat")], ["Mobile No.", u.mobile], ["Email Id", u.email]]} />
       </FormSection>
-      <FormSection title="2. Address Details" step={1} edit={edit}>
+      <FormSection title="2. Address Details" step={uiStep("address")} edit={edit}>
         <PairRows items={[["State", val(a, "state")], ["City", val(a, "city")]]} />
         <PairRows items={[["Pincode", val(a, "pincode")], ["", ""]]} />
         <OneRow label="Full Address" value={val(a, "addr")} />
       </FormSection>
-      <FormSection title="3. Class 10th Details" step={2} edit={edit}><ClassRows a={a} x={10} /></FormSection>
-      <FormSection title="4. Class 12th Details" step={2} edit={edit}><ClassRows a={a} x={12} /></FormSection>
-      <FormSection title="5. Course Preference" step={3} edit={edit}>
-        <OneRow label="Institution" value={val(a, "inst")} /><OneRow label="Course" value={val(a, "course")} />
+      <FormSection title="3. Class 10th Details" step={uiStep("academic")} edit={edit}><ClassRows a={a} x={10} /></FormSection>
+      <FormSection title="4. Class 12th Details" step={uiStep("academic")} edit={edit}><ClassRows a={a} x={12} /></FormSection>
+      <FormSection title="5. Course Preference" step={uiStep("course")} edit={edit}>
+        <OneRow label="Department / Institution" value={val(a, "inst")} /><OneRow label="Course" value={val(a, "course")} />
       </FormSection>
-      <FormSection title="6. Documents" step={4} edit={edit}>
+      <FormSection title="6. Documents" step={uiStep("documents")} edit={edit}>
         <tr><th colSpan={2}>Document</th><th>File</th><th>Status</th></tr>
         {docsFor(a).map((d) => (
           <tr key={d.key}>

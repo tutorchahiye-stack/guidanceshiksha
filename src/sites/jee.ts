@@ -1,5 +1,5 @@
 import type { SiteConfig } from "./types";
-import { PARTICIPATING_INSTITUTES, COURSE_DEPTS, CUET_STRIP, DOWNLOADS, FOOTER_CATEGORIES, FOOTER_LINKS, JEE_STRIP, PLACEHOLDER_TESTIMONIALS, buildNav } from "./shared";
+import { PARTICIPATING_INSTITUTES, COURSE_DEPTS, CUET_STRIP, DOWNLOADS, FOOTER_CATEGORIES, FOOTER_LINKS, JEE_STRIP, PLACEHOLDER_TESTIMONIALS, buildNav, HEAD_OFFICE_CONTACT } from "./shared";
 
 const TBA = "To be announced";
 
@@ -18,14 +18,7 @@ export const jee: SiteConfig = {
       "Register for the Joint Entrance Exam Admission cum Scholarship Test 2026 for B.Tech / B.E. admission. 3-hour, 90-question online test based on the JEE Main syllabus. Merit-based scholarship opportunity.",
     keywords: ["JEE scholarship", "B.Tech scholarship test 2026", "engineering admission scholarship", "JEE Main syllabus test", "Joint Entrance Exam Admission cum Scholarship Test"],
   },
-  contact: {
-    phones: ["+91 92898 49188"],
-    emails: [], // TODO: add support email once confirmed
-    whatsapp: "919289849188",
-    offices: [{ label: "Office", address: "62 Sunview Apartment, Sector-11, Dwarka, New Delhi - 110075" }],
-    hours: "Mon-Fri, 10:00 AM - 7:00 PM",
-    social: [],
-  },
+  contact: HEAD_OFFICE_CONTACT,
   legalEntity: "GIPSM Technology India Pvt Ltd",
   disclaimer:
     "The Joint Entrance Exam Admission cum Scholarship Test is a private scholarship test and is not conducted by the NTA, the Government of India or any university. It is not the JEE Main or JEE Advanced examination. Scholarship availability, amounts and dates are decided by the participating institutions and will be announced on this website. Participation does not guarantee admission or a scholarship.",

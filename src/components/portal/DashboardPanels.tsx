@@ -9,6 +9,7 @@ import { docsFor, formatRupees, relativeTime } from "./utils";
 import { usePortal } from "./context";
 import { useDocPreview } from "./DocPreview";
 import { Field, FormError, PasswordFields, onFormSubmit } from "./fields";
+import { resumeRoute } from "./flow";
 import { Icon } from "./Icon";
 import { val, type PortalNotice, type User } from "./types";
 
@@ -67,7 +68,7 @@ function HomeExtras({ user: u }: { user: User }) {
       <div className="pt-qa">
         <button type="button" className="btn" onClick={() => print(<AppForm user={u} />)}><Icon name="dl" /> Download Form</button>
         <button type="button" className="btn ghost" disabled={!a.paid} onClick={() => print(<FeeSlip user={u} />)}><Icon name="dl" /> Fee Receipt</button>
-        <a className="btn ghost" href={a.paid ? "#/dashboard/profile" : `#/apply/${a.step || 1}`}><Icon name="user" /> Edit Profile</a>
+        <a className="btn ghost" href={a.paid ? "#/dashboard/profile" : `#/${resumeRoute(u)}`}><Icon name="user" /> Edit Profile</a>
         <a className="btn ghost" href={site.email ? `mailto:${site.email}` : "#/dashboard/notice"}><Icon name="mail" /> Contact Support</a>
       </div>
       {exam && (
@@ -125,7 +126,7 @@ export function HomePanel({ user: u, adm, years }: PanelProps) {
         <div className="card pt-msg">
           <h3>Important Message</h3>
           <p>{a.paid ? "Your application has been received. Updates will be sent to your registered email and mobile." : a.confirmed ? "Your application is submitted. Please pay the registration fee to complete it." : "Your application is incomplete. Please complete it to submit."}</p>
-          {!a.paid && <a className="btn" href={a.confirmed ? "#/payment" : `#/apply/${a.step || 1}`}>{a.confirmed ? "Pay Registration Fee" : "Complete Application"}</a>}
+          {!a.paid && <a className="btn" href={a.confirmed ? "#/payment" : `#/${resumeRoute(u)}`}>{a.confirmed ? "Pay Registration Fee" : "Complete Application"}</a>}
         </div>
       </Pad>
       <HomeExtras user={u} />

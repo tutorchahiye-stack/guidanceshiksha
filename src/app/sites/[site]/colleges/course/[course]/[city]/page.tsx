@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import PageShell from "@/components/pages/PageShell";
 import { JsonLd, breadcrumbLd, crumbs, pageMetadata, siteUrl } from "@/components/pages/meta";
 import { getSiteByKey, type SiteParams } from "@/lib/site";
-import { toListItem } from "@/data/colleges";
+import { getRowsFor } from "@/server/content/catalog-queries";
 import { ADMISSION_YEAR, MIN_COMBO_COLLEGES, cityOf, collegesForCourse, comboFaqs, comboIntro, plural } from "@/data/seo-landing";
 import { getCourseDef } from "@/data/seo/courses";
 import { loadLanding } from "@/lib/seo/landing";
@@ -91,7 +91,7 @@ export default async function ComboPage({ params }: Params) {
 
         <section className="mt-8" aria-labelledby="cc-list-h">
           <h2 id="cc-list-h" className={`${h2} mb-4`}>{def.short} colleges in {g.name}</h2>
-          <CollegeFilterList items={list.map(toListItem)} />
+          <CollegeFilterList items={await getRowsFor(list)} />
         </section>
 
         <div className="mt-10 grid max-w-5xl gap-8 md:grid-cols-2">

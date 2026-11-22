@@ -6,6 +6,10 @@ import EnquiryForm from "@/components/pages/EnquiryForm";
 import { getSiteByKey, type SiteParams } from "@/lib/site";
 import { EXAMS_LIST } from "@/data/exams-list";
 import { getExam } from "@/server/content/directory";
+import { getCollegesForExam } from "@/server/content/catalog-queries";
+import { getNotices } from "@/server/content/notices";
+import CollegeRow from "@/components/pages/CollegeRow";
+import "@/styles/colleges.css";
 import { JsonLd, breadcrumbLd, crumbs, pageMetadata, siteUrl } from "@/components/pages/meta";
 
 /** ISR: static per site, regenerated at most every 3600s and on demand when the admin edits content (revalidateContent tags). */
@@ -33,6 +37,7 @@ const SECTIONS = [
   { id: "pattern", label: "Exam pattern" },
   { id: "dates", label: "Important dates" },
   { id: "official", label: "Official website" },
+  { id: "colleges", label: "Colleges accepting it" },
 ];
 
 export default async function ExamDetail({ params }: Params) {
@@ -41,6 +46,10 @@ export default async function ExamDetail({ params }: Params) {
   if (!e) notFound();
   const site = getSiteByKey((await params).site);
   const related = (await Promise.all(e.related.map((s) => getExam(s)))).filter((x): x is NonNullable<typeof x> => !!x);
+  const [accepting, allNotices] = await Promise.all([getCollegesForExam(site.key, e.slug), getNotices(site.key, 60)]);
+  const key = e.name.replace(/\s*\(.*$/, "").split("/")[0].trim().toLowerCase();
+  const examNotices = allNotices.filter((n) => n.title.toLowerCase().includes(key)).slice(0, 3);
+  const findHref = `/colleges?exam=${e.slug}`;
 
   return (
     <>
@@ -62,7 +71,7 @@ export default async function ExamDetail({ params }: Params) {
         </div>
         <div className="acts">
           <button type="button" className="btn yel" data-enq={e.name}>Enquire Now</button>
-          <Link href={`/colleges?${e.collegesQuery}`} className="btn out">Find colleges</Link>
+          <Link href={findHref} className="btn out">Find colleges</Link>
         </div>
       </PageHero>
 
@@ -111,7 +120,7 @@ export default async function ExamDetail({ params }: Params) {
             <section id="admission" className="scroll-mt-24" aria-labelledby="h-admission">
               <h2 id="h-admission">Admission basis: courses and colleges</h2>
               <ul className="bl">{e.usedFor.map((u) => <li key={u}>{u}</li>)}</ul>
-              <p><Link href={`/colleges?${e.collegesQuery}`} className="font-semibold text-[var(--red)] underline">Browse related colleges</Link> or <Link href="/courses" className="font-semibold text-[var(--red)] underline">see courses by department</Link>.</p>
+              <p><Link href={findHref} className="font-semibold text-[var(--red)] underline">Browse related colleges</Link> or <Link href="/courses" className="font-semibold text-[var(--red)] underline">see courses by department</Link>.</p>
             </section>
 
             <section id="eligibility" className="scroll-mt-24" aria-labelledby="h-eligibility">
@@ -132,7 +141,11 @@ export default async function ExamDetail({ params }: Params) {
 
             <section id="dates" className="scroll-mt-24" aria-labelledby="h-dates">
               <h2 id="h-dates">Important dates</h2>
-              <p>Registration, admit card, exam and result dates are announced by the conducting body each year. <strong>Check official notice</strong> for the current schedule.</p>
+              <ul className="bl">
+                <li>Registration, admit card, exam and result dates are announced by the conducting body each year.</li>
+                <li><strong>Check the official notice</strong> for the current schedule.</li>
+                {examNotices.map((n) => <li key={n.id}>{/^https?:/i.test(n.url) ? <a href={n.url} target="_blank" rel="noopener noreferrer nofollow" className="text-[var(--blue)] underline">{n.title}</a> : <Link href={n.url} className="text-[var(--blue)] underline">{n.title}</Link>}</li>)}
+              </ul>
               <p className="flex flex-wrap gap-3">
                 <Link href="/notices" className="btn ghost">Latest notices</Link>
                 <a href={e.website} target="_blank" rel="noopener noreferrer nofollow" className="btn ghost">Official notice<span className="sr-only"> (opens in a new tab)</span></a>
@@ -154,8 +167,21 @@ export default async function ExamDetail({ params }: Params) {
               </div>
               <div className="flex flex-wrap gap-3 pt-2">
                 <button type="button" className="btn" data-enq={e.name}>Enquire about {e.name}</button>
-                <Link href={`/colleges?${e.collegesQuery}`} className="btn ghost">Find colleges</Link>
+                <Link href={findHref} className="btn ghost">Find colleges</Link>
               </div>
+            </section>
+
+            <section id="colleges" className="scroll-mt-24" aria-labelledby="h-colleges">
+              <h2 id="h-colleges">Colleges accepting {e.name}</h2>
+              {accepting.length > 0 ? (
+                <>
+                  <ul className="cx-list" style={{ marginTop: 0 }}>{accepting.slice(0, 10).map((r) => <li key={r.s}><CollegeRow r={r} showExams={false} /></li>)}</ul>
+                  <p className="mt-3"><Link href={findHref} className="font-semibold text-[var(--red)] underline">See all {accepting.length} colleges with filters</Link></p>
+                  {accepting.some((r) => r.exD) && <p className="note">Shown by the usual admission route of each college type. Verify the accepted exams on the college&apos;s official website.</p>}
+                </>
+              ) : (
+                <p>No college in our directory is linked to this exam yet. <button type="button" className="font-semibold text-[var(--red)] underline" data-enq={e.name}>Ask a counsellor</button>.</p>
+              )}
             </section>
 
             {related.length > 0 && (

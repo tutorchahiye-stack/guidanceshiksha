@@ -180,8 +180,6 @@ form.enq input:focus{border-color:var(--navy);outline:2px solid rgba(11,37,89,.1
 .ct{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}
 .ct>.card{display:flex;flex-direction:column;padding:20px}
 .mapb{border-radius:12px;overflow:hidden;border:1px solid var(--line);flex:1;min-height:220px}.mapb iframe{width:100%;height:100%;min-height:220px;border:0}
-.cx{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;margin-top:16px}
-.cx div{display:flex;gap:10px;font-size:15px;line-height:1.5}.cx .i{color:var(--red);margin-top:4px}.cx b{display:block;font-family:var(--f-head);font-size:14px;color:var(--navy)}
 .fcard{border-top:5px solid var(--yel)}.fcard h3{font-size:24px}.fcard form.enq{gap:12px 14px}.fcard form.enq input:not([type=checkbox]),.fcard .ddb{padding:11px 12px;font-size:15.5px}
 .bl li{position:relative;padding-left:18px}.bl li:before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--yel)}
 /* floating */
@@ -394,7 +392,6 @@ ul.rec{padding:0}
 .fd .dl a{min-height:48px}
 /* contact */
 .acts2{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:16px}.acts2 .btn{min-height:42px;padding:0 16px;font-size:14.5px}
-.cx a:hover{color:var(--red)}
 /* Logo image: crops the transparent padding of the 1200x400 artwork (mark box x86..1158, y115..301) */
 .lgi{display:block;position:relative;overflow:hidden;flex:none;height:var(--lh,40px);aspect-ratio:1072/186}
 .lgi img{position:absolute;max-width:none;width:auto;height:calc(var(--lh,40px)*400/186);left:calc(var(--lh,40px)*-86/186);top:calc(var(--lh,40px)*-115/186)}
@@ -648,3 +645,8 @@ body{padding-bottom:calc(52px + env(safe-area-inset-bottom))}
 .hd-i.open>.hd-panel{animation:none}
 .hd-a:after,.hd-tg .i,.fl-p,.fl-p span{transition:none}
 }
+
+/* footer SEO course links must wrap on narrow screens */
+.ft-seo p,.ft-sl{overflow-wrap:anywhere;word-break:normal}
+.ft-sl a{display:inline;white-space:normal}
+.ft-seo{min-width:0;max-width:100%}

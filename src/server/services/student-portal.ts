@@ -12,7 +12,10 @@ import { hashPassword, passwordProblem, verifyPassword } from "../auth/password"
 import { signSession, STUDENT_COOKIE, STUDENT_TTL_SEC, cookieOptions } from "../auth/session";
 import { MAX_DOC_BYTES, getStorageProvider, storeApplicationDocument, validateDocument } from "../providers/storage";
 import { getOrCreateApplication, saveApplicationStep, type ApplicationRow } from "./applications";
-import { DOC_KEY, DOC_TYPE, DOC_TYPES, assertDocumentsComplete, stepSchema, validateWholeApplication } from "./application-rules";
+import { DOC_KEY, DOC_TYPE, DOC_TYPES, assertDocumentsComplete, staticCourseOk, stepSchema, validateWholeApplication } from "./application-rules";
+import { getDepartmentsScoped } from "../content/catalog";
+import { emitEvent } from "./outbox";
+import { touchRegistrationDraft } from "./leads";
 import type { SiteRow } from "./sites";
 
 export type PortalDoc = { id: string; name: string; ok: boolean; url: string; mime: string | null; size: number | null; status: string; remarks: string | null };
@@ -145,11 +148,35 @@ export async function getPortalState(studentId: string, site: SiteRow): Promise<
 }
 
 // ---- application steps ------------------------------------------------------------------------------------
+/** The chosen course must be offered on this site: in the site's scoped DB catalog (inst = department title) or in the static fallback list. */
+async function assertCourseOffered(site: SiteRow, inst: string, course: string): Promise<void> {
+  if (staticCourseOk(site.key as SiteKey, inst, course)) return;
+  try {
+    const dept = (await getDepartmentsScoped(site.key as SiteKey)).find((d) => d.title === inst || d.slug === inst);
+    if (dept?.courses.some((c) => c.name === course || c.shortName === course)) return;
+  } catch { /* catalog unavailable: only the static list applies */ }
+  throw badRequest("Select a course offered on this site", [{ path: "course", message: "Select a course offered on this site" }]);
+}
+
+const STEP_LABEL: Record<number, string> = { 1: "address", 2: "academic", 3: "course", 4: "documents", 5: "personal" };
+
 export async function saveStep(studentId: string, site: SiteRow, step: number, input: Record<string, unknown>): Promise<Record<string, unknown>> {
   const { application } = await getOrCreateApplication(site.id, studentId);
   const parsed = stepSchema(step, site.key as SiteKey).parse(input);
-  const patch: Parameters<typeof saveApplicationStep>[2] = { step: Math.max(application.currentStep, step + 1), data: parsed };
-  if (step === 3) { patch.courseChoices = [String(parsed.course)]; patch.collegeChoices = [String(parsed.inst)]; }
+  const patch: Parameters<typeof saveApplicationStep>[2] = { step: Math.max(application.currentStep, Math.min(step + 1, 5)), data: parsed };
+  if (step === 3) {
+    await assertCourseOffered(site, String(parsed.inst), String(parsed.course));
+    patch.courseChoices = [String(parsed.course)]; patch.collegeChoices = [String(parsed.inst)];
+  }
+  if (step === 5) {
+    // personal details live in the student's per-site profile, not in the application's step data
+    const p = parsed as Record<string, string>;
+    await ensureProfile(studentId, site.id);
+    const [cur] = await db.select().from(studentSiteProfiles).where(and(eq(studentSiteProfiles.studentId, studentId), eq(studentSiteProfiles.siteId, site.id))).limit(1);
+    await db.update(studentSiteProfiles).set({ profile: { ...(cur?.profile ?? {}), father: p.father, mother: p.mother, dob: p.dob, gender: p.gender } })
+      .where(and(eq(studentSiteProfiles.studentId, studentId), eq(studentSiteProfiles.siteId, site.id)));
+    patch.data = {};
+  }
   if (step === 4) {
     const docRows = await liveDocs(application.id);
     const keys = Object.keys(docsView(docRows, {}));
@@ -159,6 +186,8 @@ export async function saveStep(studentId: string, site: SiteRow, step: number, i
     assertDocumentsComplete({ ...application.stepData, ...patch.data }, keys);
   }
   const row = await saveApplicationStep(application.id, studentId, patch);
+  const [stu] = await db.select({ mobile: students.mobile }).from(students).where(eq(students.id, studentId)).limit(1);
+  if (stu) void touchRegistrationDraft(site.id, stu.mobile, { step: STEP_LABEL[step] ?? `step ${step}`, fields: step === 3 ? { course: String(parsed.course), department: String(parsed.inst) } : step === 1 ? { state: String(parsed.state), city: String(parsed.city) } : {} });
   const [docRows, payRows] = await Promise.all([liveDocs(row.id), db.select().from(payments).where(eq(payments.applicationId, row.id)).orderBy(desc(payments.createdAt))]);
   return applicationView(row, docRows, payRows);
 }
@@ -175,7 +204,16 @@ export async function submitApplication(studentId: string, site: SiteRow): Promi
   const { application } = await getOrCreateApplication(site.id, studentId);
   const docRows = await liveDocs(application.id);
   validateWholeApplication(application.stepData, site.key as SiteKey, Object.keys(docsView(docRows, {})));
+  const profile = await ensureProfile(studentId, site.id);
+  const personal = stepSchema(5, site.key as SiteKey).safeParse(profile);
+  if (!personal.success) throw badRequest(`Personal details are incomplete: ${personal.error.issues[0]?.message ?? "invalid data"}`, personal.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })));
   const row = await saveApplicationStep(application.id, studentId, { step: Math.max(application.currentStep, 5), submit: true });
+  if (!application.submittedAt) {
+    const [stu] = await db.select().from(students).where(eq(students.id, studentId)).limit(1);
+    await emitEvent({ siteId: site.id, type: "registration_submitted", aggregateType: "application", aggregateId: row.id, idempotencyKey: `registration_submitted:${row.id}`,
+      payload: { applicationNo: row.applicationNo, name: stu?.name, mobile: stu?.mobile, email: stu?.email, course: (row.courseChoices ?? [])[0] ?? null } });
+    if (stu) void touchRegistrationDraft(site.id, stu.mobile, { step: "submitted" });
+  }
   const payRows = await db.select().from(payments).where(eq(payments.applicationId, row.id)).orderBy(desc(payments.createdAt));
   return applicationView(row, docRows, payRows);
 }

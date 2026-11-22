@@ -1,20 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { attachLeadDraft } from "@/lib/use-lead-draft";
+import { getAttribution, getSessionId } from "@/lib/utm";
 import { apiFetch } from "./api";
-import { GENDERS } from "./constants";
 import { usePortal } from "./context";
 import { CardHead, Field, FormError, PinBox, onFormSubmit, usePin } from "./fields";
-import { go, Redirect } from "./router";
+import { go } from "./router";
 
-/** Sign-up form (candidate + login details). Requires the instructions to have been accepted; then verifies the mobile by OTP. */
+/**
+ * Step 1: create the account with the basic details only (name, mobile, e-mail, password) and verify the mobile by OTP.
+ * Everything typed here is also kept as an incomplete lead (lead draft "registration"), even if the OTP is never entered.
+ */
 export function SignUp() {
   const { store } = usePortal();
   const { pin, refresh } = usePin();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
 
-  if (!store.agreed()) return <Redirect to="instructions" />;
+  useEffect(() => (form.current ? attachLeadDraft(form.current, "registration") : undefined), []);
 
   const submit = onFormSubmit(async (d) => {
     const email = d.email.trim().toLowerCase();
@@ -24,7 +29,7 @@ export function SignUp() {
     try {
       const r = await apiFetch<{ mobile: string; resendInSec: number; devOtp?: string }>("/api/student/register", {
         method: "POST",
-        body: { name: d.name, father: d.father, mother: d.mother, dob: d.dob, gender: d.gender, mobile: d.mobile, email, password: d.pw },
+        body: { name: d.name, mobile: d.mobile, email, password: d.pw, sessionId: getSessionId(), utm: getAttribution(), pageUrl: window.location.href },
       });
       store.setPending({ mobile: r.mobile, devOtp: r.devOtp, resendInSec: r.resendInSec });
       go("verify");
@@ -33,21 +38,20 @@ export function SignUp() {
 
   return (
     <div className="card pt-card pt-wide">
-      <CardHead icon="userplus" title="Sign Up Form" />
-      <form className="enq nolead" onSubmit={submit}>
-        <Field name="name" label="Candidate Name" icon="user" />
-        <Field name="father" label="Father Name" icon="user" />
-        <Field name="mother" label="Mother Name" icon="user" />
-        <Field name="dob" label="Date of Birth" type="date" extra={{ max: new Date().toISOString().slice(0, 10), min: "1960-01-01" }} />
-        <Field name="gender" label="Gender" type="select" options={GENDERS} />
+      <CardHead icon="userplus" title="Create Your Account" extra={<em>Step 1 of 3</em>} />
+      <ol className="cs-steps" aria-label="Registration steps">
+        <li className="now"><span>1</span><b>Basic details</b></li><li><span>2</span><b>Verify OTP</b></li><li><span>3</span><b>Instructions</b></li><li><span>4</span><b>Course</b></li><li><span>5</span><b>Your details</b></li>
+      </ol>
+      <form className="enq nolead" onSubmit={submit} ref={form}>
+        <Field name="name" label="Candidate Name" icon="user" extra={{ autoComplete: "name" }} />
         <Field name="mobile" label="Mobile No (+91)" type="tel" pattern="[0-9]{10}" placeholder="10-digit mobile number" icon="phone" extra={{ inputMode: "numeric", maxLength: 10, autoComplete: "tel-national", title: "Enter a 10-digit mobile number" }} />
-        <Field name="email" label="Email Id (your login id)" type="email" icon="mail" extra={{ inputMode: "email", autoComplete: "email" }} />
-        <Field name="pw" label="Choose Password" type="password" placeholder="Minimum 8 characters" extra={{ minLength: 8 }} icon="lock" />
-        <Field name="pw2" label="Confirm Password" type="password" icon="lock" />
+        <Field name="email" label="Email Id (your login id)" type="email" icon="mail" full extra={{ inputMode: "email", autoComplete: "email" }} />
+        <Field name="pw" label="Choose Password" type="password" placeholder="Minimum 8 characters" extra={{ minLength: 8, autoComplete: "new-password" }} icon="lock" />
+        <Field name="pw2" label="Confirm Password" type="password" icon="lock" extra={{ autoComplete: "new-password" }} />
         <PinBox pin={pin} onRefresh={refresh} />
-        <button className="btn full" type="submit" disabled={busy}>{busy ? "Sending OTP…" : "Submit"}</button>
+        <button className="btn full" type="submit" disabled={busy}>{busy ? "Sending OTP…" : "Send OTP"}</button>
         <FormError text={error} />
-        <p className="caution full">Please enter a valid mobile number and email address – all updates will be sent there. An OTP will be sent to your mobile to verify it.</p>
+        <p className="caution full">Only three details are needed now. Please enter a valid mobile number and email address, as all updates are sent there. An OTP will be sent to your mobile. Course, parents&apos; details and documents come next, and you can save and continue later.</p>
       </form>
     </div>
   );

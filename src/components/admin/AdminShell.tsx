@@ -55,7 +55,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const toggleCollapse = () => { setCollapsed((c) => { try { localStorage.setItem("adm.collapsed", c ? "0" : "1"); } catch { /* ignore */ } return !c; }); };
   const items = NAV.filter((n) => (n.anyOf ? n.anyOf.some((x) => a.can(x, "view")) : !n.feature || a.can(n.feature, "view")));
   const groups = Array.from(new Set(items.map((i) => i.group)));
-  const active = (href: string) => (href === "/admin" ? path === "/admin" : path.startsWith(href));
+  const best = items.map((i) => i.href.split("?")[0]).filter((h) => (h === "/admin" ? path === "/admin" : path === h || path.startsWith(h + "/"))).sort((x, y) => y.length - x.length)[0];
+  const active = (href: string) => href.split("?")[0] === best && !href.includes("?");
   const role = primaryRole(a.me);
   const realRole = primaryRole(a.me);
   void realRole;
@@ -67,7 +68,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           {!compact && <div className="a-label mb-1 px-2 uppercase tracking-wider" style={{ fontSize: 10.5 }}>{g}</div>}
           <div className="flex flex-col gap-0.5">
             {items.filter((i) => i.group === g).map((i) => (
-              <Link key={i.href} href={i.href} className="a-nav" aria-current={active(i.href) ? "page" : undefined} title={compact ? i.label : undefined} style={compact ? { justifyContent: "center" } : undefined}>
+              <Link key={i.group + i.label} href={i.href} className="a-nav" aria-current={active(i.href) ? "page" : undefined} title={compact ? i.label : undefined} style={compact ? { justifyContent: "center" } : undefined}>
                 <Icon name={i.icon} />
                 {compact ? <span className="a-sr">{i.label}</span> : <span className="truncate">{i.label}</span>}
               </Link>

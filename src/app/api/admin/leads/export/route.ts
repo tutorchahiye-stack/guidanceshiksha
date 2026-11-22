@@ -16,7 +16,8 @@ export const GET = route({ auth: "admin", permission: { feature: "leads", action
     { header: "ID", value: (r) => r.l.id }, { header: "Site", value: (r) => keys.get(r.l.siteId) }, { header: "Name", value: (r) => r.l.name },
     { header: "Mobile", value: (r) => r.l.mobile }, { header: "Email", value: (r) => r.l.email }, { header: "City", value: (r) => r.l.city },
     { header: "Course", value: (r) => r.l.course }, { header: "Source", value: (r) => r.l.source }, { header: "Status", value: (r) => r.l.status },
-    { header: "Assigned to", value: (r) => r.assignee }, { header: "UTM source", value: (r) => r.l.utm?.utm_source }, { header: "UTM campaign", value: (r) => r.l.utm?.utm_campaign },
+    { header: "Assigned to", value: (r) => r.assignee }, { header: "UTM source", value: (r) => r.l.utmSource ?? r.l.utm?.utm_source }, { header: "UTM medium", value: (r) => r.l.utmMedium ?? r.l.utm?.utm_medium }, { header: "UTM campaign", value: (r) => r.l.utmCampaign ?? r.l.utm?.utm_campaign },
+    { header: "UTM term", value: (r) => r.l.utmTerm }, { header: "Referrer", value: (r) => r.l.referrer }, { header: "Landing page", value: (r) => r.l.utm?.landing_page }, { header: "Page URL", value: (r) => r.l.pageUrl },
     { header: "Message", value: (r) => r.l.message }, { header: "Created", value: (r) => r.l.createdAt },
   ]);
   await audit({ admin, ip, requestId }, { action: "lead.export", entity: "lead", after: { rows: rows.length, filters: { status: q.status, source: q.source, q: q.q, from: q.from, to: q.to } } });

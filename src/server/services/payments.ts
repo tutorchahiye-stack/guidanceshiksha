@@ -8,6 +8,7 @@ import { getEmailProvider } from "../providers/email";
 import { env } from "../env";
 import { loadSiteInfo, renderReceiptHtml } from "../pdf/render";
 import { getPortalState } from "./student-portal";
+import { emitEvent } from "./outbox";
 
 export type PaymentRow = typeof payments.$inferSelect;
 
@@ -56,6 +57,8 @@ export async function markPaymentPaid(orderId: string, gateway: string, paymentI
     if (p.applicationId) {
       await tx.update(applications).set({ status: "payment_done" }).where(and(eq(applications.id, p.applicationId), inArray(applications.status, ["new", "verified"])));
     }
+    await emitEvent({ siteId: p.siteId, type: "payment_success", aggregateType: "payment", aggregateId: payment.id, idempotencyKey: `payment_success:${payment.id}`,
+      payload: { applicationId: p.applicationId, studentId: p.studentId, amountPaise: payment.amountPaise, receiptNo, txnId: paymentId, purpose: payment.purpose } }, tx);
     return { payment, alreadyPaid: false };
   });
 }

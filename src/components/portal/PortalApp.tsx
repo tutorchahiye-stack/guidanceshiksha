@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { ApplicationSteps } from "./ApplicationSteps";
 import { PortalProvider, usePortal } from "./context";
 import { Dashboard } from "./Dashboard";
+import { resumeRoute } from "./flow";
 import { ForgotLoginId, ForgotPassword } from "./ForgotAccount";
 import { Instructions } from "./Instructions";
 import { Payment } from "./Payment";
@@ -33,7 +34,7 @@ function Routes() {
   const me = store.me();
   let view;
   if (GUARDED.includes(route) && !me) view = <Redirect to="login" />;
-  else if (route === "login" && me) view = <Redirect to={me.app.paid ? "dashboard" : "apply/" + (me.app.step || 1)} />;
+  else if (route === "login" && me) view = <Redirect to={resumeRoute(me)} />;
   else {
     switch (route) {
       case "forgot": view = <ForgotPassword />; break;

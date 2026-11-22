@@ -4,6 +4,7 @@ import { useState } from "react";
 import { apiFetch } from "./api";
 import { usePortal } from "./context";
 import { CardHead, Field, FormError, onFormSubmit } from "./fields";
+import { resumeRoute } from "./flow";
 import { DevOtpHint, useCountdown } from "./Otp";
 import { go, Redirect } from "./router";
 import type { PortalState } from "./types";
@@ -24,7 +25,7 @@ export function VerifyOtp() {
     try {
       const s = await apiFetch<PortalState>("/api/student/verify-otp", { method: "POST", body: { mobile: pending.mobile, code: d.otp.trim() } });
       store.setSession(s); store.setPending(null);
-      go(s.app.paid ? "dashboard" : "apply/" + (s.app.step || 1));
+      go(s.app.paid ? "dashboard" : store.agreed() ? resumeRoute({ ...s.user, app: s.app }) : "instructions");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not verify the OTP."); setBusy(false); }
   });
 

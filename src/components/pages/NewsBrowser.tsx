@@ -8,7 +8,7 @@ export type NewsCard = { slug: string; title: string; excerpt: string; date: str
 const FILTERS = [["all", "All"], ["news", "News"], ["blog", "Blog"]] as const;
 
 /** Filterable article grid: All / News / Blog + search. */
-export default function NewsBrowser({ posts }: { posts: NewsCard[] }) {
+export default function NewsBrowser({ posts, hideFilter, other }: { posts: NewsCard[]; hideFilter?: boolean; other?: { href: string; label: string } }) {
   const uid = useId();
   const [f, setF] = useState<"all" | "news" | "blog">("all");
   const [q, setQ] = useState("");
@@ -20,11 +20,11 @@ export default function NewsBrowser({ posts }: { posts: NewsCard[] }) {
   return (
     <div>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div role="group" aria-label="Filter articles" className="flex gap-2">
+        {hideFilter ? (other ? <Link href={other.href} className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--accent,#E0243A)] hover:underline">{other.label} &rarr;</Link> : <span />) : <div role="group" aria-label="Filter articles" className="flex gap-2">
           {FILTERS.map(([k, l]) => (
             <button key={k} type="button" aria-pressed={f === k} onClick={() => setF(k)} className={`min-h-10 rounded-full border px-4 text-sm font-semibold ${f === k ? "border-[var(--navy,#0B2559)] bg-[var(--navy,#0B2559)] text-white" : "border-slate-300 bg-white text-[var(--navy,#0B2559)]"}`}>{l}</button>
           ))}
-        </div>
+        </div>}
         <div className="sm:w-72">
           <label htmlFor={`${uid}-q`} className="sr-only">Search articles</label>
           <input id={`${uid}-q`} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search articles" className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm" />
@@ -43,9 +43,9 @@ export default function NewsBrowser({ posts }: { posts: NewsCard[] }) {
                   <time dateTime={p.date}>{fmtDate(p.date)}</time>
                   <span>{p.readMins} min read</span>
                 </div>
-                <h2 className="mt-3 text-lg font-semibold leading-snug text-[var(--navy,#0B2559)]"><Link href={`/news/${p.slug}`} className="hover:underline">{p.title}</Link></h2>
+                <h2 className="mt-3 text-lg font-semibold leading-snug text-[var(--navy,#0B2559)]"><Link href={`/${p.type}/${p.slug}`} className="hover:underline">{p.title}</Link></h2>
                 <p className="mt-2 text-sm text-slate-600">{p.excerpt}</p>
-                <Link href={`/news/${p.slug}`} className="mt-auto pt-4 text-sm font-semibold text-[var(--accent,#E0243A)] hover:underline">Read article<span className="sr-only">: {p.title}</span> &rarr;</Link>
+                <Link href={`/${p.type}/${p.slug}`} className="mt-auto pt-4 text-sm font-semibold text-[var(--accent,#E0243A)] hover:underline">Read article<span className="sr-only">: {p.title}</span> &rarr;</Link>
               </article>
             </li>
           ))}

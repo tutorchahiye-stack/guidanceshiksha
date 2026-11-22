@@ -1,4 +1,4 @@
-import type { ParticipatingInstitute, CourseDept, NavItem, MegaColumn, CatalogScope, ScholarshipStrip, Testimonial } from "./types";
+import type { SiteConfig, ParticipatingInstitute, CourseDept, NavItem, MegaColumn, CatalogScope, ScholarshipStrip, Testimonial } from "./types";
 import { deptInScope, scopeSlug } from "@/lib/catalog-scope";
 
 /** Department slugs used across /courses#<slug> and /colleges?dept=<slug>. Keep in sync with the courses/colleges data. */
@@ -259,3 +259,23 @@ export const PARTICIPATING_INSTITUTES: ParticipatingInstitute[] = [
   { name: "Galgotias University", slug: "galgotias-university", city: "Greater Noida" },
   { name: "K.R. Mangalam University", slug: "krmangalam-university", city: "Gurugram" },
 ];
+
+/**
+ * Single head office for ALL three sites (all control runs from here). Editable later from Admin > Site > Contact.
+ * TODO(owner): confirm the 2nd phone/email, WhatsApp number, office hours and the exact Google Maps link.
+ */
+export const HEAD_OFFICE_CONTACT: SiteConfig["contact"] = {
+  phones: ["+91 88262 52305", "+91 98211 00625"],
+  emails: ["info@guidanceshiksha.com", "admission@guidanceshiksha.com"],
+  whatsapp: "919821100625",
+  offices: [{ label: "Head Office", address: "Sunview Apartment, 62, Pocket 4, Sector 11 Dwarka, Dwarka, Delhi 110075" }],
+  hours: "Mon-Sat, 10:00 AM - 7:00 PM",
+  mapUrl: "https://www.google.com/maps/search/?api=1&query=Guidance+Shiksha+Sunview+Apartment+Pocket+4+Sector+11+Dwarka+Delhi+110075",
+  social: [
+    { name: "Facebook", url: "https://www.facebook.com/guidanceshiksha/" },
+    { name: "Instagram", url: "https://www.instagram.com/guidance_shiksha" },
+    { name: "LinkedIn", url: "https://www.linkedin.com/company/guidanceshiksha" },
+    { name: "YouTube", url: "https://www.youtube.com/@Dr.chandra_shekhar" },
+    { name: "Tumblr", url: "https://www.tumblr.com/guidanceshiksha-official" },
+  ],
+};

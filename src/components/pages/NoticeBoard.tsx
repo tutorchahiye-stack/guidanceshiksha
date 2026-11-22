@@ -1,9 +1,9 @@
 "use client";
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import type { Notice } from "@/lib/notices";
 import NoticeList from "./NoticeList";
 
-export type NoticeTab = { id: string; label: string; items: Notice[]; note?: string };
+export type NoticeTab = { id: string; label: string; items: Notice[]; note?: string; /** whose notices these are, e.g. "GGSIPU (IPU)" */ by?: string };
 
 const PAGE = 10;
 
@@ -16,6 +16,12 @@ export default function NoticeBoard({ tabs }: { tabs: NoticeTab[] }) {
   const [shown, setShown] = useState(PAGE);
   const tab = tabs.find((t) => t.id === active) ?? tabs[0];
 
+  // ?tab=<id> deep link: read on the client so the page itself stays static (ISR).
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("tab");
+    if (t && tabs.some((x) => x.id === t)) setActive(t);
+  }, [tabs]);
+
   const cats = useMemo(() => ["All", ...Array.from(new Set((tab?.items ?? []).map((n) => n.category)))], [tab]);
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -23,7 +29,10 @@ export default function NoticeBoard({ tabs }: { tabs: NoticeTab[] }) {
   }, [tab, q, cat]);
 
   if (!tab) return null;
-  const select = (id: string) => { setActive(id); setCat("All"); setQ(""); setShown(PAGE); };
+  const select = (id: string) => {
+    setActive(id); setCat("All"); setQ(""); setShown(PAGE);
+    try { const u = new URL(window.location.href); u.searchParams.set("tab", id); window.history.replaceState(null, "", u); } catch { /* ignore */ }
+  };
   const onKey = (e: React.KeyboardEvent, i: number) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
@@ -53,6 +62,7 @@ export default function NoticeBoard({ tabs }: { tabs: NoticeTab[] }) {
       </div>
 
       <div id={`${uid}-p`} role="tabpanel" aria-labelledby={`${uid}-t-${tab.id}`} className="pt-5">
+        {tab.by && <p className="mb-1 text-base font-bold text-[var(--navy,#0B2559)]">Notices by {tab.by}</p>}
         {tab.note && <p className="mb-4 text-sm text-slate-600">{tab.note}</p>}
         <div className="mb-4 flex flex-col gap-3 sm:flex-row">
           <div className="min-w-0 flex-1">
@@ -67,7 +77,7 @@ export default function NoticeBoard({ tabs }: { tabs: NoticeTab[] }) {
           </div>
         </div>
         <p className="mb-2 text-xs text-slate-500" aria-live="polite">{filtered.length} notice{filtered.length === 1 ? "" : "s"}</p>
-        <NoticeList items={filtered.slice(0, shown)} empty="No notices match your search." />
+        <NoticeList items={filtered.slice(0, shown)} empty="No notices match your search." by={tab.by} />
         {filtered.length > shown && (
           <div className="mt-4 text-center">
             <button type="button" onClick={() => setShown((s) => s + PAGE)} className="inline-flex min-h-11 items-center rounded-lg border border-[var(--navy,#0B2559)] px-5 text-sm font-semibold text-[var(--navy,#0B2559)] hover:bg-[var(--navy,#0B2559)] hover:text-white">

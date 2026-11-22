@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import PageShell from "@/components/pages/PageShell";
 import { JsonLd, breadcrumbLd, crumbs, pageMetadata, siteUrl } from "@/components/pages/meta";
 import { getSiteByKey, type SiteParams } from "@/lib/site";
-import { toListItem } from "@/data/colleges";
+import { getRowsFor } from "@/server/content/catalog-queries";
 import { ADMISSION_YEAR, COURSES, DOCUMENTS, allCityGroups, categoryCounts, courseFaqs, joinList, plural } from "@/data/seo-landing";
 import { getCourseDef } from "@/data/seo/courses";
 import { loadLanding } from "@/lib/seo/landing";
@@ -61,7 +61,7 @@ export default async function CoursePage({ params }: Params) {
   const available = new Set(d.courses.map((c) => c.def.slug));
   const related = COURSES.filter((c) => c.slug !== def.slug && available.has(c.slug) && (c.family === def.family || c.parent === def.slug || c.slug === def.parent));
   const faqs = courseFaqs(def, colleges);
-  const items = colleges.map(toListItem);
+  const items = await getRowsFor(colleges);
   const examLinks = def.exams.map((s) => ({ slug: s, label: s === "jee-main" ? "JEE Main" : s === "cuet-ug" ? "CUET (UG)" : s === "cuet-pg" ? "CUET (PG)" : s === "ipu-cet" ? "IPU CET" : s === "mat-cmat" ? "MAT / CMAT" : s === "lsat-india" ? "LSAT-India" : s.toUpperCase() }));
   const h2 = "text-xl font-bold text-[var(--navy,#0B2559)] sm:text-2xl";
   const ul = "mt-3 list-disc space-y-1.5 pl-5 text-[15.5px] leading-7 text-slate-700";

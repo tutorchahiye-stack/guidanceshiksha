@@ -294,3 +294,40 @@ body.portal-printing .portal #prt{display:block!important}body.portal-printing #
 .portal .pt-ntc{list-style:none;padding:0;margin:0}.portal .pt-ntc li{display:flex;gap:10px;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.portal .pt-ntc li:first-child{border-top:0}
 .portal .pt-ntc small{color:var(--muted);flex:none}
 @media(max-width:480px){.portal .pt-trk li{font-size:11px}.portal .af-ft small{font-size:10.5px}}
+
+/* ---- registration redesign: stepper, course picker, mobile-first buttons ---- */
+.portal .cs-steps{display:flex;gap:6px;list-style:none;margin:0;padding:12px 22px 4px;overflow-x:auto;scrollbar-width:thin}
+.portal .cs-steps li{flex:1 0 auto;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.portal .cs-steps li span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#E6ECF7;color:var(--navy);font:700 12px Inter,sans-serif;flex:none}
+.portal .cs-steps li.done span{background:#1E8E4E;color:#fff}.portal .cs-steps li.now span{background:var(--red);color:#fff}
+.portal .cs-steps li.now b{color:var(--navy)}.portal .cs-steps li b{font-weight:600}
+.portal .cs-basic{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 12px;border:1px dashed #b9c7e2;border-radius:10px;background:#F4F8FF;font-size:14px}
+.portal .cs-basic b{flex:1 0 100%;font-size:12.5px;color:var(--navy)}
+.portal .cs-later{margin-left:auto}
+.portal .pt-help{margin:0}
+.portal .cp-chip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:#E8F6EE;border:1px solid #9AD3B2;border-radius:12px;color:#14532d}
+.portal .cp-chip span{display:flex;flex-direction:column;gap:2px;font-size:15px}.portal .cp-chip small{color:#35684c;font-size:12.5px}
+.portal .cp-chip button,.portal .cp-areas button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer;font:600 13px Inter,sans-serif;color:var(--navy)}
+.portal .cp-why{margin:8px 0 0;padding:10px 12px;background:#FFF8E1;border-left:4px solid var(--yel);border-radius:6px;font-size:13.5px}
+.portal .cp-tools{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.portal .cp-tools input[type=search]{width:100%;min-height:46px;padding:8px 14px;border:1px solid #cdd6e4;border-radius:10px;font:16px Inter,sans-serif}
+.portal .cp-levels{display:flex;gap:6px;flex-wrap:wrap}
+.portal .cp-levels button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 16px;min-height:38px;cursor:pointer;font:600 13.5px Inter,sans-serif;color:var(--navy)}
+.portal .cp-levels button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.portal .cp-group{margin:14px 0}.portal .cp-group h3{font-size:15px;margin:0 0 8px}
+.portal .cp-group h3 button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;min-height:40px;font:600 15px Poppins,sans-serif;color:var(--navy)}
+.portal .cp-group h3 button small{font:400 12.5px Inter,sans-serif;color:var(--muted);margin-left:auto}.portal .cp-group h3 button span{font-size:20px;width:20px;text-align:center}
+.portal .cp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.portal .cp-row{display:flex;align-items:center;gap:10px;text-align:left;min-height:58px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font:inherit;color:var(--text);transition:.15s}
+.portal .cp-row:hover{border-color:var(--navy)}.portal .cp-row.on{border-color:#1E8E4E;background:#F1FAF5;box-shadow:0 0 0 2px rgba(30,142,78,.15)}
+.portal .cp-main{display:flex;flex-direction:column;min-width:0;flex:1}.portal .cp-main b{font:600 14.5px Inter,sans-serif;color:var(--navy);overflow-wrap:anywhere}.portal .cp-main small{font-size:12px;color:var(--muted)}
+.portal .cp-meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.portal .cp-meta em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--muted);background:#EEF3FF;border-radius:6px;padding:1px 7px}
+.portal .cp-tick{width:22px;height:22px;border-radius:50%;border:1.5px solid #cdd6e4;display:grid;place-items:center;flex:none;color:#fff}.portal .cp-row.on .cp-tick{background:#1E8E4E;border-color:#1E8E4E}
+.portal .cp-areas{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+@media(max-width:640px){
+  .portal .cp-grid{grid-template-columns:1fr}
+  .portal .cs-steps{padding:10px 14px 2px}.portal .cs-steps li b{display:none}.portal .cs-steps li.now b{display:inline}
+  .portal .pt-card form.enq{padding:16px 14px}
+  .portal form.enq input:not([type=checkbox]),.portal form.enq select,.portal form.enq textarea{min-height:48px;font-size:16px}
+  .portal .sbar .btn{min-height:52px;font-size:16px}.portal .cs-later{margin-left:0}
+}

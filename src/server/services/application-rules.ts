@@ -4,7 +4,7 @@
  * (same for 12 + st12), cat, inst, course, docsOk.
  */
 import { z } from "zod";
-import { BOARDS, CATEGORIES, DOCS, DOC_TYPE, GEO, STREAMS, makeYears } from "../../components/portal/constants";
+import { BOARDS, CATEGORIES, DOCS, DOC_TYPE, GENDERS, GEO, STREAMS, makeYears } from "../../components/portal/constants";
 import { docsFor } from "../../components/portal/utils";
 import { PROGRAMMES } from "../../data/programmes";
 import type { SiteKey } from "../db/enums";
@@ -72,15 +72,26 @@ export const step2Schema = z.object({
   return out;
 });
 
-// ---- step 3: course (depends on the site) ---------------------------------------------------------
+// ---- step 3: course (catalog based; the semantic check "is this course offered on this site" lives in saveStep) ---
+/** `inst` = the department / institution group the course was picked from (kept for the printed form), `course` = the course name. */
 export function step3Schema(siteKey: SiteKey) {
-  const cfg = PROGRAMMES[siteKey];
-  return z.object({ inst: req("Institution", 160), course: req("Course", 160) }).superRefine((d, ctx) => {
-    const inst = cfg.institutions.find((i) => i.name === d.inst);
-    if (!inst) return issue(ctx, "inst", `Select a valid ${cfg.institutionLabel.toLowerCase()}`);
-    if (!inst.programmes.includes(d.course)) issue(ctx, "course", "Select a course offered under the chosen option");
-  });
+  void siteKey;
+  return z.object({ inst: req("Department / institution", 160), course: req("Course", 160) });
 }
+
+/** Static fallback check (the old per-site institution -> programmes list). */
+export function staticCourseOk(siteKey: SiteKey, inst: string, course: string): boolean {
+  return !!PROGRAMMES[siteKey].institutions.find((i) => i.name === inst)?.programmes.includes(course);
+}
+
+// ---- step 5: personal details (father, mother, date of birth, gender) -> stored in the student's site profile ---
+const today = () => new Date().toISOString().slice(0, 10);
+export const step5Schema = z.object({
+  father: z.string().trim().min(2, "Enter the father name").max(80),
+  mother: z.string().trim().min(2, "Enter the mother name").max(80),
+  dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date of birth").refine((d) => d >= "1960-01-01" && d <= today(), "Enter a valid date of birth"),
+  gender: z.string().refine((g) => GENDERS.includes(g), "Select a gender"),
+});
 
 // ---- step 4: documents (checkbox state only; files go through /api/student/documents) ---------------
 export const step4Schema = z.object({
@@ -93,6 +104,7 @@ export function stepSchema(step: number, siteKey: SiteKey): z.ZodType<Record<str
     case 2: return step2Schema as unknown as z.ZodType<Record<string, unknown>>;
     case 3: return step3Schema(siteKey) as unknown as z.ZodType<Record<string, unknown>>;
     case 4: return step4Schema as unknown as z.ZodType<Record<string, unknown>>;
+    case 5: return step5Schema as unknown as z.ZodType<Record<string, unknown>>;
     default: throw badRequest("Unknown step");
   }
 }

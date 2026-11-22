@@ -18,9 +18,12 @@ export const trackingFields = {
   source: text(80),
   pageUrl: text(500),
   /** utm_* / gclid / fbclid captured client-side (from the URL, kept in sessionStorage). */
-  utm: z.record(z.string().max(40), z.string().max(200)).refine((o) => Object.keys(o).length <= 12, "Too many tracking parameters").optional(),
+  utm: z.record(z.string().max(40), z.string().max(200)).refine((o) => Object.keys(o).length <= 30, "Too many tracking parameters").optional(),
   /** Honeypot: real users never fill this. Bots that do get a silent success. */
   website: text(200),
+  /** Anonymous browser session + form key (links the final submit to the partial-form draft). */
+  sessionId: z.string().trim().regex(/^[\w-]{8,64}$/).optional(),
+  formKey: z.string().trim().max(40).optional(),
 };
 
 export const leadBody = z.object({
@@ -63,7 +66,7 @@ export async function submitPublicLead(site: SiteRow, body: LeadBody, ip: string
   await assertRateLimit(`lead:m:${site.id}:${mobile}`, { limit: 3, windowSec: 3600 });
   const lead = await createLead({
     siteId: site.id, source: body.source ?? defaults.source ?? "website", name: body.name, mobile, email: body.email, city: body.city, course: body.course,
-    message: body.message ?? defaults.message, utm: body.utm, pageUrl: body.pageUrl, consent: body.consent, ip,
+    message: body.message ?? defaults.message, utm: body.utm, pageUrl: body.pageUrl, consent: body.consent, ip, sessionId: body.sessionId, formKey: body.formKey,
   });
   if (lead.status !== "duplicate") runAfter(() => notifySite(site, lead));
   return lead;

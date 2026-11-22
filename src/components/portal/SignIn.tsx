@@ -6,6 +6,7 @@ import { usePortal } from "./context";
 import { DocStrip } from "./DocList";
 import { CardHead, Field, FormError, PinBox, onFormSubmit, usePin } from "./fields";
 import { Icon } from "./Icon";
+import { resumeRoute } from "./flow";
 import { go } from "./router";
 import type { PortalState } from "./types";
 
@@ -26,7 +27,7 @@ export function SignIn() {
     try {
       const s = await apiFetch<PortalState>("/api/student/login", { method: "POST", body: { identifier: d.email, password: d.pw } });
       store.setSession(s);
-      go(s.app.paid ? "dashboard" : "apply/" + (s.app.step || 1));
+      go(resumeRoute({ ...s.user, app: s.app }));
     } catch (e) {
       setBusy(false); refresh();
       if (e instanceof ApiClientError) {
@@ -59,7 +60,7 @@ export function SignIn() {
           <div className="pt-new">
             <span className="ib"><Icon name="userplus" /></span>
             <div><b>New Candidate Registration</b><span>Apply for the first time</span></div>
-            <a className="btn pulse" href="#/instructions">New Registration <Icon name="arrow" /></a>
+            <a className="btn pulse" href="#/signup">New Registration <Icon name="arrow" /></a>
           </div>
         </div>
         <aside className="card pt-side">

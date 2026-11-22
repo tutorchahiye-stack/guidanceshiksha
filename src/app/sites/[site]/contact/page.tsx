@@ -1,8 +1,9 @@
 import type { SiteParams } from "@/lib/site";
 import PageHero from "@/components/layout/PageHero";
 import { getLiveSiteByKey } from "@/lib/content";
-import { coursesForSite } from "@/data/courses";
+import { loadEnquiryOptions, loadHeadOffice } from "@/components/home/data";
 import EnquiryForm from "@/components/pages/EnquiryForm";
+import "@/styles/home.css";
 import { JsonLd, breadcrumbLd, crumbs, pageMetadata, siteUrl, telLink, ui, waLink } from "@/components/pages/meta";
 
 /** ISR: static per site, regenerated at most every 86400s and on demand when the admin edits content (revalidateContent tags). */
@@ -13,9 +14,11 @@ export const generateMetadata = async ({ params }: SiteParams) =>
 
 export default async function ContactPage({ params }: SiteParams) {
   const site = await getLiveSiteByKey((await params).site);
-  const c = site.contact;
-  const courses = site.key === "jee" ? ["B.Tech / B.E."] : site.key === "cuet" ? ["BBA", "BCA", "B.Com", "BA", "B.Sc"] : coursesForSite("guidance").flatMap((x) => x.programmes.slice(0, 3));
-  const mapUrl = (addr: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}`;
+  const [o, options] = await Promise.all([loadHeadOffice(), loadEnquiryOptions(site.key)]); // one head office for all three sites
+  const c = { ...site.contact, phones: o.phones, emails: o.emails, whatsapp: o.whatsapp, hours: o.hours, offices: [{ label: o.label, address: o.address }] };
+  const courses = site.enquiryCourses;
+  const embed = o.mapEmbedUrl && /^https:\/\/(www\.google\.com|maps\.google\.com)\/maps/i.test(o.mapEmbedUrl) ? o.mapEmbedUrl : undefined;
+  const mapUrl = (_addr: string) => o.mapUrl;
   return (
     <>
       <JsonLd data={breadcrumbLd(site, [{ name: "Contact", path: "/contact" }])} />
@@ -61,10 +64,13 @@ export default async function ContactPage({ params }: SiteParams) {
               </a>
             </section>
           ))}
-          <p className={ui.muted}>Office hours: {c.hours ?? "Mon to Sat, 10:00 AM to 7:00 PM"}</p>
+          {embed && (
+            <div className="hm-map"><iframe src={embed} title={`Map: ${o.label}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen /></div>
+          )}
+          <p className={ui.muted}>Office hours: {c.hours}</p>
         </div>
         <div className="min-w-0">
-          <EnquiryForm courses={courses} heading="Send us an enquiry" />
+          <EnquiryForm courses={courses} courseGroups={options.courseGroups} cities={options.cities} heading="Send us an enquiry" />
         </div>
       </div>
     </>

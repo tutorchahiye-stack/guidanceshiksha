@@ -1,13 +1,19 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { CollegeJsonLd } from "@/components/seo/StructuredData";
 import PageHero from "@/components/layout/PageHero";
 import { Icon } from "@/components/ui/Icon";
-import { getSiteByKey, type SiteParams } from "@/lib/site";
-import { COLLEGES, DEPARTMENTS, CATEGORY_LABEL, GROUP_KEY, type College, type Department } from "@/data/colleges";
-import { getCollege, getRelatedColleges } from "@/server/content/directory";
+import { getSiteByKey } from "@/lib/site";
+import { COLLEGES } from "@/data/colleges";
+import { CATEGORY_NAMES, baseOf, feeLabel } from "@/lib/college-index";
+import { getCollegeDetail, getCourseIndex, getNearbyColleges } from "@/server/content/catalog-queries";
+import { getNotices } from "@/server/content/notices";
 import CollegeSidebar, { type SectionLink } from "@/components/pages/CollegeSidebar";
+import CollegeRail from "@/components/pages/CollegeRail";
+import CollegeRow from "@/components/pages/CollegeRow";
 import { JsonLd, breadcrumbLd, crumbs, pageMetadata, telLink } from "@/components/pages/meta";
+import "@/styles/colleges.css";
 
 /** ISR: static per site, regenerated at most every 3600s and on demand when the admin edits content (revalidateContent tags). */
 export const revalidate = 3600;
@@ -18,235 +24,206 @@ export function generateStaticParams() {
   return COLLEGES.map((c) => ({ slug: c.slug }));
 }
 
-export async function generateMetadata({ params }: Params) {
-  const { slug } = await params;
-  const c = await getCollege(slug);
-  if (!c) return {};
-  const progs = Array.from(new Set(c.programmeList.map((p) => p.name.replace(/\s*\(.*$/, "")))).slice(0, 5).join(", ");
-  return pageMetadata((await params).site, 
-    `/colleges/${c.slug}`,
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { site, slug } = await params;
+  const d = await getCollegeDetail(getSiteByKey(site).key, slug);
+  if (!d) return { robots: { index: false, follow: true } };
+  const { c, row } = d;
+  return pageMetadata(site, `/colleges/${c.slug}`,
     `${c.name}, ${c.city}: Courses, Fees & Admission`,
-    `${c.name} (${CATEGORY_LABEL[c.category]}), ${c.city}. ${progs ? `Programmes: ${progs}. ` : ""}Approximate fee, eligibility, admission guidance and contact details.`,
-  );
+    `${c.name} (${CATEGORY_NAMES[c.category]}), ${c.city}. ${row.top.length ? `Programmes: ${row.top.slice(0, 5).join(", ")}. ` : ""}Approximate fee, accepted exams, eligibility and official website link.`);
 }
 
-const host = (u: string) => {
-  try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; }
-};
-const isUrl = (u: string) => /^https?:\/\//i.test(u);
+const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
+const pathOf = (u: string) => { const p = u.replace(/^https?:\/\/[^/]+/, ""); return p.length > 1 ? p : ""; };
+const fmt = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" }) : "");
 
-function admission(c: College): { exams: { label: string; href: string }[]; text: string[] } {
-  const exams: { label: string; href: string }[] = [];
-  const text: string[] = [];
-  const names = c.programmeNames.join(" ").toLowerCase();
-  if (c.category === "ipu") {
-    text.push("Admission to the university's affiliated programmes is made through the Guru Gobind Singh Indraprastha University (GGSIPU) counselling process. Always check the university's admission brochure and notices for the current year's procedure, eligibility and seat matrix.");
-    if (/tech|engineering/.test(names)) { text.push("B.Tech: normally based on a valid JEE Main score (verify on the official site)."); exams.push({ label: "JEE Main", href: "/exams/jee-main" }); }
-    if (/bba|bca|journalism|b\.?ed|b\.?com/.test(names)) { text.push("BBA, BCA, BJMC and several other UG programmes: normally through the IPU CET (verify on the official site)."); exams.push({ label: "IPU CET", href: "/exams/ipu-cet" }); }
-    if (/mba/.test(names)) { text.push("MBA: valid CAT / MAT / CMAT score as accepted by the university (verify on the official site)."); exams.push({ label: "CAT", href: "/exams/cat" }, { label: "MAT / CMAT", href: "/exams/mat-cmat" }); }
-    if (/ll\.?b/.test(names)) { text.push("Law: through the IPU CET (Law) or as notified by the university (verify on the official site)."); exams.push({ label: "IPU CET", href: "/exams/ipu-cet" }); }
-  } else if (c.category === "deemed") {
-    text.push("Deemed universities set their own admission process. Many use their own entrance test and/or national scores such as JEE Main, NEET-UG or CUET-UG, depending on the programme. Check the official admission page for the current year.");
-    exams.push({ label: "JEE Main", href: "/exams/jee-main" }, { label: "CUET-UG", href: "/exams/cuet-ug" });
-  } else {
-    text.push("Private universities and colleges in Delhi-NCR run their own admission process. Many accept national scores (JEE Main, CUET-UG, CAT/MAT/CMAT, CLAT) or hold their own entrance tests and interviews, depending on the programme. Check the official admission page for the current year.");
-    exams.push({ label: "JEE Main", href: "/exams/jee-main" }, { label: "CUET-UG", href: "/exams/cuet-ug" });
-  }
-  const seen = new Set<string>();
-  return { text, exams: exams.filter((e) => (seen.has(e.href) ? false : (seen.add(e.href), true))) };
+function steps(cat: string, exams: string[]): string[] {
+  const ex = exams.length ? exams.slice(0, 3).join(" / ") : "the entrance exam or merit route";
+  if (cat === "ipu") return [
+    "Check the programme and eligibility on the official IPU admission notice for this year.",
+    `Register on the university admission portal and appear in ${ex} (as notified).`,
+    "Fill college and branch choices in the university counselling.",
+    "Accept the seat allotted, then complete document verification.",
+    "Report to the college and pay the fee as per the allotment letter.",
+  ];
+  return [
+    "Check programme, eligibility and last date on the official admission page.",
+    `Apply online and submit a valid score (${ex}) or appear in the college test.`,
+    "Attend counselling or interview if the college asks for it.",
+    "Accept the offer, upload documents and pay the admission fee.",
+  ];
 }
 
 export default async function CollegeDetail({ params }: Params) {
-  const { slug } = await params;
-  const c = await getCollege(slug);
-  if (!c) notFound();
-  const site = getSiteByKey((await params).site);
-  const related = await getRelatedColleges(c, 4);
-  const adm = admission(c);
+  const { site: siteKey, slug } = await params;
+  const site = getSiteByKey(siteKey);
+  const d = await getCollegeDetail(site.key, slug);
+  if (!d) notFound();
+  const { c, row: r, official, extra } = d;
+  const [nearby, notices, courseIdx] = await Promise.all([getNearbyColleges(site.key, slug, 6), getNotices(site.key, 14), getCourseIndex(site.key)]);
 
   const sections: SectionLink[] = [
-    { id: "overview", label: "Overview" },
+    { id: "facts", label: "Key facts" },
+    { id: "exams", label: "Exams & eligibility" },
     { id: "programmes", label: "Programmes" },
-    { id: "fees", label: "Fees" },
-    { id: "admission", label: "Eligibility & Admission" },
-    { id: "contact", label: "Location & Contact" },
-    { id: "source", label: "Source" },
+    { id: "admission", label: "Admission steps" },
+    { id: "source", label: "Official source" },
+    ...(nearby.length ? [{ id: "nearby", label: "Colleges nearby" }] : []),
   ];
 
-  const byDept = new Map<Department, College["programmeList"]>();
+  const byDept = new Map<string, typeof c.programmeList>();
   for (const p of c.programmeList) byDept.set(p.dept, [...(byDept.get(p.dept) ?? []), p]);
-  const depts = [...byDept.keys()].sort((a, b) => DEPARTMENTS.indexOf(a) - DEPARTMENTS.indexOf(b));
+  const depts = [...byDept.keys()];
   const showDur = c.programmeList.some((p) => p.duration);
   const showInt = c.programmeList.some((p) => p.intake);
-
+  const web = official[0];
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${c.name}, ${c.address}`)}`;
-  const placement = c.sources.find((s) => /placement/i.test(s));
+  const examNames = d.exams.map((e) => e.name);
+  const location = [r.area, c.city, c.state && c.state !== c.city ? c.state : "", r.pin].filter(Boolean).join(", ");
+  const hasUG = c.programmeList.some((p) => p.level === "UG");
+  const hasPG = c.programmeList.some((p) => p.level === "PG");
+  const eligibility = [
+    ...(hasUG ? ["UG: Class 12 (or equivalent) with the subjects and minimum marks the programme needs."] : []),
+    ...(hasPG ? ["PG: a relevant bachelor's degree with the minimum marks set by the college or university."] : []),
+    ...d.exams.slice(0, 3).filter((e) => e.elig).map((e) => `${e.name}: ${e.elig}`),
+  ];
+  const myBases = new Set(c.programmeList.map((p) => baseOf(p.name).toLowerCase()));
+  const simCourses = courseIdx.depts.flatMap((x) => x.courses).filter((x) => myBases.has(baseOf(x.name).toLowerCase()) && !x.name.includes("(")).slice(0, 8).map((x) => ({ label: x.short || x.name, href: `/courses/${x.slug}` }));
+  const cityLinks = [
+    { label: `More in ${c.city}`, href: `/colleges?city=${encodeURIComponent(c.city)}` },
+    { label: CATEGORY_NAMES[c.category], href: `/colleges?group=${c.category === "ncr-private" ? "ncr" : c.category}` },
+  ];
+
+  const rail = (
+    <CollegeRail
+      site={site}
+      notices={notices.map((n) => ({ id: n.id, title: n.title, date: n.date, url: n.url, source: n.source }))}
+      cities={cityLinks}
+      courses={simCourses}
+      enquiryHeading={`Enquire about ${r.sn}`}
+      source={`College Enquiry: ${c.slug}`}
+    />
+  );
 
   return (
     <>
       <JsonLd data={breadcrumbLd(site, [{ name: "Colleges", path: "/colleges" }, { name: c.shortName, path: `/colleges/${c.slug}` }])} />
       <CollegeJsonLd site={site} college={{ slug: c.slug, name: c.name, shortName: c.shortName, city: c.city, state: c.state, address: c.address, website: c.website, about: c.about, established: c.established, phone: c.contact.phone, email: c.contact.email }} />
-      <PageHero title={c.name} subtitle={c.affiliation || `${CATEGORY_LABEL[c.category]} · ${c.city}`} crumbs={crumbs({ label: "Colleges", href: "/colleges" }, { label: c.shortName })}>
+      <PageHero title={c.name} subtitle={c.affiliation ? `Affiliation: ${r.affG === "Not stated" ? c.affiliation : r.affG}` : undefined} crumbs={crumbs({ label: "Colleges", href: "/colleges" }, { label: c.shortName })}>
         <div className="chips">
-          <span className="chip"><Icon n="pin" />{c.city}{c.state && c.state !== c.city ? `, ${c.state}` : ""}</span>
-          <span className="chip">{CATEGORY_LABEL[c.category]}</span>
+          <span className="chip"><Icon n="pin" />{location || c.city}</span>
+          <span className="chip">{CATEGORY_NAMES[c.category]}</span>
           <span className="chip">{c.ownership}</span>
           {c.programmeList.length > 0 && <span className="chip">{c.programmeList.length} programmes</span>}
         </div>
         <div className="acts">
-          <Link href="/registration" className="btn yel">Apply / Register Now</Link>
-          <button type="button" className="btn out" data-enq={c.name}>Enquire Now</button>
+          <button type="button" className="btn yel" data-enq={c.name}>Enquire Now</button>
+          {web && <a href={web} target="_blank" rel="noopener noreferrer nofollow" className="btn out">Official website<span className="sr-only"> (opens in a new tab)</span></a>}
         </div>
       </PageHero>
 
-      <section>
-        <div className="wrap grid items-start gap-6 min-[1100px]:grid-cols-[340px_minmax(0,1fr)]">
-          <CollegeSidebar c={c} sections={sections} />
+      <section style={{ paddingTop: 20 }}>
+        <div className="cx-wrap">
+          <div className="cd has-rail">
+            <CollegeSidebar r={r} sections={sections} official={web} />
 
-          <div className="cnt2 order-1 min-w-0 min-[1100px]:order-2">
-            {/* mobile section nav */}
-            <nav aria-label="Sections" className="-mx-1 mb-4 overflow-x-auto min-[1100px]:hidden">
-              <ul className="flex gap-2 px-1 pb-1">
-                {sections.map((s) => (
-                  <li key={s.id} className="flex-none"><a href={`#${s.id}`} className="chip !whitespace-nowrap">{s.label}</a></li>
-                ))}
-              </ul>
-            </nav>
+            <div>
+              <nav className="cd-nav" aria-label="Sections">{sections.map((s) => <a key={s.id} href={`#${s.id}`}>{s.label}</a>)}</nav>
 
-            <section id="overview" className="scroll-mt-24" aria-labelledby="h-overview">
-              <h2 id="h-overview">Overview</h2>
-              {c.about && <p>{c.about}</p>}
-              <div className="tbw">
-                <table className="tbl !min-w-0">
-                  <tbody>
-                    {c.affiliation && <tr><td>Affiliation</td><td>{c.affiliation}</td></tr>}
-                    {c.approvals.length > 0 && <tr><td>Approvals / recognition</td><td>{c.approvals.join(", ")}</td></tr>}
-                    {c.established && <tr><td>Established</td><td>{c.established}</td></tr>}
-                    <tr><td>Category</td><td>{CATEGORY_LABEL[c.category]}</td></tr>
-                    <tr><td>Ownership</td><td>{c.ownership}</td></tr>
-                    <tr>
-                      <td>Location</td>
-                      <td>{c.address}{c.state && !c.address.includes(c.state) ? `, ${c.state}` : ""} <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--red)] underline">View on map<span className="sr-only"> (opens in a new tab)</span></a></td>
-                    </tr>
-                    {c.website && <tr><td>Official website</td><td><a href={c.website} target="_blank" rel="noopener noreferrer nofollow" className="text-[var(--blue)] underline [overflow-wrap:anywhere]">{host(c.website)}<span className="sr-only"> (opens in a new tab)</span></a></td></tr>}
-                  </tbody>
-                </table>
-              </div>
-              {c.highlights.length > 0 && (
-                <>
-                  <h3>Highlights</h3>
-                  <ul className="bl">{c.highlights.map((h) => <li key={h}>{h}</li>)}</ul>
-                </>
-              )}
-              {!c.verified && <p className="note">Some details on this page are awaiting verification against the official website. Please confirm with the college before relying on them.</p>}
-            </section>
-
-            <section id="programmes" className="scroll-mt-24" aria-labelledby="h-programmes">
-              <h2 id="h-programmes">Programmes{c.programmeList.length > 0 ? ` (${c.programmeList.length})` : ""}</h2>
-              {c.programmeList.length === 0 ? (
-                <p>The programme list is being verified. Please <button type="button" className="font-semibold text-[var(--red)] underline" data-enq={c.name}>enquire</button> or check the official website.</p>
-              ) : (
-                depts.map((d) => (
-                  <div key={d}>
-                    <h3>{d}</h3>
-                    <div className="tbw">
-                      <table className="tbl rt">
-                        <thead><tr><th>Programme</th><th>Level</th>{showDur && <th>Duration</th>}{showInt && <th>Intake</th>}</tr></thead>
-                        <tbody>
-                          {byDept.get(d)!.map((p) => (
-                            <tr key={`${p.name}-${p.level}`}>
-                              <td data-label="Programme">{p.name}</td>
-                              <td data-label="Level">{p.level}</td>
-                              {showDur && <td data-label="Duration">{p.duration || "—"}</td>}
-                              {showInt && <td data-label="Intake">{p.intake || "—"}</td>}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                ))
-              )}
-              <p className="text-[14px]">Programme availability and intake change every year. Please verify with the college.</p>
-            </section>
-
-            <section id="fees" className="scroll-mt-24" aria-labelledby="h-fees">
-              <h2 id="h-fees">Approximate fee</h2>
-              {c.approxFee ? (
-                <>
-                  <p className="!text-[var(--navy)] text-[18px] font-semibold">{c.approxFee.text}</p>
-                  {c.approxFee.sourceUrl && isUrl(c.approxFee.sourceUrl) && (
-                    <p>Source: <a href={c.approxFee.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="text-[var(--blue)] underline">{host(c.approxFee.sourceUrl)}<span className="sr-only"> (opens in a new tab)</span></a></p>
-                  )}
-                </>
-              ) : (
-                <p className="!text-[var(--navy)] font-semibold">Fee on request</p>
-              )}
-              <p className="note">Fees are indicative, differ by programme and year, and exclude hostel, exam and other charges. Confirm the current fee structure with the college.</p>
-            </section>
-
-            <section id="admission" className="scroll-mt-24" aria-labelledby="h-admission">
-              <h2 id="h-admission">Eligibility &amp; admission</h2>
-              {adm.text.map((t) => <p key={t}>{t}</p>)}
-              <p>Basic eligibility: for undergraduate programmes, a pass in Class 12 (or equivalent) with the subjects and minimum marks required for the programme; for postgraduate programmes, a relevant bachelor&apos;s degree. Exact criteria are set by the college or university and the regulator.</p>
-              {adm.exams.length > 0 && (
-                <p>
-                  Related exams:{" "}
-                  {adm.exams.map((e, i) => (
-                    <span key={e.href}>{i > 0 && ", "}<Link href={e.href} className="font-semibold text-[var(--red)] underline">{e.label}</Link></span>
-                  ))}
-                  . Latest dates are on the <Link href="/notices" className="font-semibold text-[var(--red)] underline">notices page</Link>.
-                </p>
-              )}
-              <div className="flex flex-wrap gap-3 pt-1">
-                <Link href="/registration" className="btn">Apply / Register Now</Link>
-                <button type="button" className="btn ghost" data-enq={c.name}>Ask a counsellor</button>
-              </div>
-            </section>
-
-            <section id="contact" className="scroll-mt-24" aria-labelledby="h-contact">
-              <h2 id="h-contact">Location &amp; contact</h2>
-              <div className="tbw">
-                <table className="tbl !min-w-0">
-                  <tbody>
-                    <tr><td>Address</td><td>{c.address}{c.state && !c.address.includes(c.state) ? `, ${c.state}` : ""}</td></tr>
-                    {c.contact.phone && <tr><td>Phone</td><td><a href={telLink(c.contact.phone)} className="text-[var(--blue)] underline">{c.contact.phone}</a></td></tr>}
-                    {c.contact.email && <tr><td>Email</td><td><a href={`mailto:${c.contact.email}`} className="text-[var(--blue)] underline [overflow-wrap:anywhere]">{c.contact.email}</a></td></tr>}
-                    {c.website && <tr><td>Website</td><td><a href={c.website} target="_blank" rel="noopener noreferrer nofollow" className="text-[var(--blue)] underline [overflow-wrap:anywhere]">{c.website}</a></td></tr>}
-                  </tbody>
-                </table>
-              </div>
-              <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="btn ghost"><Icon n="pin" />Open in Google Maps<span className="sr-only"> (opens in a new tab)</span></a>
-            </section>
-
-            <section id="source" className="scroll-mt-24" aria-labelledby="h-source">
-              <h2 id="h-source">Source</h2>
-              <p>Information collected from the official website of the college. Please verify with the college before making any decision.</p>
-              {c.sources.length > 0 && (
-                <ul className="bl">
-                  {c.sources.map((s) => (
-                    <li key={s} className="[overflow-wrap:anywhere]">
-                      {isUrl(s) ? <a href={s} target="_blank" rel="noopener noreferrer nofollow" className="text-[var(--blue)] underline">{s}</a> : s}
-                    </li>
-                  ))}
+              <section id="facts" className="cd-sec" aria-labelledby="h-facts">
+                <h2 id="h-facts">Key facts</h2>
+                <ul className="cd-facts">
+                  <li><span>Affiliation</span><b>{c.affiliation || "Not stated"}</b></li>
+                  {c.established && <li><span>Established</span><b>{c.established}</b></li>}
+                  <li><span>Category</span><b>{CATEGORY_NAMES[c.category]}</b></li>
+                  <li><span>Ownership</span><b>{c.ownership}</b></li>
+                  <li><span>Location</span><b>{[c.address, c.state && !c.address.includes(c.state) ? c.state : ""].filter(Boolean).join(", ")}</b>{" "}<a href={mapUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--red)] underline">Map<span className="sr-only"> (opens in a new tab)</span></a></li>
+                  <li>
+                    <span>Approx. fee</span><b>{feeLabel(r)}</b>
+                    {c.approxFee?.sourceUrl && /^https?:/i.test(c.approxFee.sourceUrl) && (<>{" "}<a href={c.approxFee.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-[var(--red)] underline">Source: official website<span className="sr-only"> (opens in a new tab)</span></a></>)}
+                  </li>
+                  {c.approvals.length > 0 && <li><span>Approvals</span><b>{c.approvals.join(", ")}</b></li>}
                 </ul>
-              )}
-              {placement && isUrl(placement) && (
-                <p><a href={placement} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-[var(--red)] underline">View placement record on the college website<span className="sr-only"> (opens in a new tab)</span></a></p>
-              )}
-            </section>
-
-            {related.length > 0 && (
-              <section aria-labelledby="h-related">
-                <h2 id="h-related">More {CATEGORY_LABEL[c.category]} colleges in {c.city}</h2>
-                <div className="pcards">
-                  {related.map((r) => (
-                    <Link key={r.slug} href={`/colleges/${r.slug}`} className="pc"><span><b>{r.name}</b><span>{r.programmeList.length > 0 ? `${r.programmeList.length} programmes` : r.city}</span></span></Link>
-                  ))}
-                </div>
-                <p className="mt-3"><Link href={`/colleges?group=${GROUP_KEY[c.category]}&city=${encodeURIComponent(c.city)}`} className="font-semibold text-[var(--red)] underline">See all in {c.city}</Link></p>
+                {c.highlights.length > 0 && <ul className="cd-bl" style={{ marginTop: 12 }}>{c.highlights.slice(0, 5).map((h) => <li key={h}>{h}</li>)}</ul>}
+                {!c.verified && <p className="note">Some details await verification against the official website. Confirm with the college.</p>}
               </section>
-            )}
+
+              <section id="exams" className="cd-sec" aria-labelledby="h-exams">
+                <h2 id="h-exams">Accepted exams &amp; eligibility</h2>
+                <ul className="cd-bl">
+                  {d.exams.length > 0 && (
+                    <li>
+                      <b>{d.examsDerived ? "Usual entrance route (verify on the official site): " : "Accepted exams: "}</b>
+                      {d.exams.map((e, i) => <span key={e.slug}>{i > 0 && ", "}<Link href={`/exams/${e.slug}`} className="font-semibold text-[var(--red)] underline">{e.name}</Link></span>)}
+                    </li>
+                  )}
+                  {eligibility.map((t) => <li key={t}>{t}</li>)}
+                  <li>Latest dates are on the <Link href="/notices" className="font-semibold text-[var(--red)] underline">notices page</Link>.</li>
+                </ul>
+              </section>
+
+              <section id="programmes" className="cd-sec" aria-labelledby="h-programmes">
+                <h2 id="h-programmes">Programmes{c.programmeList.length > 0 ? ` (${c.programmeList.length})` : ""}</h2>
+                {c.programmeList.length === 0 ? (
+                  <ul className="cd-bl"><li>Programme list is being verified. <button type="button" className="font-semibold text-[var(--red)] underline" data-enq={c.name}>Enquire</button> or check the official website.</li></ul>
+                ) : depts.map((dep, i) => (
+                  <details key={dep} className="cd-acc" open={i === 0 || depts.length === 1}>
+                    <summary>{dep}<small>{byDept.get(dep)!.length}</small></summary>
+                    <table className="cd-tb">
+                      <thead><tr><th>Programme</th><th>Level</th>{showDur && <th>Duration</th>}{showInt && <th>Intake</th>}</tr></thead>
+                      <tbody>
+                        {byDept.get(dep)!.map((p) => (
+                          <tr key={`${p.name}-${p.level}`}><td>{p.name}</td><td>{p.level}</td>{showDur && <td>{p.duration || "-"}</td>}{showInt && <td>{p.intake || "-"}</td>}</tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </details>
+                ))}
+                <ul className="cd-bl"><li>Programmes and intake change every year. Verify with the college.</li></ul>
+              </section>
+
+              <section id="admission" className="cd-sec" aria-labelledby="h-admission">
+                <h2 id="h-admission">Admission steps</h2>
+                <ol className="cd-steps">{steps(c.category, examNames).map((s) => <li key={s}>{s}</li>)}</ol>
+                <div className="cd-btns">
+                  <Link href="/registration" className="btn">Apply / Register Now</Link>
+                  <button type="button" className="btn ghost" data-enq={c.name}>Ask a counsellor</button>
+                </div>
+              </section>
+
+              <section id="source" className="cd-sec" aria-labelledby="h-source">
+                <h2 id="h-source">Official source</h2>
+                <div className="cd-src">
+                  {official.length > 0 ? (
+                    <>
+                      <small>Details are taken from the college&apos;s official website only{extra.fetchedAt ? `, last fetched ${fmt(extra.fetchedAt)}` : ""}.</small>
+                      <ul>{official.map((u) => <li key={u}><a className="u" href={u} target="_blank" rel="noopener noreferrer nofollow">{host(u)}{pathOf(u)}<span className="sr-only"> (opens in a new tab)</span></a></li>)}</ul>
+                      <a href={official[0]} target="_blank" rel="noopener noreferrer nofollow" className="btn">Visit official website<span className="sr-only"> (opens in a new tab)</span></a>
+                    </>
+                  ) : (
+                    <ul><li>Official website link is not available yet. Please enquire and we will confirm details with the college.</li></ul>
+                  )}
+                </div>
+                {official.length > 0 && (c.contact.phone || c.contact.email) && (
+                  <ul className="cd-bl" style={{ marginTop: 12 }}>
+                    <li><b>Contact (from official source)</b></li>
+                    {c.contact.phone && <li><a href={telLink(c.contact.phone)} className="text-[var(--blue)] underline">{c.contact.phone}</a></li>}
+                    {c.contact.email && <li><a href={`mailto:${c.contact.email}`} className="text-[var(--blue)] underline [overflow-wrap:anywhere]">{c.contact.email}</a></li>}
+                  </ul>
+                )}
+              </section>
+
+              {nearby.length > 0 && (
+                <section id="nearby" className="cd-sec" aria-labelledby="h-nearby">
+                  <h2 id="h-nearby">Related colleges nearby</h2>
+                  <ul className="cx-list" style={{ marginTop: 0 }}>{nearby.map((n) => <li key={n.s}><CollegeRow r={n} exams={d.exams} showExams={false} /></li>)}</ul>
+                  <p style={{ marginTop: 10 }}><Link href={`/colleges?city=${encodeURIComponent(c.city)}`} className="font-semibold text-[var(--red)] underline">See all colleges in {c.city}</Link></p>
+                </section>
+              )}
+            </div>
+
+            <div className="cx-rail-in">{rail}</div>
           </div>
         </div>
       </section>

@@ -4,9 +4,9 @@
  * soft delete where the table has deleted_at, an audit entry per mutation and cache revalidation for the public site.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { and, eq, inArray, isNull, type AnyColumn } from "drizzle-orm";
+import { and, eq, inArray, isNull, type AnyColumn, type SQL } from "drizzle-orm";
 import { z } from "zod";
-import { audit, badRequest, created, listQuery, notFound, orderBy, pageMeta, pageWindow, paged, route, searchAny, where } from "./deps";
+import { audit, badRequest, created, csvResponse, toCsv, type CsvColumn, listQuery, notFound, orderBy, pageMeta, pageWindow, paged, route, searchAny, where } from "./deps";
 import { requirePermissionOrThrow } from "./deps";
 import { db, count, type Tx } from "@/server/db";
 import type { Feature } from "@/server/db/enums";
@@ -36,14 +36,18 @@ export type CrudCfg = {
   tag: ContentEntity;
   /** Fields that need another permission (e.g. SEO): silently dropped when missing. */
   guarded?: { feature: Feature; fields: string[] };
-  prepare?: (data: any, c: { admin: AdminSession; existing?: any }) => any;
+  prepare?: (data: any, c: { admin: AdminSession; existing?: any }) => any | Promise<any>;
   extraGet?: (row: any) => Promise<Record<string, unknown>>;
+  /** Extra list/export filter built from the raw query (e.g. EXISTS sub-queries). */
+  extraWhere?: (q: Record<string, unknown>) => SQL | undefined;
+  /** CSV export (GET .../export, permission feature:export). `example` is shown by ?template=1. */
+  csv?: { filename: string; columns: (CsvColumn<any> & { example?: string })[]; enrich?: (rows: any[]) => Promise<any[]> };
   afterWrite?: (tx: Tx, row: any, data: any) => Promise<void>;
 };
 
 type Ctx = { params: Promise<Record<string, string | string[]>> };
 type H = (req: any, ctx: Ctx) => Promise<Response>;
-export type CrudHandlers = { list: H; create: H; get: H; update: H; remove: H; bulk: H };
+export type CrudHandlers = { list: H; create: H; get: H; update: H; remove: H; bulk: H; export: H };
 
 const listQ = listQuery.catchall(z.any());
 
@@ -63,22 +67,34 @@ export function makeCrud(cfg: CrudCfg): CrudHandlers {
   const live = (id: string) => and(eq(t.id, id), cfg.soft ? isNull(t.deletedAt) : undefined);
   const withExtra = async (row: any) => ({ ...row, ...(cfg.extraGet ? await cfg.extraGet(row) : {}) });
 
+  const buildWhere = (q: Record<string, unknown>, sites: string[]) => where(
+    cfg.scoped ? siteCond(t.siteId, sites, !!cfg.nullableSite) : undefined,
+    cfg.soft ? isNull(t.deletedAt) : undefined,
+    searchAny(cfg.search, q.q as string | undefined),
+    ...Object.entries(cfg.filters ?? {}).map(([k, col]) => (qs(q[k]) ? eq(col, qs(q[k])!) : undefined)),
+    ...Object.entries(cfg.boolFilters ?? {}).map(([k, col]) => (qs(q[k]) ? eq(col, qs(q[k]) === "true") : undefined)),
+    cfg.extraWhere?.(q),
+  );
+
   const list = route({ auth: "admin", permission: { feature: cfg.feature, action: "view" }, query: listQ }, async ({ query, sites }) => {
     const q = query as Record<string, unknown> & z.output<typeof listQuery>;
-    const conds = [
-      cfg.scoped ? siteCond(t.siteId, sites, !!cfg.nullableSite) : undefined,
-      cfg.soft ? isNull(t.deletedAt) : undefined,
-      searchAny(cfg.search, q.q),
-      ...Object.entries(cfg.filters ?? {}).map(([k, col]) => (qs(q[k]) ? eq(col, qs(q[k])!) : undefined)),
-      ...Object.entries(cfg.boolFilters ?? {}).map(([k, col]) => (qs(q[k]) ? eq(col, qs(q[k]) === "true") : undefined)),
-    ];
-    const w = where(...conds);
+    const w = buildWhere(q, sites);
     const [{ n }] = await db.select({ n: count() }).from(t).where(w);
     const rows = await db.select().from(t).where(w)
       .orderBy(orderBy(cfg.sorts, q.sort, q.order, cfg.sorts[cfg.defaultSort]))
       .limit(pageWindow(q).limit).offset(pageWindow(q).offset);
     const keys = await siteKeyMap();
     return paged(rows.map((r: any) => out(r, keys)), pageMeta(q, n));
+  });
+
+  const exportH = route({ auth: "admin", permission: { feature: cfg.feature, action: "export" }, query: listQ }, async ({ query, sites, admin, ip, requestId }) => {
+    if (!cfg.csv) throw notFound("Export is not available for this resource");
+    const q = query as Record<string, unknown> & z.output<typeof listQuery>;
+    if (qs(q.template)) return csvResponse(`${cfg.csv.filename}-template.csv`, toCsv([{}], cfg.csv.columns.map((c) => ({ header: c.header, value: () => c.example ?? "" }))));
+    let rows: any[] = await db.select().from(t).where(buildWhere(q, sites)).orderBy(orderBy(cfg.sorts, q.sort, q.order, cfg.sorts[cfg.defaultSort])).limit(20000);
+    if (cfg.csv.enrich) rows = await cfg.csv.enrich(rows);
+    await audit({ admin, ip, requestId }, { action: `${cfg.entity}.export`, entity: cfg.entity, after: { rows: rows.length } });
+    return csvResponse(`${cfg.csv.filename}-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(rows, cfg.csv.columns));
   });
 
   const get = route({ auth: "admin", permission: { feature: cfg.feature, action: "view" }, params: idParams }, async ({ params, sites }) => {
@@ -98,7 +114,7 @@ export function makeCrud(cfg: CrudCfg): CrudHandlers {
       delete data.siteKey;
     }
     guard(data, admin, siteId);
-    const prepared = cfg.prepare ? cfg.prepare(data, { admin }) : data;
+    const prepared = cfg.prepare ? await cfg.prepare(data, { admin }) : data;
     const row = await db.transaction(async (tx) => {
       const [r] = (await (tx as any).insert(t).values(prepared).returning()) as any[];
       if (cfg.afterWrite) await cfg.afterWrite(tx, r, data);
@@ -116,7 +132,7 @@ export function makeCrud(cfg: CrudCfg): CrudHandlers {
     else requirePermissionOrThrow(admin, cfg.feature, "edit");
     const data: any = { ...(body as any) };
     guard(data, admin, cfg.scoped ? before.siteId : null);
-    const prepared = cfg.prepare ? cfg.prepare(data, { admin, existing: before }) : data;
+    const prepared = cfg.prepare ? await cfg.prepare(data, { admin, existing: before }) : data;
     const row = await db.transaction(async (tx) => {
       const [r] = (Object.keys(prepared).length ? await (tx as any).update(t).set(prepared).where(eq(t.id, params.id)).returning() : [before]) as any[];
       if (cfg.afterWrite) await cfg.afterWrite(tx, r, data);
@@ -178,7 +194,7 @@ export function makeCrud(cfg: CrudCfg): CrudHandlers {
     return { affected: ok.length, requested: body.ids.length };
   });
 
-  return { list, create: createH, get, update, remove, bulk };
+  return { list, create: createH, get, update, remove, bulk, export: exportH };
 }
 
 /** Dispatch a dynamic `[entity]` route to the matching CRUD handler set. */

@@ -28,7 +28,7 @@ export function DocsModalContent({ onClose }: { onClose: () => void }) {
         <div><h3 style={{ fontSize: 18 }}>Required Documents</h3><small>Keep these ready before you apply</small></div>
       </div>
       <DocList />
-      <a className="btn full" href="#/instructions" onClick={onClose} style={{ marginTop: 12 }}>Start Registration</a>
+      <a className="btn full" href="#/signup" onClick={onClose} style={{ marginTop: 12 }}>Start Registration</a>
     </>
   );
 }

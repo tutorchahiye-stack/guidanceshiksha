@@ -86,9 +86,9 @@ export async function getColleges(f: CollegeFilters = {}, page: { limit?: number
 
 // ------------------------------------------------------------------------------------------------ departments / courses
 async function loadDepartments(): Promise<DeptInfo[] | null> {
-  const deps = await db.select().from(departments).orderBy(asc(departments.sortOrder));
+  const deps = await db.select().from(departments).where(isNull(departments.deletedAt)).orderBy(asc(departments.sortOrder));
   if (!deps.length) return null;
-  const cs = await db.select().from(courses).orderBy(asc(courses.sortOrder));
+  const cs = await db.select().from(courses).where(isNull(courses.deletedAt)).orderBy(asc(courses.sortOrder));
   return deps.map((d) => ({
     dept: d.title as Department, blurb: d.blurb ?? "", eligibility: d.eligibility ?? "", exams: d.exams,
     courses: cs.filter((c) => c.departmentId === d.id).map((c) => ({ name: c.name, level: c.level as DeptInfo["courses"][number]["level"] })),

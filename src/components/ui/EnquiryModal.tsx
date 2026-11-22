@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { EnquiryForm } from "./EnquiryForm";
 import { TrackClicks } from "./TrackClicks";
+import { LeadDraftGlobal } from "./LeadDraftGlobal";
 
 /**
  * Global enquiry dialog. Any element with the `data-enq` attribute opens it
@@ -35,6 +36,7 @@ export function EnquiryModal({ siteKey, courses, title = "Enquire Now", subtitle
   return (
     <>
     <TrackClicks />
+    <LeadDraftGlobal />
     <dialog ref={ref} className="modal" aria-labelledby="enq-title" onClose={() => setOpen(false)} onClick={(e) => e.target === ref.current && setOpen(false)}>
       <div className="card">
         <button type="button" className="x" aria-label="Close" onClick={() => setOpen(false)}><Icon n="x" /></button>

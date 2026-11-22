@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import PageShell from "@/components/pages/PageShell";
 import { JsonLd, breadcrumbLd, crumbs, pageMetadata, siteUrl } from "@/components/pages/meta";
 import { getSiteByKey, type SiteParams } from "@/lib/site";
-import { toListItem } from "@/data/colleges";
+import { getRowsFor } from "@/server/content/catalog-queries";
 import { ADMISSION_YEAR, MIN_CITY_COLLEGES, categoryPhrase, cityFaqs, cityIntro, coursesInCity, plural } from "@/data/seo-landing";
 import { loadLanding } from "@/lib/seo/landing";
 import CollegeFilterList from "@/components/pages/landing/CollegeFilterList";
@@ -54,7 +54,7 @@ export default async function CityPage({ params }: Params) {
   const { site, d, g } = r;
   const path = `/colleges/city/${g.slug}`;
   const phrase = categoryPhrase(g.colleges);
-  const items = g.colleges.map(toListItem);
+  const items = await getRowsFor(g.colleges);
   const courses = coursesInCity(g.colleges);
   const comboSet = new Set(d.combos.filter((c) => c.city === g.slug).map((c) => c.course));
   const faqs = cityFaqs(g);

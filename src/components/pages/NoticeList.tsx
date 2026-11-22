@@ -10,7 +10,7 @@ const SRC_STYLE: Record<string, string> = {
 };
 
 /** Reusable list of notices. Pass items from getNotices(). */
-export default function NoticeList({ items, empty = "No notices at the moment." }: { items: Notice[]; empty?: string }) {
+export default function NoticeList({ items, empty = "No notices at the moment.", by }: { items: Notice[]; empty?: string; by?: string }) {
   if (!items.length) return <p className="text-sm text-slate-600">{empty}</p>;
   return (
     <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
@@ -31,7 +31,7 @@ export default function NoticeList({ items, empty = "No notices at the moment." 
                 {external && <span className="sr-only"> (opens in a new tab)</span>}
               </a>
               <div className="mt-1 flex flex-wrap gap-2">
-                <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${SRC_STYLE[n.source] ?? "bg-slate-100 text-slate-700"}`}>{n.source}</span>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${SRC_STYLE[n.source] ?? "bg-slate-100 text-slate-700"}`}>Notice by: {by ?? n.source}</span>
                 <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{n.category}</span>
               </div>
             </div>

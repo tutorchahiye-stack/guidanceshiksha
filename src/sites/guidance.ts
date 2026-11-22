@@ -1,5 +1,5 @@
 import type { SiteConfig } from "./types";
-import { PARTICIPATING_INSTITUTES, ADMISSION_STEPS, COURSE_DEPTS, CUET_STRIP, DOWNLOADS, FOOTER_CATEGORIES, FOOTER_LINKS, JEE_STRIP, PLACEHOLDER_TESTIMONIALS, buildNav } from "./shared";
+import { PARTICIPATING_INSTITUTES, ADMISSION_STEPS, COURSE_DEPTS, CUET_STRIP, DOWNLOADS, FOOTER_CATEGORIES, FOOTER_LINKS, JEE_STRIP, PLACEHOLDER_TESTIMONIALS, buildNav, HEAD_OFFICE_CONTACT } from "./shared";
 
 export const guidance: SiteConfig = {
   key: "guidance",
@@ -17,23 +17,7 @@ export const guidance: SiteConfig = {
       "B.Tech admission Delhi", "BBA BCA admission Delhi", "college admission guidance", "Guidance Shiksha",
     ],
   },
-  contact: {
-    phones: ["+91 98211 00625", "+91 88262 52305", "+91 11 4276 5448", "+91 88829 29094"],
-    emails: ["admission@guidanceshiksha.com", "info@guidanceshiksha.com"],
-    whatsapp: "919821100625",
-    offices: [
-      { label: "Head Office", address: "Site-1, 613, 2nd Floor, Vikas Puri, New Delhi - 110018" },
-      { label: "Dwarka Office", address: "Plot No. 21 U/G, near Dwarka Metro, Pillar 818, Hari Vihar, Kakrola, Dwarka, New Delhi - 110078" },
-    ],
-    // TODO: confirm office timings with the client (not published on the old site)
-    hours: "Mon-Sat, 10:00 AM - 7:00 PM",
-    social: [
-      { name: "Facebook", url: "https://www.facebook.com/guidanceshiksha/" },
-      { name: "Instagram", url: "https://www.instagram.com/guidance_shiksha" },
-      { name: "LinkedIn", url: "https://www.linkedin.com/company/guidanceshiksha" },
-      { name: "Medium", url: "https://medium.com/guidanceshikshasocialmedia" },
-    ],
-  },
+  contact: HEAD_OFFICE_CONTACT,
   legalEntity: "GIPSM Technology India Pvt Ltd",
   disclaimer:
     "Guidance Shiksha is an independent educational information and counselling service operated by GIPSM Technology India Pvt Ltd. We are not affiliated with, endorsed by or authorised to act on behalf of GGSIPU (IPU), any university or any college. College names are used only to describe the institutions we advise on. Our guidance is advisory in nature and we do not guarantee admission, seats, scholarships or placements. Please verify every detail on the official websites (for example ipu.ac.in) before taking a decision.",
