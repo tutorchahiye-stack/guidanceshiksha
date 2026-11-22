@@ -3,7 +3,7 @@
  * (admin edits survive); content tables are only filled when empty.
  */
 import { randomBytes } from "node:crypto";
-import { and, count, eq, isNull } from "drizzle-orm";
+import { and, count, eq, isNull, sql } from "drizzle-orm";
 import { loadEnv } from "./_env";
 import type { PgTable } from "drizzle-orm/pg-core";
 
@@ -19,6 +19,9 @@ import { EXAMS_LIST } from "../src/data/exams-list";
 import { COURSE_CATEGORIES, DEPT_INFO } from "../src/data/courses";
 import { EXAMS } from "../src/data/exams";
 import { OWN_NOTICES, STATIC_OFFICIAL_NOTICES } from "../src/lib/notices";
+import { getLegal, type LegalKind } from "../src/data/legal";
+import { slugify } from "./lib/import-common";
+import { defaultCatalogScope } from "../src/server/content/catalog-scope";
 
 const SITE_CONFIGS: { cfg: SiteConfig; prefix: string }[] = [
   { cfg: guidance, prefix: "GS" },
@@ -54,7 +57,7 @@ export async function seed(): Promise<SeedResult> {
     const countdown = cfg.home.countdown;
     await db.insert(T.siteSettings).values({
       siteId: row.id,
-      contact: { phones: cfg.contact.phones, emails: cfg.contact.emails, whatsapp: cfg.contact.whatsapp, offices: cfg.contact.offices, hours: cfg.contact.hours },
+      contact: { phones: cfg.contact.phones.slice(0, 2), emails: cfg.contact.emails.slice(0, 2), whatsapp: cfg.contact.whatsapp, offices: cfg.contact.offices, hours: cfg.contact.hours },
       countdownDate: countdown.date ? new Date(countdown.date) : null,
       countdownLabel: countdown.label,
       countdownText: countdown.text,
@@ -65,6 +68,20 @@ export async function seed(): Promise<SeedResult> {
       registrationFeePaise: m ? Number(m[1].replace(/,/g, "")) * 100 : null, // null = "To be announced"
       enabledFeatures: { registration: true, payments: true, leads: true, notices: true, blog: true },
     }).onConflictDoNothing();
+
+    // Columns added in migration 0003: fill ONLY while still empty (never overwrite what an admin set).
+    const brand = `/brand/${cfg.key}_brand/${cfg.key}`;
+    const head = cfg.contact.offices[0];
+    const scope = defaultCatalogScope(cfg.key);
+    await db.update(T.siteSettings).set({
+      logoLightKey: sql`coalesce(${T.siteSettings.logoLightKey}, ${`${brand}-logo.webp`})`,
+      logoDarkKey: sql`coalesce(${T.siteSettings.logoDarkKey}, ${`${brand}-logo-white.webp`})`,
+      iconKey: sql`coalesce(${T.siteSettings.iconKey}, ${`${brand}-icon.webp`})`,
+      ogImageKey: sql`coalesce(${T.siteSettings.ogImageKey}, ${`${brand}-og.webp`})`,
+      address: sql`coalesce(${T.siteSettings.address}, ${head?.address ?? null})`,
+      officeHours: sql`coalesce(${T.siteSettings.officeHours}, ${cfg.contact.hours ?? null})`,
+      catalogScope: sql`coalesce(${T.siteSettings.catalogScope}, ${JSON.stringify(scope)}::jsonb)`,
+    }).where(eq(T.siteSettings.siteId, row.id));
   }
   clearSiteCache();
   result.counts.sites = SITE_CONFIGS.length;
@@ -97,47 +114,67 @@ export async function seed(): Promise<SeedResult> {
   }
   result.adminEmail = email;
 
-  // ---- colleges ------------------------------------------------------------------------------
-  if (await empty(T.colleges)) {
-    for (const part of chunks(COLLEGES, 50)) {
-      const rows = await db.insert(T.colleges).values(part.map((c, i) => ({
-        slug: c.slug, name: c.name, shortName: c.shortName, category: c.category, ownership: c.ownership, city: c.city, state: c.state || null,
-        address: c.address, established: c.established ? String(c.established) : null, affiliation: c.affiliation, approvals: c.approvals,
-        website: c.website ?? null, approxFeeText: c.approxFee?.text ?? null, approxFeeSourceUrl: c.approxFee?.sourceUrl ?? null,
-        about: c.about, highlights: c.highlights, contactPhone: c.contact.phone ?? null, contactEmail: c.contact.email ?? null,
-        sources: c.sources, verified: c.verified, sortOrder: i,
-      }))).returning({ id: T.colleges.id, slug: T.colleges.slug });
-      const idBySlug = new Map(rows.map((r) => [r.slug, r.id]));
-      const progs = part.flatMap((c) => c.programmeList.map((p, i) => ({
-        collegeId: idBySlug.get(c.slug) as string, name: p.name, dept: p.dept, level: p.level, duration: p.duration ?? null, intake: p.intake ?? null, sortOrder: i,
-      })));
-      for (const c of chunks(progs)) await db.insert(T.collegeProgrammes).values(c);
-    }
+  // ---- colleges (per slug: rows added by imports or edited by admins are never touched) ------
+  for (const part of chunks(COLLEGES, 50)) {
+    const slugs = new Set((await db.select({ slug: T.colleges.slug }).from(T.colleges)).map((r) => r.slug));
+    const fresh = part.filter((c) => !slugs.has(c.slug));
+    if (!fresh.length) continue;
+    const rows = await db.insert(T.colleges).values(fresh.map((c) => ({
+      slug: c.slug, name: c.name, shortName: c.shortName, category: c.category, ownership: c.ownership, city: c.city, state: c.state || null,
+      address: c.address, established: c.established ? String(c.established) : null, affiliation: c.affiliation, approvals: c.approvals,
+      website: c.website ?? null, approxFeeText: c.approxFee?.text ?? null, approxFeeSourceUrl: c.approxFee?.sourceUrl ?? null,
+      about: c.about, highlights: c.highlights, contactPhone: c.contact.phone ?? null, contactEmail: c.contact.email ?? null,
+      sources: c.sources, verified: c.verified, sortOrder: COLLEGES.indexOf(c),
+    }))).onConflictDoNothing({ target: T.colleges.slug }).returning({ id: T.colleges.id, slug: T.colleges.slug });
+    const idBySlug = new Map(rows.map((r) => [r.slug, r.id]));
+    const progs = fresh.flatMap((c) => c.programmeList.map((p, i) => ({
+      collegeId: idBySlug.get(c.slug) as string, name: p.name, dept: p.dept, level: p.level, duration: p.duration ?? null, intake: p.intake ?? null, sortOrder: i,
+    }))).filter((p) => p.collegeId);
+    for (const c of chunks(progs)) await db.insert(T.collegeProgrammes).values(c);
   }
-  result.counts.colleges = COLLEGES.length;
+  result.counts.colleges = (await db.select({ n: count() }).from(T.colleges))[0].n;
 
-  // ---- departments / courses / categories / exams --------------------------------------------
-  if (await empty(T.departments)) {
-    for (const [i, d] of DEPT_INFO.entries()) {
-      const [dep] = await db.insert(T.departments).values({ slug: deptSlug(d.dept), title: d.dept, blurb: d.blurb, eligibility: d.eligibility, exams: d.exams, sortOrder: i }).returning();
-      if (d.courses.length) await db.insert(T.courses).values(d.courses.map((c, j) => ({ departmentId: dep.id, name: c.name, level: c.level, sortOrder: j }))).onConflictDoNothing();
+  // ---- departments / courses / categories / exams (per row; never overwrite) ------------------
+  const usedCourseSlugs = new Set((await db.select({ s: T.courses.slug }).from(T.courses)).map((r) => r.s).filter(Boolean) as string[]);
+  for (const [i, d] of DEPT_INFO.entries()) {
+    await db.insert(T.departments).values({ slug: deptSlug(d.dept), title: d.dept, blurb: d.blurb, eligibility: d.eligibility, exams: d.exams, sortOrder: i })
+      .onConflictDoNothing({ target: T.departments.slug });
+    const [dep] = await db.select().from(T.departments).where(eq(T.departments.slug, deptSlug(d.dept))).limit(1);
+    // an import may have created the department first (title only): fill its still-empty descriptive fields
+    if (!dep.blurb) await db.update(T.departments).set({ blurb: d.blurb, eligibility: dep.eligibility ?? d.eligibility, exams: d.exams, sortOrder: i }).where(eq(T.departments.id, dep.id));
+    for (const [j, c] of d.courses.entries()) {
+      let slug = slugify(c.name);
+      for (let n = 2; usedCourseSlugs.has(slug); n++) slug = `${slugify(c.name)}-${n}`;
+      const ins = await db.insert(T.courses).values({ departmentId: dep.id, name: c.name, level: c.level, sortOrder: j, slug }).onConflictDoNothing().returning({ id: T.courses.id });
+      if (ins.length) usedCourseSlugs.add(slug);
     }
   }
-  if (await empty(T.courseCategories)) {
-    await db.insert(T.courseCategories).values(COURSE_CATEGORIES.map((c, i) => ({
+  for (const [i, c] of COURSE_CATEGORIES.entries()) {
+    await db.insert(T.courseCategories).values({
       slug: c.slug, title: c.title, programmeGroup: c.group, summary: c.summary, programmes: c.programmes, eligibility: c.eligibility, siteKeys: c.sites, sortOrder: i,
-    })));
+    }).onConflictDoNothing({ target: T.courseCategories.slug });
   }
-  if (await empty(T.exams)) {
-    for (const c of chunks(EXAMS_LIST, 50)) {
-      await db.insert(T.exams).values(c.map((e, i) => ({
-        slug: e.slug, name: e.name, fullName: e.full, examGroup: e.group, conductingBody: e.body, level: e.level, mode: e.mode, short: e.short, about: e.about,
-        usedFor: e.usedFor, eligibility: e.eligibility, documents: e.documents, pattern: e.pattern, website: e.website, collegesQuery: e.collegesQuery,
-        verify: e.verify, related: e.related, sortOrder: i,
-      })));
-    }
+  for (const c of chunks(EXAMS_LIST, 50)) {
+    await db.insert(T.exams).values(c.map((e) => ({
+      slug: e.slug, name: e.name, fullName: e.full, examGroup: e.group, conductingBody: e.body, level: e.level, mode: e.mode, short: e.short, about: e.about,
+      usedFor: e.usedFor, eligibility: e.eligibility, documents: e.documents, pattern: e.pattern, website: e.website, collegesQuery: e.collegesQuery,
+      verify: e.verify, related: e.related, sortOrder: EXAMS_LIST.indexOf(e),
+    }))).onConflictDoNothing({ target: T.exams.slug });
   }
   result.counts.exams = EXAMS_LIST.length;
+  // exam -> programme links, from the department -> exams mapping already in DEPT_INFO (no new claims)
+  {
+    const exs = new Map((await db.select({ id: T.exams.id, slug: T.exams.slug }).from(T.exams)).map((e) => [e.slug, e.id]));
+    const links: { examId: string; courseId: string }[] = [];
+    for (const d of DEPT_INFO) {
+      const [dep] = await db.select({ id: T.departments.id }).from(T.departments).where(eq(T.departments.slug, deptSlug(d.dept))).limit(1);
+      const cs = await db.select({ id: T.courses.id, name: T.courses.name }).from(T.courses).where(eq(T.courses.departmentId, dep.id));
+      const names = new Set(d.courses.map((c) => c.name));
+      for (const e of d.exams) { const examId = exs.get(e.slug); if (examId) for (const c of cs) if (names.has(c.name)) links.push({ examId, courseId: c.id }); }
+    }
+    for (const c of chunks(links)) await db.insert(T.examCourses).values(c).onConflictDoNothing();
+    result.counts.exam_courses = (await db.select({ n: count() }).from(T.examCourses))[0].n;
+  }
 
   // ---- notices -------------------------------------------------------------------------------
   if (await empty(T.notices)) {
@@ -198,8 +235,27 @@ export async function seed(): Promise<SeedResult> {
     }
   }
 
+  // ---- countdowns (one home strip per site from the static config; skipped when the site already has one) -------
+  for (const { cfg } of SITE_CONFIGS) {
+    const cd = cfg.home.countdown;
+    if (!cd.date) continue;
+    const exists = (await db.select({ n: count() }).from(T.countdowns).where(and(eq(T.countdowns.siteId, siteId[cfg.key]), eq(T.countdowns.placement, "home_strip"), isNull(T.countdowns.deletedAt))))[0].n > 0;
+    if (!exists) await db.insert(T.countdowns).values({ siteId: siteId[cfg.key], label: cd.label, subtitle: cd.text, targetAt: new Date(cd.date), linkUrl: cd.cta.href, ctaLabel: cd.cta.label, placement: "home_strip", priority: 10 });
+  }
+
+  // ---- legal pages (dummy text from src/data/legal.ts until the client supplies final wording) -------------------
+  const LEGAL_KINDS: LegalKind[] = ["privacy-policy", "terms-and-conditions", "refund-policy", "disclaimer"];
+  for (const { cfg } of SITE_CONFIGS) {
+    for (const kind of LEGAL_KINDS) {
+      const doc = getLegal(cfg, kind);
+      const [page] = await db.insert(T.legalPages).values({ siteId: siteId[cfg.key], slug: kind, title: doc.title, description: doc.description, body: doc.sections, version: 1 })
+        .onConflictDoNothing().returning({ id: T.legalPages.id });
+      if (page) await db.insert(T.legalPageVersions).values({ pageId: page.id, version: 1, title: doc.title, body: doc.sections, note: "Seeded from src/data/legal.ts" }).onConflictDoNothing();
+    }
+  }
+
   // sanity: faq/testimonial counts for the log
-  for (const [k, t] of [["faqs", T.faqs], ["testimonials", T.testimonials], ["banners", T.banners], ["partner_institutes", T.partnerInstitutes], ["notices", T.notices], ["downloads", T.downloads]] as const) {
+  for (const [k, t] of [["faqs", T.faqs], ["testimonials", T.testimonials], ["banners", T.banners], ["partner_institutes", T.partnerInstitutes], ["notices", T.notices], ["downloads", T.downloads], ["countdowns", T.countdowns], ["legal_pages", T.legalPages], ["courses", T.courses], ["departments", T.departments]] as const) {
     result.counts[k] = (await db.select({ n: count() }).from(t))[0].n;
   }
   return result;

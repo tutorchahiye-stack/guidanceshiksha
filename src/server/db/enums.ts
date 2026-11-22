@@ -35,13 +35,13 @@ export type DocumentStatus = (typeof DOCUMENT_STATUSES)[number];
 export const PAYMENT_STATUSES = ["created", "pending", "paid", "failed", "refunded"] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
-export const LEAD_STATUSES = ["new", "contacted", "interested", "follow_up", "converted", "not_interested", "invalid", "duplicate"] as const;
+export const LEAD_STATUSES = ["new", "contacted", "interested", "follow_up", "converted", "not_interested", "invalid", "duplicate", "incomplete"] as const;
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
 
 export const COLLEGE_CATEGORIES = ["ipu", "ncr-private", "deemed"] as const;
 export type CollegeCategory = (typeof COLLEGE_CATEGORIES)[number];
 
-export const CONTENT_STATUSES = ["draft", "published", "archived"] as const;
+export const CONTENT_STATUSES = ["draft", "scheduled", "published", "archived"] as const;
 export type ContentStatus = (typeof CONTENT_STATUSES)[number];
 
 export const OTP_PURPOSES = ["signup", "login", "reset", "verify"] as const;

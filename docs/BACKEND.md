@@ -40,6 +40,7 @@ cuetscholarship.com                        /                                  |-
 - **Directory**: `colleges`, `college_programmes`, `departments`, `courses`, `course_categories`, `exams`
 - **Content**: `notices`, `posts` (news/blog), `faqs`, `downloads`, `testimonials`, `banners`, `partner_institutes`, `site_settings`
 - **Infra**: `audit_log`, `rate_limits`
+- **Data layer v2** (geo, catalog, countdowns, legal, media, lead drafts, outbox): see `docs/DATA.md`
 
 Conventions: snake_case, uuid pks, `timestamptz`, soft delete via `deleted_at` (filter `isNull(x.deletedAt)`), money in integer paise,
 status values are `text` typed by unions in `db/enums.ts` (adding a status needs no migration).

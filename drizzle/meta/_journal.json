@@ -22,6 +22,13 @@
       "when": 1795287596766,
       "tag": "0002_banners_mobile_image",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795331267754,
+      "tag": "0003_data_layer_v2",
+      "breakpoints": true
     }
   ]
 }

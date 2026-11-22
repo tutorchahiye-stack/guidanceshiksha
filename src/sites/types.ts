@@ -5,12 +5,27 @@ export type SiteKey = "guidance" | "jee" | "cuet";
  * multi-column mega menu (children are bucketed by `group` in first-seen order). A child's own `children`
  * (one level) are rendered as small inline links under it (e.g. B.Tech branches).
  */
-export type NavItem = { label: string; href: string; children?: NavItem[]; group?: string };
+export type NavItem = { label: string; href: string; children?: NavItem[]; group?: string; mega?: NavMega };
+
+/** One link inside a mega-menu column. `sub` renders small inline pills under it (e.g. B.Tech branches). */
+export type MegaLink = { label: string; href: string; sub?: { label: string; href: string }[] };
+/** A titled column of a mega menu. `href` makes the title itself a link. */
+export type MegaColumn = { title: string; href?: string; links: MegaLink[] };
+/** Catalogue-style mega menu: titled columns plus a footer row of "view all" style links. */
+export type NavMega = { columns: MegaColumn[]; /** desktop grid columns (default: number of columns, max 4) */ cols?: number; foot?: { label: string; href: string }[] };
+
+/**
+ * What a site's menus, footer and course/college lists show. Department names match DB department titles
+ * (e.g. "Engineering & Technology"); levels are "UG" | "PG" | "Diploma" | "PhD". Omit a field to allow everything.
+ */
+export type CatalogScope = { departments?: string[]; levels?: string[] };
 
 /** Icon names available in components/ui/Icon.tsx */
 export type IconName = string;
 
 export type Cta = { label: string; href: string };
+/** A deadline strip. `targetAt` = ISO date-time (omit for a plain announcement strip with no timer). Several can exist; the soonest upcoming one is shown. */
+export type Countdown = { label: string; subtitle?: string; targetAt?: string; href: string; cta: string };
 export type IconText = { icon: IconName; title: string; text: string };
 /** `auto` replaces `value` with a live count from the colleges directory (hidden when the count is 0). */
 export type Stat = { icon: IconName; value: string; label: string; auto?: "colleges" | "ipu" | "ncr-private" | "deemed" };
@@ -87,7 +102,9 @@ export type SiteConfig = {
   tagline: string;
   theme: { navy: string; navyDark: string; accent: string; accent2: string; bg: string; blue?: string }; // CSS variable overrides
   seo: { title: string; description: string; keywords: string[]; ogImage?: string };
-  contact: { phones: string[]; emails: string[]; whatsapp: string; offices: { label: string; address: string }[]; hours?: string; social: { name: string; url: string }[] };
+  contact: { phones: string[]; emails: string[]; whatsapp: string; offices: { label: string; address: string }[]; hours?: string; /** Google Maps link of the head office (a search link is generated from the address when omitted) */ mapUrl?: string; social: { name: string; url: string }[] };
+  /** Restricts menus / footer programme lists / college lists to a slice of the catalogue (jee: engineering, cuet: UG). Omit = everything. */
+  catalogScope?: CatalogScope;
   legalEntity: string;
   nav: NavItem[];
   disclaimer: string;

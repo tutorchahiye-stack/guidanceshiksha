@@ -32,7 +32,9 @@ export const cuet: SiteConfig = {
   cta: { label: "Register Now", sub: "Test 2026", href: "/registration" },
   about:
     "The Common University Admission cum Scholarship Test helps Class 12 students earn a merit-based scholarship while seeking admission to undergraduate programmes such as BBA, BA, B.Com, BCA and B.Sc. The test is held online.",
-  nav: buildNav(true),
+  /** CUET portal shows undergraduate programmes relevant to CUET (BBA, BCA, B.Com, BA, B.Sc ...) only. */
+  catalogScope: { levels: ["UG"], departments: ["Management", "Computer Applications & IT", "Commerce & Arts", "Journalism & Media"] },
+  nav: buildNav(true, { levels: ["UG"], departments: ["Management", "Computer Applications & IT", "Commerce & Arts", "Journalism & Media"] }),
   categories: FOOTER_CATEGORIES,
   programmes: [
     { title: "BBA", icon: "brief", href: "/registration", desc: "Bachelor of Business Administration for management and leadership careers." },

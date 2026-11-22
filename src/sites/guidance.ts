@@ -40,7 +40,7 @@ export const guidance: SiteConfig = {
   cta: { label: "Register Now", sub: "Admissions 2027 open", href: "/registration" },
   about:
     "Guidance Shiksha, a brand of GIPSM Technology India Pvt Ltd (established March 2019), helps students and parents choose the right college and course. We focus on GGSIPU (IPU) affiliated colleges and leading private colleges across Delhi-NCR, with clear information, honest counselling and step-by-step admission support.",
-  nav: buildNav(false),
+  nav: buildNav(false, undefined, undefined, true),
   categories: FOOTER_CATEGORIES,
   programmes: [
     { title: "B.Tech / B.E.", icon: "tool", href: "/colleges?dept=btech", desc: "Engineering programmes in computer science, electronics, mechanical, civil and allied branches." },

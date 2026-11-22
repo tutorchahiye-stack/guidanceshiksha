@@ -11,10 +11,10 @@
 import { SITE_KEYS, type SiteKey } from "../db/enums";
 
 /** Entities whose rows carry a site_id (NULL = all sites). */
-export const SITE_ENTITIES = ["settings", "banners", "notices", "posts", "faqs", "downloads", "testimonials", "partners"] as const;
+export const SITE_ENTITIES = ["settings", "banners", "notices", "posts", "faqs", "downloads", "testimonials", "partners", "countdowns", "legal"] as const;
 export type SiteEntity = (typeof SITE_ENTITIES)[number];
-/** Shared directory entities (colleges + programmes, departments/courses/categories, exams). */
-export const GLOBAL_ENTITIES = ["colleges", "courses", "exams"] as const;
+/** Shared directory entities (colleges + programmes, departments/courses/categories, exams, geo = states/cities/pincodes). */
+export const GLOBAL_ENTITIES = ["colleges", "courses", "exams", "geo"] as const;
 export type GlobalEntity = (typeof GLOBAL_ENTITIES)[number];
 export type ContentEntity = SiteEntity | GlobalEntity;
 

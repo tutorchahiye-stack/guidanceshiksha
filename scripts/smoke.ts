@@ -191,6 +191,25 @@ async function main() {
   const [log] = await db.select().from(T.auditLog).where(eq(T.auditLog.action, "smoke.test"));
   ok(!!log && JSON.stringify(log.after).includes("[redacted]"), "audit row written, secrets redacted");
 
+  console.log("data layer v2");
+  ok((await db.select({ n: count() }).from(T.legalPages))[0].n === 12, "legal pages seeded: 4 per site");
+  ok((await db.select({ n: count() }).from(T.countdowns))[0].n === 3, "countdowns seeded: 1 per site");
+  const [jeeSettings] = await db.select().from(T.siteSettings).where(eq(T.siteSettings.siteId, (await db.select().from(T.sites).where(eq(T.sites.key, "jee")))[0].id));
+  ok(!!jeeSettings.catalogScope && jeeSettings.catalogScope.departments.length === 1, "jee catalog scope = engineering only");
+  const { getDepartmentsScoped, getCountdowns, getLegalPage, getStates, getCities } = await import("../src/server/content");
+  ok((await getDepartmentsScoped("jee")).every((d) => d.slug === "engineering-and-technology"), "getDepartmentsScoped(jee) engineering only");
+  ok((await getDepartmentsScoped("cuet")).every((d) => d.courses.every((c) => c.level === "UG")), "getDepartmentsScoped(cuet) UG only");
+  ok((await getCountdowns("guidance", "home_strip")).length === 1, "getCountdowns reads the DB row");
+  ok((await getLegalPage("jee", "refund-policy"))?.version === 1, "getLegalPage reads the DB row");
+  ok((await getStates()).length > 0 && (await getCities()).length > 0, "geo loaders fall back to static data when the geo tables are empty");
+  const [geoState] = await db.insert(T.states).values({ slug: "delhi", name: "Delhi" }).returning();
+  await rejects(db.insert(T.states).values({ slug: "delhi", name: "Delhi again" }), "states.slug is unique");
+  const [ct] = await db.insert(T.cities).values({ stateId: geoState.id, slug: "delhi", name: "Delhi", region: "delhi" }).returning();
+  await db.insert(T.pincodes).values({ pincode: "110075", officeName: "Dwarka S.O", stateId: geoState.id, cityId: ct.id });
+  await rejects(db.insert(T.pincodes).values({ pincode: "110075", officeName: "Dwarka S.O", stateId: geoState.id }), "pincode + office is unique");
+  const { runMigrations: rm2 } = await import("../src/server/db/client");
+  ok((await rm2()) === "pglite", "migrations are re-runnable");
+
   await closeDb();
 }
 

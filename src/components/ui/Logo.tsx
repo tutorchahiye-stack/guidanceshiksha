@@ -12,7 +12,7 @@ export function Logo({ site, light, className = "", priority }: { site: SiteConf
   );
   return (
     <Link href="/" className={`lgo lgo-img ${light ? "lgo-l" : ""} ${className}`.trim()} aria-label={`${site.name} home`}>
-      <LogoImage siteKey={site.key} name={site.name} white height={light ? 44 : 40} priority={priority} fallback={text} />
+      <LogoImage siteKey={site.key} name={site.name} white priority={priority} fallback={text} />
     </Link>
   );
 }

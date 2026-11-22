@@ -7,16 +7,18 @@ import { ClientExtras } from "./ClientExtras";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { FloatingCTA } from "./FloatingCTA";
+import { getChromeData } from "./chrome-data";
 
 /** Public site chrome (header, footer, floating CTAs, enquiry modal). Rendered by the site root layout (src/app/sites/[site]/layout.tsx) with the site resolved from the route param. */
-export function SiteShell({ site, children }: { site: SiteConfig; children: ReactNode }) {
+export async function SiteShell({ site, children }: { site: SiteConfig; children: ReactNode }) {
+  const chrome = await getChromeData(site);
   return (
     <>
       <IconSprite />
       <a className="skip" href="#main">Skip to content</a>
-      <Header site={site} />
+      <Header site={site} nav={chrome.nav} />
       <main id="main">{children}</main>
-      <Footer site={site} />
+      <Footer site={site} data={chrome} />
       <FloatingCTA site={site} />
       <EnquiryModal siteKey={site.key} courses={site.enquiryCourses} />
       <BackToTop />

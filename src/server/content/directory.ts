@@ -27,7 +27,7 @@ async function loadColleges(): Promise<College[] | null> {
   }
   return rows.map((r): College => {
     const category: CollegeCategory = r.category === "deemed" || r.category === "ncr-private" ? r.category : "ipu";
-    const city = r.city || "Delhi";
+    const city = r.city || "Delhi-NCR"; // never claim Delhi when the source did not give a city
     const programmeList = byCollege.get(r.id) ?? [];
     const approxFee = r.approxFeeText ? { text: r.approxFeeText, sourceUrl: r.approxFeeSourceUrl ?? undefined } : null;
     const address = r.address || city;

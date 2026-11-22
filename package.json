@@ -10,6 +10,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
+    "db:import-geo": "tsx scripts/import-geo.ts",
+    "db:import-ipu": "tsx scripts/import-ipu.ts",
     "db:reset": "tsx scripts/reset.ts",
     "db:smoke": "tsx scripts/smoke.ts",
     "db:studio": "drizzle-kit studio",
@@ -31,7 +33,9 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "cheerio": "^1.2.0",
     "drizzle-kit": "^0.31.11",
+    "pdfjs-dist": "^4.10.38",
     "tailwindcss": "^4.1.0",
     "tsx": "^4.23.15",
     "typescript": "^5.6.0"

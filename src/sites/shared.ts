@@ -1,4 +1,5 @@
-import type { ParticipatingInstitute, CourseDept, NavItem, ScholarshipStrip, Testimonial } from "./types";
+import type { ParticipatingInstitute, CourseDept, NavItem, MegaColumn, CatalogScope, ScholarshipStrip, Testimonial } from "./types";
+import { deptInScope, scopeSlug } from "@/lib/catalog-scope";
 
 /** Department slugs used across /courses#<slug> and /colleges?dept=<slug>. Keep in sync with the courses/colleges data. */
 export const DEPT = {
@@ -16,55 +17,126 @@ const BRANCHES: [string, string][] = [
   ["CSE", "cse"], ["IT", "it"], ["ECE", "ece"], ["EEE", "eee"], ["Mechanical", "mechanical"], ["Civil", "civil"], ["AI & DS", "ai-ds"],
 ];
 
-const deptLinks = (group: "ncr" | "deemed"): NavItem[] => [
-  { label: "Engineering", href: `/colleges?group=${group}&dept=${DEPT.engineering}` },
-  { label: "Medical & Allied Sciences", href: `/colleges?group=${group}&dept=${DEPT.medical}` },
-  { label: "Management", href: `/colleges?group=${group}&dept=${DEPT.management}` },
-  { label: "Law", href: `/colleges?group=${group}&dept=${DEPT.law}` },
-];
+/** Plain data the menus are built from. Loaded from the DB by components/layout/chrome-data.ts; DEFAULT_CATALOG is the static fallback. */
+export type NavCatalog = {
+  departments: { title: string; slug: string; courses: { name: string; level?: string }[] }[];
+  cities: { name: string; slug: string; count: number }[];
+  topColleges: { name: string; slug: string }[];
+  exams: { slug: string; name: string; group: string }[];
+};
 
-/** Shared main menu. `portal` adds the Exam Portal dropdown (jee / cuet sites). */
-export function buildNav(portal: boolean): NavItem[] {
-  const IPU = "IPU Affiliated Colleges";
-  const NCR = "Delhi-NCR Private Colleges";
-  const DEEMED = "Deemed Universities";
+const D = (title: string, courses: string[]) => ({ title, slug: scopeSlug(title), courses: courses.map((name) => ({ name, level: "UG" })) });
+export const DEFAULT_CATALOG: NavCatalog = {
+  departments: [
+    D("Engineering & Technology", ["B.Tech CSE", "B.Tech IT", "B.Tech ECE", "B.Tech Mechanical", "B.Tech Civil", "B.Tech AI & DS"]),
+    D("Management", ["BBA", "BBA (Hospitality)", "MBA", "PGDM"]),
+    D("Computer Applications & IT", ["BCA", "MCA", "B.Sc (IT)", "B.Sc (CS)"]),
+    D("Law", ["BA LL.B (Hons)", "BBA LL.B (Hons)", "LL.B", "LL.M"]),
+    D("Medical & Allied Sciences", ["B.Pharm", "BPT", "B.Sc Nursing", "B.Sc MLT", "BMRIT"]),
+    D("Education", ["B.Ed", "B.El.Ed", "Integrated B.A. B.Ed"]),
+    D("Journalism & Media", ["BJMC", "BA (Journalism & Mass Comm.)", "MJMC"]),
+    D("Design & Architecture", ["B.Des", "B.Arch", "Interior Design", "Fashion Design"]),
+  ],
+  cities: ["Delhi", "Noida", "Greater Noida", "Gurugram", "Ghaziabad", "Faridabad"].map((name) => ({ name, slug: scopeSlug(name), count: 0 })),
+  topColleges: [],
+  exams: [
+    { slug: "jee-main", name: "JEE Main", group: "Engineering & Architecture" },
+    { slug: "cuet-ug", name: "CUET (UG)", group: "University Admissions" },
+    { slug: "ipu-cet", name: "IPU CET", group: "University Admissions" },
+    { slug: "neet-ug", name: "NEET (UG)", group: "Medical" },
+    { slug: "clat", name: "CLAT", group: "Law" },
+    { slug: "cat", name: "CAT", group: "Management" },
+    { slug: "mat-cmat", name: "MAT / CMAT", group: "Management" },
+  ],
+};
+
+const EXAM_COLUMN: Record<string, string> = {
+  "Engineering & Architecture": "Engineering", "University Admissions": "UG & University", Medical: "Medical", Law: "Law", Management: "Management", "Hospitality & Design": "Design & Hospitality",
+};
+const EXAM_DEPTS: Record<string, string[]> = {
+  "Engineering & Architecture": ["Engineering & Technology", "Design & Architecture"], Medical: ["Medical & Allied Sciences"], Law: ["Law"], Management: ["Management"], "Hospitality & Design": ["Hospitality & Tourism", "Design & Architecture"],
+};
+
+/** Catalogue menus (Colleges / Courses / Exams) built from `catalog`, narrowed by the site's scope. Links go to real routes. */
+function catalogueMenus(cat: NavCatalog, scope: CatalogScope | undefined, cityPages: boolean): { colleges: NavItem; courses: NavItem; exams: NavItem } {
+  const depts = cat.departments.filter((d) => deptInScope(d.title, scope));
+  const single = scope?.departments?.length === 1 && depts[0] ? depts[0].slug : "";
+  const dq = single ? `&dept=${single}` : "";
+  const isEng = (slug: string) => slug.startsWith("engineering");
+
+  const colleges: NavItem = {
+    label: "Colleges", href: "/colleges",
+    mega: {
+      cols: 4,
+      columns: [
+        {
+          title: "By category",
+          links: [
+            { label: "IPU Affiliated Colleges", href: `/colleges?group=ipu${dq}` },
+            { label: "Delhi-NCR Private Colleges", href: `/colleges?group=ncr${dq}` },
+            { label: "Deemed Universities", href: `/colleges?group=deemed${dq}` },
+          ],
+        },
+        {
+          title: "By department",
+          links: depts.slice(0, 9).map((d) => ({
+            label: d.title, href: `/colleges?dept=${d.slug}`,
+            sub: isEng(d.slug) ? BRANCHES.map(([l, b]) => ({ label: l, href: `/colleges?dept=${d.slug}&branch=${b}` })) : undefined,
+          })),
+        },
+        {
+          title: "By city",
+          links: cat.cities.slice(0, 8).map((c) => ({ label: c.name, href: cityPages && c.count >= 3 ? `/colleges/city/${c.slug}` : `/colleges?city=${encodeURIComponent(c.name)}${dq}` })),
+        },
+        ...(cat.topColleges.length ? [{ title: "Top colleges", links: cat.topColleges.slice(0, 8).map((c) => ({ label: c.name, href: `/colleges/${c.slug}` })) }] : []),
+      ],
+      foot: [{ label: "View all colleges", href: "/colleges" }, { label: "Check eligibility by exam", href: "/exams" }],
+    },
+  };
+
+  // Few departments (e.g. JEE = engineering only): spread the courses of each over several columns instead of one thin column.
+  const courseCols: MegaColumn[] = [];
+  const few = depts.length <= 3;
+  const chunk = few ? 6 : 5;
+  for (const d of depts.slice(0, 9)) {
+    const links = d.courses.slice(0, few ? 18 : 5).map((c) => ({ label: c.name, href: `/colleges?course=${encodeURIComponent(c.name)}` }));
+    for (let i = 0; i < Math.max(links.length, 1); i += chunk) courseCols.push({ title: i === 0 ? d.title : "", href: `/courses#${d.slug}`, links: links.slice(i, i + chunk) });
+  }
+  const courses: NavItem = {
+    label: "Courses", href: "/courses",
+    mega: { cols: few ? Math.min(courseCols.length, 3) || 1 : 3, columns: courseCols, foot: [{ label: "All courses", href: "/courses" }, { label: "Find colleges by course", href: "/colleges" }] },
+  };
+
+  const byGroup = new Map<string, { slug: string; name: string }[]>();
+  const allowed = cat.exams.filter((e) => {
+    const ds = EXAM_DEPTS[e.group];
+    if (scope?.departments?.length && ds && !ds.some((x) => deptInScope(x, scope))) return false;
+    if (scope?.levels?.length && !scope.levels.some((l) => l.toLowerCase() === "pg") && /(^|-)pg(-|$)/.test(e.slug)) return false;
+    return true;
+  });
+  for (const e of allowed) byGroup.set(e.group, [...(byGroup.get(e.group) ?? []), { slug: e.slug, name: e.name }]);
+  const exams: NavItem = {
+    label: "Exams", href: "/exams",
+    mega: {
+      cols: 4,
+      columns: [...byGroup.entries()].map(([g, list]) => ({ title: EXAM_COLUMN[g] ?? g, links: list.slice(0, 7).map((e) => ({ label: e.name, href: `/exams/${e.slug}` })) })),
+      foot: [{ label: "All exams", href: "/exams" }],
+    },
+  };
+  return { colleges, courses, exams };
+}
+
+/**
+ * Shared main menu. `portal` adds the Exam Portal dropdown (jee / cuet sites). `catalog` (DB data) and `scope` drive the
+ * Colleges / Courses / Exams mega menus; without a catalog the static DEFAULT_CATALOG is used. `cityPages` = /colleges/city/<slug> exists (guidance only).
+ */
+export function buildNav(portal: boolean, scope?: CatalogScope, catalog: NavCatalog = DEFAULT_CATALOG, cityPages = false): NavItem[] {
+  const m = catalogueMenus(catalog, scope, cityPages);
   const nav: NavItem[] = [
     { label: "Home", href: "/" },
     { label: "About", href: "/about" },
-    {
-      label: "Colleges",
-      href: "/colleges",
-      children: [
-        {
-          group: IPU, label: "B.Tech Colleges", href: `/colleges?group=ipu&dept=${DEPT.engineering}`,
-          children: BRANCHES.map(([l, b]) => ({ label: l, href: `/colleges?group=ipu&dept=${DEPT.engineering}&branch=${b}` })),
-        },
-        { group: IPU, label: "Computer Applications & IT", href: `/colleges?group=ipu&dept=${DEPT.computer}` },
-        { group: IPU, label: "Management", href: `/colleges?group=ipu&dept=${DEPT.management}` },
-        { group: IPU, label: "Law", href: `/colleges?group=ipu&dept=${DEPT.law}` },
-        { group: IPU, label: "Medical & Allied Sciences", href: `/colleges?group=ipu&dept=${DEPT.medical}` },
-        { group: IPU, label: "All IPU colleges", href: "/colleges?group=ipu" },
-        ...deptLinks("ncr").map((c) => ({ ...c, group: NCR })),
-        { group: NCR, label: "All Delhi-NCR private colleges", href: "/colleges?group=ncr" },
-        ...deptLinks("deemed").map((c) => ({ ...c, group: DEEMED })),
-        { group: DEEMED, label: "All deemed universities", href: "/colleges?group=deemed" },
-      ],
-    },
-    {
-      label: "Courses",
-      href: "/courses",
-      children: [
-        { label: "Engineering", href: `/courses#${DEPT.engineering}` },
-        { label: "Medical & Allied Sciences", href: `/courses#${DEPT.medical}` },
-        { label: "Management", href: `/courses#${DEPT.management}` },
-        { label: "Law", href: `/courses#${DEPT.law}` },
-        { label: "Computer Applications & IT", href: `/courses#${DEPT.computer}` },
-        { label: "Education", href: `/courses#${DEPT.education}` },
-        { label: "Journalism & Media", href: `/courses#${DEPT.media}` },
-        { label: "Design & Architecture", href: `/courses#${DEPT.design}` },
-        { label: "All courses", href: "/courses" },
-      ],
-    },
+    m.colleges,
+    m.courses,
     {
       label: "Admission",
       href: "/admission/process",
@@ -78,20 +150,17 @@ export function buildNav(portal: boolean): NavItem[] {
         { label: "Downloads", href: "/downloads" },
       ],
     },
+    m.exams,
     {
-      label: "Exams",
-      href: "/exams",
+      label: "Notices & News",
+      href: "/notices",
       children: [
-        { label: "JEE Main", href: "/exams/jee-main" },
-        { label: "CUET (UG)", href: "/exams/cuet-ug" },
-        { label: "IPU CET", href: "/exams/ipu-cet" },
-        { label: "NEET (UG)", href: "/exams/neet-ug" },
-        { label: "CLAT", href: "/exams/clat" },
-        { label: "CAT", href: "/exams/cat" },
-        { label: "All exams", href: "/exams" },
+        { label: "IPU Notices", href: "/notices?tab=ipu" },
+        { label: "Guidance Notices", href: "/notices?tab=guidance" },
+        { label: "News", href: "/news" },
+        { label: "Blog", href: "/news" },
       ],
     },
-    { label: "Notices & News", href: "/notices", children: [{ label: "Notices", href: "/notices" }, { label: "News & Blog", href: "/news" }] },
     { label: "Contact", href: "/contact" },
   ];
   if (portal) {

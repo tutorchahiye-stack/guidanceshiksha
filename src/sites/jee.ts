@@ -32,7 +32,9 @@ export const jee: SiteConfig = {
   cta: { label: "Register Now", sub: "Test 2026", href: "/registration" },
   about:
     "The Joint Entrance Exam Admission cum Scholarship Test gives Class 12 students an opportunity to earn a merit-based scholarship while seeking admission to B.Tech / B.E. programmes. The test follows the JEE Main syllabus and is held online.",
-  nav: buildNav(true),
+  /** JEE portal shows engineering only (menus, footer programme links, college lists). */
+  catalogScope: { departments: ["Engineering & Technology"] },
+  nav: buildNav(true, { departments: ["Engineering & Technology"] }),
   categories: FOOTER_CATEGORIES,
   programmes: [
     { title: "B.Tech / B.E.", icon: "tool", href: "/registration", desc: "Engineering programmes across computer science, electronics, mechanical, civil and allied branches." },
