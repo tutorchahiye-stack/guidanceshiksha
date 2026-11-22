@@ -33,8 +33,7 @@ export function LoginForm({ notice }: { notice?: string }) {
     setBusy(true); setErr("");
     try {
       await api("auth/login", { body: { email, password: pw } });
-      router.replace("/admin");
-      router.refresh();
+      window.location.assign("/admin");
     } catch (x) { setErr(errMsg(x)); setBusy(false); }
   };
   const forgot = async (e: FormEvent) => {

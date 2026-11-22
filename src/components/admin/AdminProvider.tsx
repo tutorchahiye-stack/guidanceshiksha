@@ -1,5 +1,4 @@
 "use client";
-import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { accessibleSites, can as canRaw, previewAs, type Action, type Feature, type Me, type Role, type SiteKey, type SiteScope } from "@/lib/rbac";
 import { api } from "./api";
@@ -73,7 +72,6 @@ export const useAdmin = () => {
 
 export function SessionProvider({ me: realMe, children }: { me: Me; children: ReactNode }) {
   const prefs = usePrefs();
-  const router = useRouter();
   const [viewAs, setViewAsState] = useState<Role | null>(null);
   useEffect(() => { const r = read("adm.viewAs"); if (r && realMe.user.isSuperAdmin) setViewAsState(r as Role); }, [realMe.user.isSuperAdmin]);
   const setViewAs = useCallback((r: Role | null) => { setViewAsState(r); write("adm.viewAs", r); }, []);
@@ -83,9 +81,9 @@ export function SessionProvider({ me: realMe, children }: { me: Me; children: Re
   const site: SiteScope = prefs.site !== "all" && !sites.includes(prefs.site) ? "all" : prefs.site;
   const logout = useCallback(async () => {
     try { await api("auth/logout", { method: "POST", body: {} }); } catch { /* cookie may already be gone */ }
-    router.replace("/admin/login");
-    router.refresh();
-  }, [router]);
+    // Hard navigation: the Next router cache can hold a stale "/admin/login -> /admin" redirect and bounce you back in.
+    window.location.assign("/admin/login");
+  }, []);
 
   const value: Ctx = useMemo(() => ({
     me, user: me.user, site, setSite: prefs.setSite, sites, siteParam: site === "all" ? undefined : site, viewAs, setViewAs, theme: prefs.theme, setTheme: prefs.setTheme, logout,
