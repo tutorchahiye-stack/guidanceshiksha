@@ -38,7 +38,12 @@ function queue(payload: Record<string, unknown>) {
 }
 
 async function post(payload: Record<string, unknown>): Promise<Response> {
-  return fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), credentials: "same-origin", keepalive: true });
+  // 8s cap so a slow server can never leave a form stuck on "Sending..." (a timeout falls into the offline queue and is retried).
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 8000);
+  try {
+    return await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), credentials: "same-origin", keepalive: true, signal: ctl.signal });
+  } finally { clearTimeout(timer); }
 }
 
 let flushing = false;
