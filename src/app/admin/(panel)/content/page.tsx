@@ -1,12 +1,13 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Guard, useAdmin } from "@/components/admin/AdminProvider";
 import { ContentBadge, SiteBadge } from "@/components/admin/badges";
 import { api, errMsg, uploadFile, useApi } from "@/components/admin/api";
 import { ENTITIES, STATUS_OPTS, blocksToText, fromLocalInput, isScheduled, slugify, textToBlocks, toLocalInput, uiStatus, type Entity, type Field, type Row } from "@/components/admin/content-config";
 import { useList } from "@/components/admin/useList";
-import { Badge, DataTable, Drawer, FilterSelect, FormField, Icon, Modal, PageHeader, SearchInput, Tabs, fmtDate, fmtDateTime, useToast, type Column } from "@/components/admin/ui";
+import { Badge, Button, ConfirmDialog, DataTable, Drawer, EmptyState, FilterBar, FilterSelect, FormRow, Icon, Modal, PageHeader, SearchInput, Tabs, Toolbar, useUnsavedWarning, fmtDate, fmtDateTime, useToast, type Column } from "@/components/admin/ui";
 
 export default function ContentPage() {
   return <Guard feature="content"><Content /></Guard>;
@@ -14,12 +15,14 @@ export default function ContentPage() {
 
 function Content() {
   const { can } = useAdmin();
-  const [tab, setTab] = useState(ENTITIES[0].key);
+  const qs = useSearchParams();
+  const fromUrl = qs.get("tab");
+  const [tab, setTab] = useState(ENTITIES.some((e) => e.key === fromUrl) ? (fromUrl as string) : ENTITIES[0].key);
   const ent = ENTITIES.find((e) => e.key === tab)!;
   return (
     <>
       <PageHeader title="Website content" subtitle="Notices, news, blog, FAQs, downloads, testimonials, banners and partners. Changes go live on the public site immediately." />
-      <Tabs label="Content type" tabs={ENTITIES.map((e) => ({ key: e.key, label: e.tab }))} value={tab} onChange={setTab} />
+      <Tabs label="Content type" tabs={ENTITIES.map((e) => ({ key: e.key, label: e.tab }))} value={tab} onChange={(k) => { setTab(k); try { window.history.replaceState(null, "", `?tab=${k}`); } catch { /* ignore */ } }} />
       <div className="mt-3"><EntityList key={ent.key} ent={ent} canCreate={can("content", "create")} canEdit={can("content", "edit")} canDelete={can("content", "delete")} /></div>
     </>
   );
@@ -32,6 +35,7 @@ function EntityList({ ent, canCreate, canEdit, canDelete }: { ent: Entity; canCr
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [edit, setEdit] = useState<{ row: Row; isNew: boolean } | null>(null);
   const [live, setLive] = useState(false);
+  const [delIds, setDelIds] = useState<string[] | null>(null);
 
   const startNew = () => {
     const blank: Row = { siteKey: sites.length === 1 ? sites[0] : "", status: "published", published: true, active: true, pinned: false, leadGated: false, sortOrder: 0, rating: "5", category: ent.key === "notices" ? "General" : "", source: "Guidance", tone: "navy", url: ent.key === "notices" ? "/notices" : "", href: "", cta: "", fileType: "pdf" };
@@ -48,8 +52,7 @@ function EntityList({ ent, canCreate, canEdit, canDelete }: { ent: Entity; canCr
     try { await api(`content/${ent.path}/bulk`, { body: { ids: Array.from(sel), action: "update", patch } }); toast(`${label}: ${sel.size} item(s)`); setSel(new Set()); L.reload(); } catch (e) { toast(errMsg(e)); }
   };
   const del = async (ids: string[]) => {
-    if (!window.confirm(`Delete ${ids.length} ${ent.noun}(s)? They are removed from the website.`)) return;
-    try { await api(`content/${ent.path}/bulk`, { body: { ids, action: "delete" } }); toast("Deleted"); setSel(new Set()); setEdit(null); L.reload(); } catch (e) { toast(errMsg(e)); }
+    try { await api(`content/${ent.path}/bulk`, { body: { ids, action: "delete" } }); toast("Deleted"); setDelIds(null); setSel(new Set()); setEdit(null); L.reload(); } catch (e) { toast(errMsg(e)); }
   };
 
   const site: Column<Row> = { key: "site", header: "Site", render: (r) => <SiteBadge site={r.siteKey} /> };
@@ -98,28 +101,26 @@ function EntityList({ ent, canCreate, canEdit, canDelete }: { ent: Entity; canCr
 
   return (
     <>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <SearchInput value={L.q} onChange={L.setQ} placeholder={ent.search} />
-        {ent.statusFilter && <FilterSelect label="Status" all="All statuses" value={L.filters.status ?? ""} onChange={(v) => L.setFilter("status", v)} options={STATUS_OPTS.filter((s) => s.value !== "scheduled")} />}
-        {ent.publishedFilter && <FilterSelect label="Visibility" all="Any visibility" value={L.filters.published ?? ""} onChange={(v) => L.setFilter("published", v)} options={[{ value: "true", label: "Shown" }, { value: "false", label: "Hidden" }]} />}
-        {ent.key === "banners" && <FilterSelect label="State" all="Any state" value={L.filters.active ?? ""} onChange={(v) => L.setFilter("active", v)} options={[{ value: "true", label: "On" }, { value: "false", label: "Off" }]} />}
-        {ent.key === "notices" && <FilterSelect label="Category" all="All categories" value={L.filters.category ?? ""} onChange={(v) => L.setFilter("category", v)} options={["Admission", "Examination", "Counselling", "General", "Update"]} />}
-        {ent.key === "notices" && canCreate && <button type="button" className="a-btn ml-auto" onClick={() => setLive(true)}><Icon name="download" size={16} />IPU live notices</button>}
-        {canCreate && <button type="button" className={`a-btn a-btn-primary ${ent.key === "notices" ? "" : "ml-auto"}`} onClick={startNew}><Icon name="plus" size={16} />New {ent.noun}</button>}
-      </div>
+      <Toolbar
+        left={<FilterBar activeCount={Object.values(L.filters).filter(Boolean).length} onClear={() => { Object.keys(L.filters).forEach((k) => L.setFilter(k, "")); }}>
+          <SearchInput value={L.q} onChange={L.setQ} placeholder={ent.search} />
+          {ent.statusFilter && <FilterSelect label="Status" all="All statuses" value={L.filters.status ?? ""} onChange={(v) => L.setFilter("status", v)} options={STATUS_OPTS.filter((s) => s.value !== "scheduled")} />}
+          {ent.publishedFilter && <FilterSelect label="Visibility" all="Any visibility" value={L.filters.published ?? ""} onChange={(v) => L.setFilter("published", v)} options={[{ value: "true", label: "Shown" }, { value: "false", label: "Hidden" }]} />}
+          {ent.key === "banners" && <FilterSelect label="State" all="Any state" value={L.filters.active ?? ""} onChange={(v) => L.setFilter("active", v)} options={[{ value: "true", label: "On" }, { value: "false", label: "Off" }]} />}
+          {ent.key === "notices" && <FilterSelect label="Category" all="All categories" value={L.filters.category ?? ""} onChange={(v) => L.setFilter("category", v)} options={["Admission", "Examination", "Counselling", "General", "Update"]} />}
+        </FilterBar>}
+        right={<>
+          {ent.key === "notices" && canCreate && <Button icon="download" onClick={() => setLive(true)}>IPU live notices</Button>}
+          {canCreate && <Button variant="primary" icon="plus" onClick={startNew}>New {ent.noun}</Button>}
+        </>} />
       {L.error && <p role="alert" className="mb-2" style={{ color: "var(--a-bad)" }}>{L.error}</p>}
-      {sel.size > 0 && canEdit && (
-        <div className="a-card mb-3 flex flex-wrap items-center gap-2 p-2.5" role="region" aria-label="Bulk actions">
-          <b>{sel.size} selected</b>
-          {ent.bulk.map((b) => <button key={b.label} type="button" className="a-btn a-btn-sm" onClick={() => void bulk(b.patch, b.label)}>{b.label}</button>)}
-          {canDelete && <button type="button" className="a-btn a-btn-sm a-btn-danger" onClick={() => void del(Array.from(sel))}>Delete</button>}
-          <button type="button" className="a-btn a-btn-sm a-btn-ghost" onClick={() => setSel(new Set())}>Clear</button>
-        </div>
-      )}
       <DataTable caption={ent.tab} rows={L.rows} columns={cols} getId={(r) => r.id} selectable={canEdit} selected={sel} onSelectedChange={setSel} onRowClick={(r) => void open(r)} server={L.server}
-        empty={<div className="px-4 py-10 text-center"><p className="a-h2">No {ent.tab.toLowerCase()} yet</p><p className="a-muted mt-1">{canCreate ? `Use "New ${ent.noun}" to add the first one.` : "Nothing here for the selected site."}</p></div>} />
+        bulk={canEdit ? <>{ent.bulk.map((b) => <Button key={b.label} size="sm" onClick={() => void bulk(b.patch, b.label)}>{b.label}</Button>)}{canDelete && <Button size="sm" variant="danger" onClick={() => setDelIds(Array.from(sel))}>Delete</Button>}</> : undefined}
+        rowActions={(r) => [{ label: "Edit", onClick: () => void open(r) }, { label: "Delete", danger: true, hidden: !canDelete, onClick: () => setDelIds([r.id]) }]}
+        empty={<EmptyState icon="content" title={`No ${ent.tab.toLowerCase()} yet`} hint={canCreate ? undefined : "Nothing here for the selected site."} action={canCreate ? <Button variant="primary" icon="plus" onClick={startNew}>New {ent.noun}</Button> : undefined} />} />
+      <ConfirmDialog open={!!delIds} danger title={`Delete ${delIds?.length ?? 0} ${ent.noun}(s)?`} message="They are removed from the website. This cannot be undone." confirmLabel="Delete" onCancel={() => setDelIds(null)} onConfirm={() => delIds && void del(delIds)} />
       {live && <LiveNotices onClose={() => setLive(false)} onImported={L.reload} />}
-      {edit && <Editor ent={ent} row={edit.row} isNew={edit.isNew} canEdit={edit.isNew ? canCreate : canEdit} canDelete={canDelete} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); L.reload(); }} onDelete={(id) => void del([id])} meSites={me.sites.map((s) => ({ key: s.key, name: s.name }))} />}
+      {edit && <Editor ent={ent} row={edit.row} isNew={edit.isNew} canEdit={edit.isNew ? canCreate : canEdit} canDelete={canDelete} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); L.reload(); }} onDelete={(id) => setDelIds([id])} meSites={me.sites.map((s) => ({ key: s.key, name: s.name }))} />}
     </>
   );
 }
@@ -128,6 +129,9 @@ function Editor({ ent, row: initial, isNew, canEdit, canDelete, onClose, onSaved
   const { can, canAt } = useAdmin();
   const toast = useToast();
   const [row, setRow] = useState<Row>(initial);
+  const dirty = JSON.stringify(row) !== JSON.stringify(initial);
+  useUnsavedWarning(dirty);
+  const close = () => { if (!dirty || window.confirm("You have unsaved changes. Close without saving?")) onClose(); };
   const [tab, setTab] = useState<"content" | "seo">("content");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -177,11 +181,11 @@ function Editor({ ent, row: initial, isNew, canEdit, canDelete, onClose, onSaved
 
   const fields = ent.fields.filter((f) => (f.group ?? "content") === tab);
   return (
-    <Drawer open onClose={onClose} title={isNew ? `New ${ent.noun}` : String(row.title ?? row.name ?? row.question ?? row.alt ?? ent.noun)} subtitle={isNew ? undefined : (row.externalId ? "Auto-fetched from IPU: your edits are kept on the next sync" : undefined)}
+    <Drawer open onClose={close} title={isNew ? `New ${ent.noun}` : String(row.title ?? row.name ?? row.question ?? row.alt ?? ent.noun)} subtitle={isNew ? undefined : (row.externalId ? "Auto-fetched from IPU: your edits are kept on the next sync" : undefined)}
       footer={<>
-        {!isNew && canDelete && <button type="button" className="a-btn a-btn-danger mr-auto" onClick={() => onDelete(row.id)}>Delete</button>}
-        <button type="button" className="a-btn" onClick={onClose}>Cancel</button>
-        {canEdit && <button type="button" className="a-btn a-btn-primary" disabled={busy} onClick={() => void save()}>{busy ? "Saving..." : ent.statusFilter ? (row.status === "published" ? "Publish" : row.status === "scheduled" ? "Schedule" : "Save") : "Save"}</button>}
+        {!isNew && canDelete && <Button variant="danger" className="mr-auto" onClick={() => onDelete(row.id)}>Delete</Button>}
+        <Button onClick={close}>Cancel</Button>
+        {canEdit && <Button variant="primary" loading={busy} onClick={() => void save()}>{ent.statusFilter ? (row.status === "published" ? "Publish" : row.status === "scheduled" ? "Schedule" : "Save") : "Save"}</Button>}
       </>}>
       <div className="flex flex-col gap-4">
         {hasSeo && <Tabs label="Editor sections" tabs={[{ key: "content", label: "Content" }, { key: "seo", label: "SEO" }]} value={tab} onChange={setTab} />}
@@ -189,13 +193,13 @@ function Editor({ ent, row: initial, isNew, canEdit, canDelete, onClose, onSaved
           {tab === "content" && (
             <div className="sm:col-span-2">
               {isNew ? (
-                <FormField label="Site">{(id) => (
+                <FormRow label="Site" required help="Which website this item appears on.">{(id) => (
                   <select id={id} className="a-select" value={row.siteKey} onChange={(e) => set({ siteKey: e.target.value })}>
                     <option value="">Choose a site...</option>
                     {writable.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}
                     {canAll && <option value="all">All sites</option>}
                   </select>
-                )}</FormField>
+                )}</FormRow>
               ) : <div className="flex items-center gap-2"><span className="a-label">Site</span><SiteBadge site={row.siteKey} /></div>}
             </div>
           )}
@@ -236,7 +240,7 @@ function FieldInput({ f, row, set, disabled, ent }: { f: Field; row: Row; set: (
     } catch (e) { toast(errMsg(e)); } finally { setBusy(false); }
   };
   return (
-    <FormField label={f.label} hint={f.hint}>{(id) => {
+    <FormRow label={f.label} help={f.hint} required={f.req}>{(id) => {
       switch (f.type) {
         case "textarea": return <textarea id={id} className="a-textarea" disabled={disabled} value={v ?? ""} onChange={(e) => set({ [f.name]: e.target.value })} />;
         case "blocks": return <textarea id={id} className="a-textarea" style={{ minHeight: 220 }} disabled={disabled} value={v ?? ""} onChange={(e) => set({ [f.name]: e.target.value })} />;
@@ -268,7 +272,7 @@ function FieldInput({ f, row, set, disabled, ent }: { f: Field; row: Row; set: (
         );
         default: return <input id={id} className="a-input" disabled={disabled} value={v ?? ""} onChange={(e) => set({ [f.name]: e.target.value })} />;
       }
-    }}</FormField>
+    }}</FormRow>
   );
 }
 

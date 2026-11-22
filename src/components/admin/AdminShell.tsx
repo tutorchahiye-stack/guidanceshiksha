@@ -8,18 +8,28 @@ import { ChangePassword } from "./ChangePassword";
 import { Icon, type IconName } from "./ui/Icon";
 import { Badge } from "./ui/primitives";
 
-const NAV: { href: string; label: string; icon: IconName; feature?: Feature; anyOf?: Feature[]; group: string }[] = [
-  { href: "/admin", label: "Dashboard", icon: "dashboard", group: "Overview" },
-  { href: "/admin/quick", label: "Quick Updates", icon: "plus", anyOf: ["content", "leads", "colleges"], group: "Overview" },
-  { href: "/admin/leads", label: "Leads", icon: "leads", feature: "leads", group: "Admissions" },
-  { href: "/admin/students", label: "Students", icon: "students", feature: "students", group: "Admissions" },
-  { href: "/admin/applications", label: "Applications", icon: "apps", feature: "applications", group: "Admissions" },
-  { href: "/admin/payments", label: "Payments", icon: "pay", feature: "payments", group: "Admissions" },
-  { href: "/admin/colleges", label: "Colleges", icon: "college", feature: "colleges", group: "Website" },
-  { href: "/admin/content", label: "Pages & SEO", icon: "content", feature: "content", group: "Website" },
-  { href: "/admin/settings", label: "Site Settings", icon: "settings", feature: "settings", group: "Website" },
-  { href: "/admin/team", label: "Team", icon: "team", feature: "users", group: "Admin" },
-  { href: "/admin/audit", label: "Activity Log", icon: "audit", feature: "audit", group: "Admin" },
+type NavItem = { href: string; label: string; icon: IconName; feature?: Feature; anyOf?: Feature[]; group: string; mobile?: boolean };
+const NAV: NavItem[] = [
+  { href: "/admin", label: "Dashboard", icon: "dashboard", group: "Today", mobile: true },
+  { href: "/admin/quick", label: "Quick Updates", icon: "plus", anyOf: ["content", "leads", "colleges"], group: "Today", mobile: true },
+  { href: "/admin/leads", label: "Leads", icon: "leads", feature: "leads", group: "Leads & Students", mobile: true },
+  { href: "/admin/students", label: "Students", icon: "students", feature: "students", group: "Leads & Students" },
+  { href: "/admin/applications", label: "Applications", icon: "apps", feature: "applications", group: "Leads & Students" },
+  { href: "/admin/payments", label: "Payments", icon: "pay", feature: "payments", group: "Leads & Students" },
+  { href: "/admin/blog", label: "Blog & Notices", icon: "content", feature: "content", group: "Content" },
+  { href: "/admin/content", label: "Pages & SEO", icon: "eye", feature: "content", group: "Content" },
+  { href: "/admin/countdowns", label: "Countdowns", icon: "bell", feature: "content", group: "Content" },
+  { href: "/admin/media", label: "Media Library", icon: "image", feature: "content", group: "Content" },
+  { href: "/admin/colleges", label: "Colleges", icon: "college", feature: "colleges", group: "Catalog", mobile: true },
+  { href: "/admin/courses", label: "Courses", icon: "apps", feature: "colleges", group: "Catalog" },
+  { href: "/admin/exams", label: "Exams", icon: "audit", feature: "colleges", group: "Catalog" },
+  { href: "/admin/institutes", label: "Institutes", icon: "college", feature: "colleges", group: "Catalog" },
+  { href: "/admin/locations", label: "Locations", icon: "globe", feature: "colleges", group: "Catalog" },
+  { href: "/admin/settings", label: "Site Settings", icon: "settings", feature: "settings", group: "Site" },
+  { href: "/admin/integrations", label: "Integrations", icon: "link", feature: "settings", group: "Site" },
+  { href: "/admin/legal", label: "Legal Pages", icon: "shield", feature: "content", group: "Site" },
+  { href: "/admin/team", label: "Team", icon: "team", feature: "users", group: "Team & Audit" },
+  { href: "/admin/audit", label: "Activity Log", icon: "audit", feature: "audit", group: "Team & Audit" },
 ];
 
 function useOutside(ref: React.RefObject<HTMLElement | null>, on: () => void, active: boolean) {
@@ -40,6 +50,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [closed, setClosed] = useState<string[]>([]);
   const menuRef = useRef<HTMLDivElement>(null);
   useOutside(menuRef, () => setMenu(false), menu);
 
@@ -52,6 +63,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("keydown", k);
   }, [drawer]);
 
+  const toggleGroup = (g: string) => setClosed((c) => (c.includes(g) ? c.filter((x) => x !== g) : [...c, g]));
   const toggleCollapse = () => { setCollapsed((c) => { try { localStorage.setItem("adm.collapsed", c ? "0" : "1"); } catch { /* ignore */ } return !c; }); };
   const items = NAV.filter((n) => (n.anyOf ? n.anyOf.some((x) => a.can(x, "view")) : !n.feature || a.can(n.feature, "view")));
   const groups = Array.from(new Set(items.map((i) => i.group)));
@@ -62,20 +74,29 @@ export function AdminShell({ children }: { children: ReactNode }) {
   void realRole;
 
   const Nav = ({ compact }: { compact: boolean }) => (
-    <nav aria-label="Admin" className="flex flex-1 flex-col gap-4 overflow-y-auto px-2 py-3">
-      {groups.map((g) => (
-        <div key={g}>
-          {!compact && <div className="a-label mb-1 px-2 uppercase tracking-wider" style={{ fontSize: 10.5 }}>{g}</div>}
-          <div className="flex flex-col gap-0.5">
-            {items.filter((i) => i.group === g).map((i) => (
-              <Link key={i.group + i.label} href={i.href} className="a-nav" aria-current={active(i.href) ? "page" : undefined} title={compact ? i.label : undefined} style={compact ? { justifyContent: "center" } : undefined}>
-                <Icon name={i.icon} />
-                {compact ? <span className="a-sr">{i.label}</span> : <span className="truncate">{i.label}</span>}
-              </Link>
-            ))}
+    <nav aria-label="Admin" className="flex flex-1 flex-col gap-3 overflow-y-auto px-2 py-3">
+      {groups.map((g) => {
+        const shut = !compact && closed.includes(g) && !items.some((i) => i.group === g && active(i.href));
+        return (
+          <div key={g}>
+            {!compact && (
+              <button type="button" className="a-navgroup a-label uppercase tracking-wider" style={{ fontSize: 11 }} aria-expanded={!shut} onClick={() => toggleGroup(g)}>
+                {g}<Icon name={shut ? "chevR" : "chevD"} size={14} />
+              </button>
+            )}
+            {!shut && (
+              <div className="flex flex-col gap-0.5">
+                {items.filter((i) => i.group === g).map((i) => (
+                  <Link key={i.group + i.label} href={i.href} className="a-nav" aria-current={active(i.href) ? "page" : undefined} title={compact ? i.label : undefined} style={compact ? { justifyContent: "center" } : undefined}>
+                    <Icon name={i.icon} />
+                    {compact ? <span className="a-sr">{i.label}</span> : <span className="truncate">{i.label}</span>}
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
-        </div>
-      ))}
+        );
+      })}
     </nav>
   );
   const Brand = ({ compact }: { compact: boolean }) => (
@@ -158,10 +179,16 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <button type="button" className="underline" onClick={() => a.setViewAs(null)}>Exit</button>
           </div>
         )}
-        <main className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-5" id="admin-main" tabIndex={-1}>
+        <main className="a-main-pad min-h-0 flex-1 overflow-y-auto p-3 sm:p-5" id="admin-main" tabIndex={-1}>
           <div className="mx-auto w-full max-w-[1280px]">{children}</div>
         </main>
       </div>
+      <nav className="a-bottomnav md:hidden" aria-label="Quick navigation">
+        {items.filter((i) => i.mobile).map((i) => (
+          <Link key={i.href} href={i.href} aria-current={active(i.href) ? "page" : undefined}><Icon name={i.icon} size={22} />{i.label.split(" ")[0]}</Link>
+        ))}
+        <button type="button" onClick={() => setDrawer(true)} aria-label="Open full menu"><Icon name="menu" size={22} />More</button>
+      </nav>
       <ChangePassword open={pw} onClose={() => setPw(false)} />
     </div>
   );

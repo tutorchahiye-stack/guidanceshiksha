@@ -11,28 +11,28 @@ type F = { name: string; label: string; type?: "text" | "textarea" | "date" | "d
 type Card = { id: QuickAction; title: string; hint: string; icon: IconName; fields?: F[] };
 
 const CARDS: Card[] = [
-  { id: "notice", title: "Post Notice", hint: "Admission or IPU notice", icon: "bell", fields: [
+  { id: "notice", title: "Post a notice", hint: "Admission or IPU notice on the website", icon: "bell", fields: [
     { name: "title", label: "Title", req: true }, { name: "category", label: "Category", type: "select", options: ["Admission", "IPU"], req: true },
     { name: "date", label: "Date", type: "date", req: true }, { name: "link", label: "Link (optional)", type: "url" }, { name: "pin", label: "Pin to home page", type: "checkbox" }] },
-  { id: "news", title: "Add News / Blog", hint: "Short post with a picture", icon: "content", fields: [
+  { id: "news", title: "Add blog post", hint: "Short post with a picture", icon: "content", fields: [
     { name: "title", label: "Title", req: true }, { name: "text", label: "Short text", type: "textarea", req: true },
     { name: "image", label: "Image", type: "file", accept: "image/png,image/jpeg,image/webp" }, { name: "publish", label: "Publish now (untick to save as draft)", type: "checkbox", def: true }] },
-  { id: "countdown", title: "Update Countdown", hint: "Deadline date and label", icon: "bell", fields: [
+  { id: "countdown", title: "Change countdown", hint: "Deadline date and label", icon: "bell", fields: [
     { name: "label", label: "Label (e.g. Last date to apply)", req: true }, { name: "when", label: "Date and time", type: "datetime-local", req: true }] },
-  { id: "banner", title: "Update Banner", hint: "Home page hero slide", icon: "eye", fields: [
+  { id: "banner", title: "Update banner", hint: "Home page big picture slide", icon: "eye", fields: [
     { name: "image", label: "Desktop image (1920 x 600 px)", type: "file", accept: "image/png,image/jpeg,image/webp", hint: "Wide picture shown on computers and tablets. Recommended 1920 x 600 px, up to 4 MB." },
     { name: "mobileImage", label: "Mobile image (800 x 1000 px)", type: "file", accept: "image/png,image/jpeg,image/webp", hint: "Tall picture shown on phones. Recommended 800 x 1000 px. If left out, the desktop image is used." },
     { name: "alt", label: "Image description (alt text)", def: "" }, { name: "link", label: "Link", type: "text", req: true, def: "/registration" }, { name: "cta", label: "Button text", req: true, def: "Apply Now" },
     { name: "order", label: "Slide order", type: "number", def: "1" }, { name: "from", label: "Show from (optional)", type: "datetime-local" }, { name: "until", label: "Show until (optional)", type: "datetime-local" },
     { name: "on", label: "Show this slide", type: "checkbox", def: true }] },
-  { id: "download", title: "Add Download", hint: "Brochure, form or PDF", icon: "download", fields: [
+  { id: "download", title: "Add a download", hint: "Brochure, form or PDF", icon: "download", fields: [
     { name: "title", label: "Title", req: true }, { name: "file", label: "File (PDF or image, up to 4 MB)", type: "file", req: true, accept: "application/pdf,image/png,image/jpeg" }] },
-  { id: "faq", title: "Edit FAQ", hint: "Question and answer", icon: "edit", fields: [
+  { id: "faq", title: "Add / edit FAQ", hint: "Question and answer", icon: "edit", fields: [
     { name: "question", label: "Question", req: true }, { name: "answer", label: "Answer", type: "textarea", req: true }] },
-  { id: "review", title: "Add Testimonial", hint: "Student review", icon: "students", fields: [
+  { id: "review", title: "Add testimonial", hint: "Student review", icon: "students", fields: [
     { name: "name", label: "Student name", req: true }, { name: "course", label: "Course / college" },
     { name: "rating", label: "Rating", type: "select", options: ["5", "4", "3"], def: "5" }, { name: "text", label: "Review", type: "textarea", req: true }] },
-  { id: "contact", title: "Contact & WhatsApp", hint: "Phone numbers on the site", icon: "link", fields: [
+  { id: "contact", title: "Change phone / WhatsApp", hint: "Numbers shown on the website", icon: "link", fields: [
     { name: "phone", label: "Phone number", type: "tel", req: true }, { name: "whatsapp", label: "WhatsApp number", type: "tel", req: true, hint: "With country code, e.g. 919876543210" }] },
 ];
 
@@ -191,9 +191,9 @@ export function QuickUpdates({ full = false }: { full?: boolean }) {
   const tile = (id: QuickAction, title: string, hint: string, icon: IconName) => {
     const ok = canQuick(me, defSite as SiteKey, id);
     return (
-      <button key={id} type="button" onClick={() => void start(id)} className="a-card flex min-h-[84px] w-full min-w-0 items-center gap-3 p-3.5 text-left" style={{ opacity: ok ? 1 : 0.6 }} aria-label={`${title}: ${hint}`}>
+      <button key={id} type="button" onClick={() => void start(id)} className="a-card a-action" style={{ opacity: ok ? 1 : 0.6 }} aria-label={`${title}: ${hint}`}>
         <span className="grid h-11 w-11 flex-none place-items-center rounded-xl" style={{ background: "var(--a-accent-soft)", color: "var(--a-accent)" }}><Icon name={icon} size={22} /></span>
-        <span className="min-w-0"><span className="block truncate font-semibold">{title}</span><span className="a-muted block truncate text-[12.5px]">{hint}</span></span>
+        <span className="min-w-0"><span className="block font-semibold">{title}</span><span className="a-muted block text-[12.5px]">{hint}</span></span>
       </button>
     );
   };
@@ -206,15 +206,16 @@ export function QuickUpdates({ full = false }: { full?: boolean }) {
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div>
           {!full && <h2 className="a-h1">Quick Updates</h2>}
-          <p className="a-muted">Daily changes in one or two clicks. They go live on the public website immediately.</p>
+          <p className="a-muted">Pick what you want to change. Each takes one or two clicks and goes live on the website straight away.</p>
         </div>
+        {showLeads && <a className="a-btn a-btn-primary" href="/admin/leads"><Icon name="leads" size={16} />View new leads</a>}
         {showLeads && can("leads", "export") && <button type="button" className="a-btn" onClick={() => { openAdminUrl("leads/export", { site: siteParam }, true); toast("Preparing leads CSV..."); }}><Icon name="download" size={16} />Export leads (CSV)</button>}
       </div>
 
       {(showContent || showColleges) && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {showContent && CARDS.map((c) => tile(c.id, c.title, c.hint, c.icon))}
-          {showColleges && tile("college", "College on Home", "Feature or hide a college", "college")}
+          {showColleges && tile("college", "Feature a college", "Show or hide a college on home", "college")}
         </div>
       )}
 

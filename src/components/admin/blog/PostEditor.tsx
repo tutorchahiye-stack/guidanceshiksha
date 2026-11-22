@@ -1,10 +1,10 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useAdmin } from "../AdminProvider";
 import { api, errMsg } from "../api";
 import { MediaPicker } from "../media/MediaPicker";
-import { Drawer, FormField, Tabs, useToast } from "../ui";
+import { Button, ConfirmDialog, Drawer, FormRow, Tabs, useToast, useUnsavedWarning } from "../ui";
 import { BlockEditor } from "./BlockEditor";
 import { blocksHtml, readMinutes, wordCount, type Block } from "./blocks";
 import { DESC_MAX, DESC_MIN, TITLE_MAX, seoChecks, seoScore } from "./seo";
@@ -30,6 +30,11 @@ function Editor({ edit, setEdit, canEdit, canDelete, canSeo, onSaved, onDelete }
   const [err, setErr] = useState("");
   const [slugMsg, setSlugMsg] = useState("");
   const set = (p: PostRow) => setEdit({ ...edit, ...p });
+  const initial = useRef(JSON.stringify(edit));
+  const dirty = JSON.stringify(edit) !== initial.current;
+  useUnsavedWarning(dirty);
+  const [confirmClose, setConfirmClose] = useState(false);
+  const close = () => { if (dirty) setConfirmClose(true); else setEdit(null); };
   const body: Block[] = edit.body ?? [];
   const featured = body.find((b) => b.featured)?.img;
   const content = body.filter((b) => !b.featured);
@@ -70,10 +75,10 @@ function Editor({ edit, setEdit, canEdit, canDelete, canSeo, onSaved, onDelete }
   const dis = !canEdit;
 
   return (
-    <Drawer open onClose={() => setEdit(null)} title={edit.id ? edit.title || "Post" : "New post"} subtitle={`${wordCount(content)} words - ${readMinutes(content)} min read - SEO score ${score}/100`}
+    <Drawer open onClose={close} title={edit.id ? edit.title || "Post" : "New post"} subtitle={`${wordCount(content)} words - ${readMinutes(content)} min read - SEO score ${score}/100`}
       footer={<>
         {edit.id && canDelete && <button type="button" className="a-btn a-btn-danger mr-auto" onClick={() => onDelete(edit.id)}>Delete</button>}
-        <button type="button" className="a-btn" onClick={() => setEdit(null)}>Cancel</button>
+        <Button variant="ghost" onClick={close}>Cancel</Button>
         {canEdit && <button type="button" className="a-btn" onClick={() => void save()}>Save</button>}
         {canEdit && edit.status !== "published" && <button type="button" className="a-btn a-btn-primary" onClick={() => void save("published")}>Publish now</button>}
       </>}>
@@ -82,36 +87,36 @@ function Editor({ edit, setEdit, canEdit, canDelete, canSeo, onSaved, onDelete }
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-3">
           {tab === "content" && <>
-            <FormField label="Title (H1) *">{(id) => <input id={id} className="a-input" disabled={dis} value={edit.title} onChange={(e) => set({ title: e.target.value })} />}</FormField>
+            <FormRow label="Title (H1) *">{(id) => <input id={id} className="a-input" disabled={dis} value={edit.title} onChange={(e) => set({ title: e.target.value })} />}</FormRow>
             <MediaPicker label="Featured image" accept="image" folder="blog" site={edit.siteKey !== "all" ? edit.siteKey : undefined} value={featured?.src ?? null} disabled={dis} onChange={(a) => setFeatured(a && a.url ? { src: a.url, alt: featured?.alt || a.alt || "" } : null)} />
-            {featured?.src && <FormField label="Featured image alt text *" hint="Describe the image for screen readers and search engines.">{(id) => <input id={id} className="a-input" disabled={dis} value={featured.alt} onChange={(e) => setFeatured({ src: featured.src, alt: e.target.value })} />}</FormField>}
-            <FormField label="Excerpt (short summary)" hint="Shown in lists and used as the meta description when empty.">{(id) => <textarea id={id} className="a-textarea" rows={3} disabled={dis} value={edit.excerpt ?? ""} onChange={(e) => set({ excerpt: e.target.value })} />}</FormField>
+            {featured?.src && <FormRow label="Featured image alt text *" help="Describe the image for screen readers and search engines.">{(id) => <input id={id} className="a-input" disabled={dis} value={featured.alt} onChange={(e) => setFeatured({ src: featured.src, alt: e.target.value })} />}</FormRow>}
+            <FormRow label="Excerpt (short summary)" help="Shown in lists and used as the meta description when empty.">{(id) => <textarea id={id} className="a-textarea" rows={3} disabled={dis} value={edit.excerpt ?? ""} onChange={(e) => set({ excerpt: e.target.value })} />}</FormRow>
             <BlockEditor blocks={content} onChange={setContent} site={edit.siteKey !== "all" ? edit.siteKey : undefined} />
           </>}
           {tab === "settings" && <>
-            <FormField label="Show on">{(id) => <select id={id} className="a-select" disabled={dis || !!edit.id} value={edit.siteKey ?? "all"} onChange={(e) => set({ siteKey: e.target.value })}>{siteOpts.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select>}</FormField>
-            <FormField label="Type">{(id) => <select id={id} className="a-select" disabled={dis} value={edit.type} onChange={(e) => set({ type: e.target.value })}><option value="blog">Blog / guide</option><option value="news">News</option></select>}</FormField>
-            <FormField label="Web address (slug)" hint={slugMsg || "Created from the title. Avoid changing it after publishing."}>{(id) => (
+            <FormRow label="Show on">{(id) => <select id={id} className="a-select" disabled={dis || !!edit.id} value={edit.siteKey ?? "all"} onChange={(e) => set({ siteKey: e.target.value })}>{siteOpts.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select>}</FormRow>
+            <FormRow label="Type">{(id) => <select id={id} className="a-select" disabled={dis} value={edit.type} onChange={(e) => set({ type: e.target.value })}><option value="blog">Blog / guide</option><option value="news">News</option></select>}</FormRow>
+            <FormRow label="Web address (slug)" help={slugMsg || "Created from the title. Avoid changing it after publishing."}>{(id) => (
               <div className="flex gap-2"><input id={id} className="a-input" disabled={dis} value={slug} onChange={(e) => set({ slug: slugify(e.target.value), slugTouched: true })} /><button type="button" className="a-btn" onClick={() => void checkSlug()}>Check</button></div>
-            )}</FormField>
-            <FormField label="Category">{(id) => <input id={id} className="a-input" list="post-cats" disabled={dis} value={edit.category ?? ""} onChange={(e) => set({ category: e.target.value })} />}</FormField>
+            )}</FormRow>
+            <FormRow label="Category">{(id) => <input id={id} className="a-input" list="post-cats" disabled={dis} value={edit.category ?? ""} onChange={(e) => set({ category: e.target.value })} />}</FormRow>
             <datalist id="post-cats">{CATS.map((c) => <option key={c} value={c} />)}</datalist>
-            <FormField label="Tags (comma separated)">{(id) => <input id={id} className="a-input" disabled={dis} value={(edit.tags ?? []).join(", ")} onChange={(e) => set({ tags: e.target.value.split(",").map((x: string) => x.trim()).filter(Boolean) })} />}</FormField>
-            <FormField label="Author name">{(id) => <input id={id} className="a-input" disabled={dis} value={edit.authorName ?? ""} onChange={(e) => set({ authorName: e.target.value })} placeholder="Guidance Shiksha Team" />}</FormField>
-            <FormField label="Status">{(id) => <select id={id} className="a-select" disabled={dis} value={edit.status} onChange={(e) => set({ status: e.target.value })}>{STATUS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select>}</FormField>
-            {edit.status === "scheduled" && <FormField label="Publish on *" hint="The post goes live at this time.">{(id) => <input id={id} className="a-input" type="datetime-local" disabled={dis} value={toLocal(edit.scheduledAt)} onChange={(e) => set({ scheduledAt: e.target.value })} />}</FormField>}
-            {edit.status === "published" && <FormField label="Published date">{(id) => <input id={id} className="a-input" type="datetime-local" disabled={dis} value={toLocal(edit.publishedAt)} onChange={(e) => set({ publishedAt: e.target.value })} />}</FormField>}
+            <FormRow label="Tags (comma separated)">{(id) => <input id={id} className="a-input" disabled={dis} value={(edit.tags ?? []).join(", ")} onChange={(e) => set({ tags: e.target.value.split(",").map((x: string) => x.trim()).filter(Boolean) })} />}</FormRow>
+            <FormRow label="Author name">{(id) => <input id={id} className="a-input" disabled={dis} value={edit.authorName ?? ""} onChange={(e) => set({ authorName: e.target.value })} placeholder="Guidance Shiksha Team" />}</FormRow>
+            <FormRow label="Status">{(id) => <select id={id} className="a-select" disabled={dis} value={edit.status} onChange={(e) => set({ status: e.target.value })}>{STATUS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select>}</FormRow>
+            {edit.status === "scheduled" && <FormRow label="Publish on *" help="The post goes live at this time.">{(id) => <input id={id} className="a-input" type="datetime-local" disabled={dis} value={toLocal(edit.scheduledAt)} onChange={(e) => set({ scheduledAt: e.target.value })} />}</FormRow>}
+            {edit.status === "published" && <FormRow label="Published date">{(id) => <input id={id} className="a-input" type="datetime-local" disabled={dis} value={toLocal(edit.publishedAt)} onChange={(e) => set({ publishedAt: e.target.value })} />}</FormRow>}
           </>}
           {tab === "seo" && <>
             {!canSeo && <p className="a-muted">You can read the SEO fields but not change them (needs the SEO permission).</p>}
-            <FormField label="Focus keyword" hint="The one phrase this post should rank for.">{(id) => <input id={id} className="a-input" disabled={dis || !canSeo} value={edit.focusKeyword ?? ""} onChange={(e) => set({ focusKeyword: e.target.value })} />}</FormField>
-            <FormField label={`Meta title (${metaTitle.length}/${TITLE_MAX})`}>{(id) => <input id={id} className="a-input" disabled={dis || !canSeo} value={edit.seoTitle ?? ""} placeholder={edit.title} onChange={(e) => set({ seoTitle: e.target.value })} aria-describedby="t-count" />}</FormField>
+            <FormRow label="Focus keyword" help="The one phrase this post should rank for.">{(id) => <input id={id} className="a-input" disabled={dis || !canSeo} value={edit.focusKeyword ?? ""} onChange={(e) => set({ focusKeyword: e.target.value })} />}</FormRow>
+            <FormRow label={`Meta title (${metaTitle.length}/${TITLE_MAX})`}>{(id) => <input id={id} className="a-input" disabled={dis || !canSeo} value={edit.seoTitle ?? ""} placeholder={edit.title} onChange={(e) => set({ seoTitle: e.target.value })} aria-describedby="t-count" />}</FormRow>
             <div aria-hidden="true" className="h-1.5 overflow-hidden rounded" style={{ background: "var(--a-surface2)" }}><div className="h-full" style={{ width: `${Math.min(100, (metaTitle.length / TITLE_MAX) * 100)}%`, background: metaTitle.length > TITLE_MAX ? "var(--a-bad)" : "var(--a-ok)" }} /></div>
-            <FormField label={`Meta description (${metaDesc.length}/${DESC_MAX})`} hint={`Aim for ${DESC_MIN}-${DESC_MAX} characters.`}>{(id) => <textarea id={id} className="a-textarea" rows={3} disabled={dis || !canSeo} value={edit.seoDescription ?? ""} placeholder={edit.excerpt ?? ""} onChange={(e) => set({ seoDescription: e.target.value })} />}</FormField>
+            <FormRow label={`Meta description (${metaDesc.length}/${DESC_MAX})`} help={`Aim for ${DESC_MIN}-${DESC_MAX} characters.`}>{(id) => <textarea id={id} className="a-textarea" rows={3} disabled={dis || !canSeo} value={edit.seoDescription ?? ""} placeholder={edit.excerpt ?? ""} onChange={(e) => set({ seoDescription: e.target.value })} />}</FormRow>
             <div aria-hidden="true" className="h-1.5 overflow-hidden rounded" style={{ background: "var(--a-surface2)" }}><div className="h-full" style={{ width: `${Math.min(100, (metaDesc.length / DESC_MAX) * 100)}%`, background: metaDesc.length > DESC_MAX || metaDesc.length < DESC_MIN ? "var(--a-warn)" : "var(--a-ok)" }} /></div>
-            <FormField label="Canonical URL" hint="Only set when this content is first published somewhere else.">{(id) => <input id={id} className="a-input" type="url" disabled={dis || !canSeo} value={edit.canonicalUrl ?? ""} onChange={(e) => set({ canonicalUrl: e.target.value })} />}</FormField>
+            <FormRow label="Canonical URL" help="Only set when this content is first published somewhere else.">{(id) => <input id={id} className="a-input" type="url" disabled={dis || !canSeo} value={edit.canonicalUrl ?? ""} onChange={(e) => set({ canonicalUrl: e.target.value })} />}</FormRow>
             <MediaPicker label="Social share image (OG)" accept="image" folder="blog" value={edit.ogImage || featured?.src || null} disabled={dis || !canSeo} onChange={(a) => set({ ogImage: a?.url ?? "" })} help="Defaults to the featured image." />
-            <FormField label="Structured data type">{(id) => <select id={id} className="a-select" disabled={dis || !canSeo} value={edit.schemaType ?? ""} onChange={(e) => set({ schemaType: e.target.value })}><option value="">Automatic</option>{["Article", "NewsArticle", "BlogPosting", "FAQPage", "HowTo"].map((t) => <option key={t}>{t}</option>)}</select>}</FormField>
+            <FormRow label="Structured data type">{(id) => <select id={id} className="a-select" disabled={dis || !canSeo} value={edit.schemaType ?? ""} onChange={(e) => set({ schemaType: e.target.value })}><option value="">Automatic</option>{["Article", "NewsArticle", "BlogPosting", "FAQPage", "HowTo"].map((t) => <option key={t}>{t}</option>)}</select>}</FormRow>
             <label className="flex items-center gap-2 text-[13.5px]"><input type="checkbox" className="a-check" disabled={dis || !canSeo} checked={!!edit.noindex} onChange={(e) => set({ noindex: e.target.checked })} />Hide from search engines (noindex)</label>
           </>}
         </div>
@@ -139,6 +144,7 @@ function Editor({ edit, setEdit, canEdit, canDelete, canSeo, onSaved, onDelete }
           </div>
         </div>
       </div>
+      <ConfirmDialog open={confirmClose} title="Discard changes?" message="You have unsaved changes to this post." confirmLabel="Discard" onCancel={() => setConfirmClose(false)} onConfirm={() => setEdit(null)} />
     </Drawer>
   );
 }

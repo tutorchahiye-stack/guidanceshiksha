@@ -7,7 +7,7 @@ import { SiteBadge } from "@/components/admin/badges";
 import { normalizeBlocks } from "@/components/admin/blog/blocks";
 import { PostEditor, blankPost, type PostRow } from "@/components/admin/blog/PostEditor";
 import { useList } from "@/components/admin/useList";
-import { Badge, BulkBar, CrudScreen, DataTable, FilterSelect, Icon, PageHeader, SearchInput, Tabs, fmtDate, useToast, type Column, type CrudCfg } from "@/components/admin/ui";
+import { Badge, BulkBar, ConfirmDialog, CrudScreen, DataTable, FilterSelect, Icon, PageHeader, SearchInput, Tabs, fmtDate, useToast, type Column, type CrudCfg } from "@/components/admin/ui";
 
 export default function BlogPage() {
   return <Guard feature="content"><Blog /></Guard>;
@@ -31,6 +31,7 @@ function Posts() {
   const toast = useToast();
   const L = useList<any>("content/posts", { sort: "updatedAt" });
   const [sel, setSel] = useState<Set<string>>(new Set());
+  const [delIds, setDelIds] = useState<string[] | null>(null);
   const [edit, setEdit] = useState<PostRow | null>(null);
   const canEdit = can("content", "edit");
   const open = async (r: any) => {
@@ -43,8 +44,7 @@ function Posts() {
     try { await api("content/posts/bulk", { body: { ids: Array.from(sel), action: "update", patch } }); toast(msg); setSel(new Set()); L.reload(); } catch (e) { toast(errMsg(e)); }
   };
   const del = async (ids: string[]) => {
-    if (!window.confirm(`Delete ${ids.length} post(s)? They are removed from the website.`)) return;
-    try { await api("content/posts/bulk", { body: { ids, action: "delete" } }); toast("Deleted"); setSel(new Set()); setEdit(null); L.reload(); } catch (e) { toast(errMsg(e)); }
+    try { await api("content/posts/bulk", { body: { ids, action: "delete" } }); toast("Deleted"); setDelIds(null); setSel(new Set()); setEdit(null); L.reload(); } catch (e) { toast(errMsg(e)); }
   };
   const cols: Column<any>[] = [
     { key: "title", header: "Post", primary: true, sortKey: "title", render: (r) => <div><p className="font-semibold">{r.title}</p><p className="a-muted text-[12px]">/{r.slug}{r.noindex ? " - noindex" : ""}</p></div> },
@@ -69,10 +69,11 @@ function Posts() {
           <button type="button" className="a-btn a-btn-sm" onClick={() => void bulk({ status: "draft" }, "Moved to drafts")}>Unpublish</button>
           <button type="button" className="a-btn a-btn-sm" onClick={() => void bulk({ status: "archived" }, "Archived")}>Archive</button>
         </>}
-        {can("content", "delete") && <button type="button" className="a-btn a-btn-sm a-btn-danger" onClick={() => void del(Array.from(sel))}>Delete</button>}
+        {can("content", "delete") && <button type="button" className="a-btn a-btn-sm a-btn-danger" onClick={() => setDelIds(Array.from(sel))}>Delete</button>}
       </BulkBar>
       <DataTable caption="Posts" rows={L.rows} columns={cols} getId={(r) => r.id} selectable={canEdit} selected={sel} onSelectedChange={setSel} onRowClick={(r) => void open(r)} server={L.server} />
-      <PostEditor edit={edit} setEdit={setEdit} canEdit={edit?.id ? canEdit : can("content", "create")} canDelete={can("content", "delete")} canSeo={can("seo", "edit")} onSaved={() => { setEdit(null); L.reload(); }} onDelete={(id) => void del([id])} />
+      <ConfirmDialog open={!!delIds} danger title={`Delete ${delIds?.length ?? 0} post(s)?`} message="They are removed from the website. This cannot be undone." confirmLabel="Delete" onCancel={() => setDelIds(null)} onConfirm={() => delIds && void del(delIds)} />
+      <PostEditor edit={edit} setEdit={setEdit} canEdit={edit?.id ? canEdit : can("content", "create")} canDelete={can("content", "delete")} canSeo={can("seo", "edit")} onSaved={() => { setEdit(null); L.reload(); }} onDelete={(id) => setDelIds([id])} />
     </>
   );
 }

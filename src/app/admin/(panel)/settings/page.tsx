@@ -1,9 +1,9 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Guard, useAdmin } from "@/components/admin/AdminProvider";
 import { api, errMsg, uploadFile, useApi } from "@/components/admin/api";
-import { FormField, Icon, PageHeader, Tabs, useToast } from "@/components/admin/ui";
+import { Card as UiCard, FormRow, Icon, PageHeader, Switch, Tabs, useToast, useUnsavedWarning } from "@/components/admin/ui";
 import type { SiteKey } from "@/lib/rbac";
 
 export default function SettingsPage() {
@@ -22,18 +22,10 @@ type Settings = {
 };
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="a-card p-4">
-      <h2 className="a-h2 mb-3">{title}</h2>
-      <div className="grid gap-3 sm:grid-cols-2">{children}</div>
-    </section>
-  );
+  return <UiCard title={title}><div className="grid gap-3 sm:grid-cols-2">{children}</div></UiCard>;
 }
 const Toggle = ({ label, hint, checked, onChange, disabled }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) => (
-  <label className="flex items-start gap-3 sm:col-span-2">
-    <input type="checkbox" role="switch" className="a-switch mt-0.5" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
-    <span><span className="block font-medium">{label}</span>{hint && <span className="a-muted text-[12.5px]">{hint}</span>}</span>
-  </label>
+  <div className="sm:col-span-2"><Switch label={label} help={hint} checked={checked} onChange={onChange} disabled={disabled} /></div>
 );
 
 const toLocal = (iso?: string | null) => { if (!iso) return ""; const d = new Date(iso); const p = (n: number) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
@@ -48,6 +40,9 @@ function Settings() {
   const res = useApi<Settings>("settings", { site: key });
   const [form, setForm] = useState<any>(null);
   const [saving, setSaving] = useState(false);
+  const origRef = useRef("");
+  const dirty = !!form && JSON.stringify(form) !== origRef.current;
+  useUnsavedWarning(dirty);
   const canEdit = can("settings", "edit");
   const canSeo = can("seo", "edit") || canEdit;
 
@@ -55,7 +50,7 @@ function Settings() {
     const d = res.data;
     if (!d || d.site.key !== key) { setForm(null); return; }
     const s = d.settings;
-    setForm({
+    const f0 = {
       name: d.site.name, shortName: d.site.shortName, domain: d.site.domain, tagline: d.site.tagline ?? "", legalEntity: d.site.legalEntity ?? "",
       phones: (s?.contact.phones ?? []).join("\n"), emails: (s?.contact.emails ?? []).join("\n"), whatsapp: s?.contact.whatsapp ?? "", hours: s?.contact.hours ?? "", offices: s?.contact.offices ?? [],
       countdownDate: toLocal(s?.countdownDate), countdownLabel: s?.countdownLabel ?? "", countdownText: s?.countdownText ?? "",
@@ -63,14 +58,16 @@ function Settings() {
       seoTitle: s?.seo.title ?? "", seoDescription: s?.seo.description ?? "", keywords: (s?.seo.keywords ?? []).join(", "), ogImage: s?.seo.ogImage ?? "",
       social: s?.social ?? [], gaId: s?.analytics.gaId ?? "", gtmId: s?.analytics.gtmId ?? "", metaPixelId: s?.analytics.metaPixelId ?? "",
       fee: s?.registrationFeePaise == null ? "" : String(s.registrationFeePaise / 100), features: s?.enabledFeatures ?? {}, extra: s?.extra ?? {},
-    });
+    };
+    origRef.current = JSON.stringify(f0);
+    setForm(f0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [res.data, key]);
 
   const set = (p: any) => setForm((f: any) => ({ ...f, ...p }));
   const text = (label: string, k: string, o: { hint?: string; wide?: boolean; disabled?: boolean } = {}) => (
     <div className={o.wide ? "sm:col-span-2" : ""}>
-      <FormField label={label} hint={o.hint}>{(id) => <input id={id} className="a-input" disabled={!canEdit || o.disabled} value={form[k] ?? ""} onChange={(e) => set({ [k]: e.target.value })} />}</FormField>
+      <FormRow label={label} help={o.hint}>{(id) => <input id={id} className="a-input" disabled={!canEdit || o.disabled} value={form[k] ?? ""} onChange={(e) => set({ [k]: e.target.value })} />}</FormRow>
     </div>
   );
 
@@ -130,9 +127,9 @@ function Settings() {
             </div>
           </Card>
           <Card title="Contact info">
-            <FormField label="Phone numbers (one per line)">{(id) => <textarea id={id} className="a-textarea" disabled={!canEdit && !can("content", "edit")} value={form.phones} onChange={(e) => set({ phones: e.target.value })} />}</FormField>
-            <FormField label="E-mails (one per line)">{(id) => <textarea id={id} className="a-textarea" disabled={!canEdit && !can("content", "edit")} value={form.emails} onChange={(e) => set({ emails: e.target.value })} />}</FormField>
-            <FormField label="WhatsApp number" hint="With country code, e.g. 919876543210">{(id) => <input id={id} className="a-input" disabled={!canEdit && !can("content", "edit")} value={form.whatsapp} onChange={(e) => set({ whatsapp: e.target.value })} />}</FormField>
+            <FormRow label="Phone numbers (one per line)">{(id) => <textarea id={id} className="a-textarea" disabled={!canEdit && !can("content", "edit")} value={form.phones} onChange={(e) => set({ phones: e.target.value })} />}</FormRow>
+            <FormRow label="E-mails (one per line)">{(id) => <textarea id={id} className="a-textarea" disabled={!canEdit && !can("content", "edit")} value={form.emails} onChange={(e) => set({ emails: e.target.value })} />}</FormRow>
+            <FormRow label="WhatsApp number" help="With country code, e.g. 919876543210">{(id) => <input id={id} className="a-input" disabled={!canEdit && !can("content", "edit")} value={form.whatsapp} onChange={(e) => set({ whatsapp: e.target.value })} />}</FormRow>
             {text("Working hours", "hours")}
             <div className="sm:col-span-2">
               <div className="mb-1 flex items-center justify-between"><span className="a-label">Offices</span>{canEdit && <button type="button" className="a-btn a-btn-sm" onClick={() => set({ offices: [...form.offices, { label: "", address: "" }] })}><Icon name="plus" size={14} />Add office</button>}</div>
@@ -145,27 +142,27 @@ function Settings() {
             </div>
           </Card>
           <Card title="Home countdown">
-            <FormField label="Deadline date and time">{(id) => <input id={id} className="a-input" type="datetime-local" disabled={!canEdit && !can("content", "edit")} value={form.countdownDate} onChange={(e) => set({ countdownDate: e.target.value })} />}</FormField>
-            <FormField label="Label">{(id) => <input id={id} className="a-input" disabled={!canEdit && !can("content", "edit")} value={form.countdownLabel} onChange={(e) => set({ countdownLabel: e.target.value })} placeholder="Last date to apply" />}</FormField>
-            <div className="sm:col-span-2"><FormField label="Extra text">{(id) => <input id={id} className="a-input" disabled={!canEdit && !can("content", "edit")} value={form.countdownText} onChange={(e) => set({ countdownText: e.target.value })} />}</FormField></div>
+            <FormRow label="Deadline date and time">{(id) => <input id={id} className="a-input" type="datetime-local" disabled={!canEdit && !can("content", "edit")} value={form.countdownDate} onChange={(e) => set({ countdownDate: e.target.value })} />}</FormRow>
+            <FormRow label="Label">{(id) => <input id={id} className="a-input" disabled={!canEdit && !can("content", "edit")} value={form.countdownLabel} onChange={(e) => set({ countdownLabel: e.target.value })} placeholder="Last date to apply" />}</FormRow>
+            <div className="sm:col-span-2"><FormRow label="Extra text">{(id) => <input id={id} className="a-input" disabled={!canEdit && !can("content", "edit")} value={form.countdownText} onChange={(e) => set({ countdownText: e.target.value })} />}</FormRow></div>
           </Card>
           <Card title="Colour tokens">
             {THEME_KEYS.map((c) => (
-              <FormField key={c} label={c}>{(id) => (
+              <FormRow key={c} label={c}>{(id) => (
                 <div className="flex items-center gap-2">
                   <input id={id} type="color" className="h-9 w-12 cursor-pointer rounded border p-0.5" style={{ borderColor: "var(--a-border)", background: "var(--a-surface)" }} disabled={!canEdit} value={/^#[0-9a-f]{6}$/i.test(form.theme[c] ?? "") ? form.theme[c] : "#000000"} onChange={(e) => set({ theme: { ...form.theme, [c]: e.target.value } })} />
                   <input className="a-input" aria-label={`${c} hex`} disabled={!canEdit} value={form.theme[c] ?? ""} onChange={(e) => set({ theme: { ...form.theme, [c]: e.target.value } })} />
                 </div>
-              )}</FormField>
+              )}</FormRow>
             ))}
           </Card>
           <Card title="Registration fee">
-            <FormField label="Registration fee (INR)" hint="Leave empty to show &ldquo;To be announced&rdquo; and block online payment.">{(id) => <input id={id} className="a-input" inputMode="decimal" disabled={!canEdit} value={form.fee} onChange={(e) => set({ fee: e.target.value })} placeholder="To be announced" />}</FormField>
+            <FormRow label="Registration fee (INR)" help="Leave empty to show &ldquo;To be announced&rdquo; and block online payment.">{(id) => <input id={id} className="a-input" inputMode="decimal" disabled={!canEdit} value={form.fee} onChange={(e) => set({ fee: e.target.value })} placeholder="To be announced" />}</FormRow>
           </Card>
           <Card title="SEO defaults">
-            <div className="sm:col-span-2"><FormField label={`Default title (${form.seoTitle.length}/60)`}>{(id) => <input id={id} className="a-input" disabled={!canSeo} value={form.seoTitle} onChange={(e) => set({ seoTitle: e.target.value })} />}</FormField></div>
-            <div className="sm:col-span-2"><FormField label={`Default meta description (${form.seoDescription.length}/160)`}>{(id) => <textarea id={id} className="a-textarea" disabled={!canSeo} value={form.seoDescription} onChange={(e) => set({ seoDescription: e.target.value })} />}</FormField></div>
-            <div className="sm:col-span-2"><FormField label="Keywords (comma separated)">{(id) => <input id={id} className="a-input" disabled={!canSeo} value={form.keywords} onChange={(e) => set({ keywords: e.target.value })} />}</FormField></div>
+            <div className="sm:col-span-2"><FormRow label={`Default title (${form.seoTitle.length}/60)`}>{(id) => <input id={id} className="a-input" disabled={!canSeo} value={form.seoTitle} onChange={(e) => set({ seoTitle: e.target.value })} />}</FormRow></div>
+            <div className="sm:col-span-2"><FormRow label={`Default meta description (${form.seoDescription.length}/160)`}>{(id) => <textarea id={id} className="a-textarea" disabled={!canSeo} value={form.seoDescription} onChange={(e) => set({ seoDescription: e.target.value })} />}</FormRow></div>
+            <div className="sm:col-span-2"><FormRow label="Keywords (comma separated)">{(id) => <input id={id} className="a-input" disabled={!canSeo} value={form.keywords} onChange={(e) => set({ keywords: e.target.value })} />}</FormRow></div>
             <div className="sm:col-span-2">
               <div className="a-label mb-1">Default share image</div>
               <div className="flex flex-wrap items-center gap-3">

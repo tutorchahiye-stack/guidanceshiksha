@@ -1,10 +1,10 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /** Step-by-step college form: Basics, Location, Programmes, Fees & Exams, Official source, Contact, Visibility. */
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { api, errMsg, useApi } from "../api";
 import { MediaPicker } from "../media/MediaPicker";
-import { Drawer, FormField, Modal, MultiSelect, Tabs, useToast, toOpts } from "../ui";
+import { Button, ConfirmDialog, Drawer, FormRow, Modal, MultiSelect, Stepper, useToast, useUnsavedWarning, toOpts } from "../ui";
 
 export type CollegeRow = Record<string, any>;
 const CATS = [{ value: "ipu", label: "IPU affiliated" }, { value: "ncr-private", label: "NCR private" }, { value: "deemed", label: "Deemed university" }];
@@ -40,6 +40,12 @@ function Editor({ edit, setEdit, canEdit, canDelete, onSaved, onDelete }: { edit
   const [tab, setTab] = useState<TabKey>("basics");
   const [err, setErr] = useState("");
   const [bulk, setBulk] = useState(false);
+  const [confirmDel, setConfirmDel] = useState(false);
+  const [confirmClose, setConfirmClose] = useState(false);
+  const initial = useRef(JSON.stringify(edit));
+  const dirty = JSON.stringify(edit) !== initial.current;
+  useUnsavedWarning(dirty);
+  const close = () => { if (dirty) setConfirmClose(true); else setEdit(null); };
   const [lookupMsg, setLookupMsg] = useState("");
   const [mapLink, setMapLink] = useState("");
   const geo = useApi<{ states: any[]; cities: any[]; areas: any[] }>("geo/options", edit.cityId ? { cityId: edit.cityId } : undefined);
@@ -53,14 +59,14 @@ function Editor({ edit, setEdit, canEdit, canDelete, onSaved, onDelete }: { edit
   const dis = !canEdit;
 
   const txt = (k: string, label: string, o: { wide?: boolean; type?: string; hint?: string; placeholder?: string } = {}) => (
-    <div className={o.wide ? "sm:col-span-2" : ""}><FormField label={label} hint={o.hint}>{(id) => <input id={id} className="a-input" type={o.type ?? "text"} placeholder={o.placeholder} disabled={dis} value={edit[k] ?? ""} onChange={(e) => set({ [k]: e.target.value })} />}</FormField></div>
+    <div className={o.wide ? "sm:col-span-2" : ""}><FormRow label={label} help={o.hint}>{(id) => <input id={id} className="a-input" type={o.type ?? "text"} placeholder={o.placeholder} disabled={dis} value={edit[k] ?? ""} onChange={(e) => set({ [k]: e.target.value })} />}</FormRow></div>
   );
   const sel = (k: string, label: string, opts: { value: string; label: string }[], o: { empty?: string; onChange?: (v: string) => void } = {}) => (
-    <FormField label={label}>{(id) => (
+    <FormRow label={label}>{(id) => (
       <select id={id} className="a-select" disabled={dis} value={edit[k] ?? ""} onChange={(e) => (o.onChange ? o.onChange(e.target.value) : set({ [k]: e.target.value }))}>
         {o.empty !== undefined && <option value="">{o.empty}</option>}{opts.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
       </select>
-    )}</FormField>
+    )}</FormRow>
   );
   const sw = (k: string, label: string) => <label className="flex items-center gap-2 text-[13.5px]"><input type="checkbox" className="a-check" disabled={dis} checked={!!edit[k]} onChange={(e) => set({ [k]: e.target.checked })} />{label}</label>;
 
@@ -108,15 +114,15 @@ function Editor({ edit, setEdit, canEdit, canDelete, onSaved, onDelete }: { edit
 
   const idx = TABS.findIndex((t) => t.key === tab);
   return (
-    <Drawer open onClose={() => setEdit(null)} title={edit.id ? edit.name : "Add a college"} subtitle={edit.id ? `/${edit.slug}` : "Fill the tabs step by step. Only the name is required to start."}
+    <Drawer open onClose={close} title={edit.id ? edit.name : "Add a college"} subtitle={edit.id ? `/${edit.slug}` : "Fill the steps one by one. Only the name is required to start."}
       footer={<>
-        {edit.id && canDelete && <button type="button" className="a-btn a-btn-danger mr-auto" onClick={() => onDelete(edit.id)}>Delete</button>}
-        <button type="button" className="a-btn" onClick={() => setEdit(null)}>Cancel</button>
-        {idx > 0 && <button type="button" className="a-btn" onClick={() => setTab(TABS[idx - 1].key)}>Back</button>}
-        {idx < TABS.length - 1 && <button type="button" className="a-btn" onClick={() => setTab(TABS[idx + 1].key)}>Next</button>}
-        {canEdit && <button type="button" className="a-btn a-btn-primary" onClick={() => void save()}>Save college</button>}
+        {edit.id && canDelete && <Button variant="danger" className="mr-auto" onClick={() => setConfirmDel(true)}>Delete</Button>}
+        <Button variant="ghost" onClick={close}>Cancel</Button>
+        <Button disabled={idx === 0} onClick={() => setTab(TABS[idx - 1].key)}>Back</Button>
+        {idx < TABS.length - 1 && <Button variant={canEdit ? "secondary" : "primary"} onClick={() => setTab(TABS[idx + 1].key)}>Next</Button>}
+        {canEdit && <Button variant="primary" onClick={() => void save()}>Save college</Button>}
       </>}>
-      <Tabs label="College sections" tabs={TABS.map((t) => ({ key: t.key, label: t.label }))} value={tab} onChange={setTab} />
+      <Stepper steps={TABS.map((t) => t.label.replace(/^\d+\.\s*/, ""))} current={idx} onStep={(i) => setTab(TABS[i].key)} />
       {err && <p role="alert" className="mt-3" style={{ color: "var(--a-bad)" }}>{err}</p>}
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {tab === "basics" && <>
@@ -125,23 +131,23 @@ function Editor({ edit, setEdit, canEdit, canDelete, onSaved, onDelete }: { edit
           {sel("category", "Category", CATS)}{sel("ownership", "Ownership", OWNERSHIP, { empty: "-" })}
           {txt("established", "Established (year)")}{txt("ipuCode", "IPU institution code", { hint: "Official GGSIPU code, if known" })}
           {txt("affiliation", "Affiliation / university", { wide: true })}
-          <div className="sm:col-span-2"><FormField label="Approvals (comma separated)" hint="AICTE, NAAC A, BCI ...">{(id) => <input id={id} className="a-input" disabled={dis} value={(edit.approvals ?? []).join(", ")} onChange={(e) => set({ approvals: tags(e.target.value) })} />}</FormField></div>
-          <div className="sm:col-span-2"><FormField label="About">{(id) => <textarea id={id} className="a-textarea" rows={4} disabled={dis} value={edit.about ?? ""} onChange={(e) => set({ about: e.target.value })} />}</FormField></div>
-          <div className="sm:col-span-2"><FormField label="Highlights (one per line, short bullets)">{(id) => <textarea id={id} className="a-textarea" rows={4} disabled={dis} value={(edit.highlights ?? []).join("\n")} onChange={(e) => set({ highlights: lines(e.target.value) })} />}</FormField></div>
+          <div className="sm:col-span-2"><FormRow label="Approvals (comma separated)" help="AICTE, NAAC A, BCI ...">{(id) => <input id={id} className="a-input" disabled={dis} value={(edit.approvals ?? []).join(", ")} onChange={(e) => set({ approvals: tags(e.target.value) })} />}</FormRow></div>
+          <div className="sm:col-span-2"><FormRow label="About">{(id) => <textarea id={id} className="a-textarea" rows={4} disabled={dis} value={edit.about ?? ""} onChange={(e) => set({ about: e.target.value })} />}</FormRow></div>
+          <div className="sm:col-span-2"><FormRow label="Highlights (one per line, short bullets)">{(id) => <textarea id={id} className="a-textarea" rows={4} disabled={dis} value={(edit.highlights ?? []).join("\n")} onChange={(e) => set({ highlights: lines(e.target.value) })} />}</FormRow></div>
         </>}
         {tab === "location" && <>
-          <div className="sm:col-span-2"><FormField label="Pincode" hint="Type the 6-digit pincode and press Look up: state, city and area are filled in for you.">{(id) => (
+          <div className="sm:col-span-2"><FormRow label="Pincode" help="Type the 6-digit pincode and press Look up: state, city and area are filled in for you.">{(id) => (
             <div className="flex gap-2"><input id={id} className="a-input" inputMode="numeric" maxLength={6} disabled={dis} value={edit.pincode ?? ""} onChange={(e) => set({ pincode: e.target.value.replace(/\D/g, "") })} />
               <button type="button" className="a-btn" disabled={dis || String(edit.pincode ?? "").length !== 6} onClick={() => void lookup()}>Look up</button></div>
-          )}</FormField>{lookupMsg && <p className="a-muted mt-1 text-[12.5px]">{lookupMsg}</p>}</div>
+          )}</FormRow>{lookupMsg && <p className="a-muted mt-1 text-[12.5px]">{lookupMsg}</p>}</div>
           {sel("stateId", "State", (geo.data?.states ?? []).map((s) => ({ value: s.id, label: s.name })), { empty: "Choose state", onChange: (v) => set({ stateId: v, cityId: "", areaId: "" }) })}
           {sel("cityId", "City / district", cities.map((c) => ({ value: c.id, label: c.name })), { empty: "Choose city", onChange: (v) => set({ cityId: v, areaId: "" }) })}
           {sel("areaId", "Area / locality", (geo.data?.areas ?? []).map((a) => ({ value: a.id, label: a.name })), { empty: edit.cityId ? "Choose area (optional)" : "Pick a city first" })}
           <p className="a-muted self-end text-[12.5px]">City or area missing? Add it under <a className="underline" href="/admin/locations" target="_blank" rel="noreferrer">Locations</a>, then come back.</p>
           {txt("address", "Full address", { wide: true })}
-          <div className="sm:col-span-2"><FormField label="Google Maps link" hint="Paste a map link containing coordinates (…@28.59,77.04…); latitude and longitude fill automatically.">{(id) => <input id={id} className="a-input" disabled={dis} value={mapLink} onChange={(e) => applyMap(e.target.value)} placeholder="https://www.google.com/maps/..." />}</FormField></div>
-          <FormField label="Latitude">{(id) => <input id={id} className="a-input" type="number" step="any" disabled={dis} value={edit.latitude ?? ""} onChange={(e) => set({ latitude: e.target.value === "" ? null : Number(e.target.value) })} />}</FormField>
-          <FormField label="Longitude">{(id) => <input id={id} className="a-input" type="number" step="any" disabled={dis} value={edit.longitude ?? ""} onChange={(e) => set({ longitude: e.target.value === "" ? null : Number(e.target.value) })} />}</FormField>
+          <div className="sm:col-span-2"><FormRow label="Google Maps link" help="Paste a map link containing coordinates (…@28.59,77.04…); latitude and longitude fill automatically.">{(id) => <input id={id} className="a-input" disabled={dis} value={mapLink} onChange={(e) => applyMap(e.target.value)} placeholder="https://www.google.com/maps/..." />}</FormRow></div>
+          <FormRow label="Latitude">{(id) => <input id={id} className="a-input" type="number" step="any" disabled={dis} value={edit.latitude ?? ""} onChange={(e) => set({ latitude: e.target.value === "" ? null : Number(e.target.value) })} />}</FormRow>
+          <FormRow label="Longitude">{(id) => <input id={id} className="a-input" type="number" step="any" disabled={dis} value={edit.longitude ?? ""} onChange={(e) => set({ longitude: e.target.value === "" ? null : Number(e.target.value) })} />}</FormRow>
           {edit.latitude != null && edit.longitude != null && <a className="a-btn sm:col-span-2" target="_blank" rel="noreferrer" href={`https://www.google.com/maps?q=${edit.latitude},${edit.longitude}`}>Open on map</a>}
         </>}
         {tab === "programmes" && <div className="sm:col-span-2 flex flex-col gap-3">
@@ -172,15 +178,15 @@ function Editor({ edit, setEdit, canEdit, canDelete, onSaved, onDelete }: { edit
         {tab === "fees" && <>
           {txt("approxFeeText", "Approximate fee (text)", { wide: true, placeholder: "Rs 1.2 lakh per year (approx.)" })}
           {txt("approxFeeSourceUrl", "Fee source link *", { wide: true, type: "url", hint: "Official page where this fee is published. Fees without a source look unreliable." })}
-          <div className="sm:col-span-2"><FormField label="Entrance exams accepted">{() => (
+          <div className="sm:col-span-2"><FormRow label="Entrance exams accepted">{() => (
             <MultiSelect disabled={dis} placeholder="Search exams..." options={(ex.data ?? []).map((e) => ({ value: e.id, label: e.name, hint: e.group ?? "" }))} value={(edit.exams ?? []).map((x: any) => x.examId)}
               onChange={(ids) => set({ exams: ids.map((id) => (edit.exams ?? []).find((x: any) => x.examId === id) ?? { examId: id }) })} />
-          )}</FormField></div>
+          )}</FormRow></div>
         </>}
         {tab === "source" && <>
           {txt("website", "Official website", { wide: true, type: "url", placeholder: "https://" })}
-          <div className="sm:col-span-2"><FormField label="Other source links (one per line)" hint="Official pages used to collect these details.">{(id) => <textarea id={id} className="a-textarea" rows={3} disabled={dis} value={(edit.sources ?? []).join("\n")} onChange={(e) => set({ sources: lines(e.target.value) })} />}</FormField></div>
-          <FormField label="Details fetched / checked on">{(id) => <input id={id} className="a-input" type="date" disabled={dis} value={dateIn(edit.fetchedAt)} onChange={(e) => set({ fetchedAt: e.target.value || null })} />}</FormField>
+          <div className="sm:col-span-2"><FormRow label="Other source links (one per line)" help="Official pages used to collect these details.">{(id) => <textarea id={id} className="a-textarea" rows={3} disabled={dis} value={(edit.sources ?? []).join("\n")} onChange={(e) => set({ sources: lines(e.target.value) })} />}</FormRow></div>
+          <FormRow label="Details fetched / checked on">{(id) => <input id={id} className="a-input" type="date" disabled={dis} value={dateIn(edit.fetchedAt)} onChange={(e) => set({ fetchedAt: e.target.value || null })} />}</FormRow>
           <div className="self-end">{sw("verified", "Verified against the official source")}</div>
         </>}
         {tab === "contact" && <>{txt("contactPhone", "Phone")}{txt("contactEmail", "Email", { type: "email" })}</>}
@@ -196,6 +202,8 @@ function Editor({ edit, setEdit, canEdit, canDelete, onSaved, onDelete }: { edit
           const add = ids.map((id) => co.data!.courses.find((c) => c.id === id)).filter(Boolean).map((c: any) => ({ courseId: c.id, name: c.name, dept: deptTitle(c.departmentId), level: c.level, duration: c.durationText ?? "", seats: "", feeRupees: "", active: true }));
           set({ programmes: [...progs, ...add] }); setBulk(false);
         }} />}
+      <ConfirmDialog open={confirmDel} danger title="Delete this college?" message="It disappears from the website. This cannot be undone." confirmLabel="Delete" onCancel={() => setConfirmDel(false)} onConfirm={() => { setConfirmDel(false); onDelete(edit.id); }} />
+      <ConfirmDialog open={confirmClose} title="Discard changes?" message="You have unsaved changes to this college." confirmLabel="Discard" onCancel={() => setConfirmClose(false)} onConfirm={() => setEdit(null)} />
     </Drawer>
   );
 }

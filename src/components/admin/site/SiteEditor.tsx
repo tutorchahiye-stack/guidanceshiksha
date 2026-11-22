@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Guard, useAdmin } from "../AdminProvider";
 import { api, errMsg, useApi } from "../api";
-import { Badge, FormField, PageHeader, useToast } from "../ui";
+import { Badge, Card, FormRow, PageHeader, useToast, useUnsavedWarning } from "../ui";
 import { MediaPicker, type MediaAsset } from "../media/MediaPicker";
 import { Help, useWorkSite } from "./useWorkSite";
 
@@ -34,13 +34,7 @@ export function SiteEditor({ tab }: { tab: SiteTab }) {
 }
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
-  return (
-    <section className="a-card p-4">
-      <h2 className="a-h2">{title}</h2>
-      {hint && <p className="a-muted mb-3 mt-0.5 text-[12.5px]">{hint}</p>}
-      <div className={`grid gap-3 sm:grid-cols-2 ${hint ? "" : "mt-3"}`}>{children}</div>
-    </section>
-  );
+  return <Card title={title} description={hint}>{children}</Card>;
 }
 
 function Inner({ tab }: { tab: SiteTab }) {
@@ -69,17 +63,12 @@ function Inner({ tab }: { tab: SiteTab }) {
   }, [res.data, ws.key]);
 
   const dirty = useMemo(() => !!form && JSON.stringify(form) !== orig, [form, orig]);
-  useEffect(() => {
-    if (!dirty) return;
-    const h = (e: BeforeUnloadEvent) => { e.preventDefault(); };
-    window.addEventListener("beforeunload", h);
-    return () => window.removeEventListener("beforeunload", h);
-  }, [dirty]);
+  useUnsavedWarning(dirty);
 
   const set = (p: any) => setForm((f: any) => ({ ...f, ...p }));
   const txt = (label: string, k: string, o: { hint?: string; placeholder?: string; max?: number; type?: string; wide?: boolean } = {}) => (
     <div className={o.wide ? "sm:col-span-2" : ""}>
-      <FormField label={label} hint={o.hint}>{(id) => <input id={id} className="a-input" type={o.type ?? "text"} disabled={!editable} placeholder={o.placeholder} maxLength={o.max} value={form[k] ?? ""} onChange={(e) => set({ [k]: e.target.value })} />}</FormField>
+      <FormRow label={label} help={o.hint}>{(id) => <input id={id} className="a-input" type={o.type ?? "text"} disabled={!editable} placeholder={o.placeholder} maxLength={o.max} value={form[k] ?? ""} onChange={(e) => set({ [k]: e.target.value })} />}</FormRow>
     </div>
   );
   const pick = (k: "logoLight" | "logoDark" | "icon" | "ogImage", label: string, help: string, preview: "light" | "dark", folder: string) => (
@@ -167,12 +156,12 @@ function Inner({ tab }: { tab: SiteTab }) {
                 {txt("WhatsApp number", "whatsapp", { hint: "People tap this to chat. Same 10-digit number format.", type: "tel", wide: true })}
               </Section>
               <Section title="Head office and timings">
-                <div className="sm:col-span-2"><FormField label="Head-office address">{(id) => <textarea id={id} className="a-textarea" style={{ minHeight: 70 }} disabled={!editable} maxLength={500} value={form.address} onChange={(e) => set({ address: e.target.value })} />}</FormField></div>
+                <div className="sm:col-span-2"><FormRow label="Head-office address">{(id) => <textarea id={id} className="a-textarea" style={{ minHeight: 70 }} disabled={!editable} maxLength={500} value={form.address} onChange={(e) => set({ address: e.target.value })} />}</FormRow></div>
                 {txt("Working hours", "officeHours", { placeholder: "Mon to Sat, 10 AM to 6 PM", wide: true })}
               </Section>
               <Section title="Google Map" hint="On Google Maps open the place, press Share. Copy the link for the first box. For the map on the page choose Share > Embed a map > Copy HTML and paste it in the second box.">
                 {txt("Map link (Share > Copy link)", "mapUrl", { placeholder: "https://maps.app.goo.gl/...", wide: true })}
-                <div className="sm:col-span-2"><FormField label="Map embed (paste the iframe code or its link)">{(id) => <textarea id={id} className="a-textarea" style={{ minHeight: 70 }} disabled={!editable} value={form.mapEmbedUrl} onChange={(e) => set({ mapEmbedUrl: e.target.value })} placeholder='<iframe src="https://www.google.com/maps/embed?..."></iframe>' />}</FormField></div>
+                <div className="sm:col-span-2"><FormRow label="Map embed (paste the iframe code or its link)">{(id) => <textarea id={id} className="a-textarea" style={{ minHeight: 70 }} disabled={!editable} value={form.mapEmbedUrl} onChange={(e) => set({ mapEmbedUrl: e.target.value })} placeholder='<iframe src="https://www.google.com/maps/embed?..."></iframe>' />}</FormRow></div>
                 <div className="sm:col-span-2"><MapPreview value={form.mapEmbedUrl} /></div>
               </Section>
               <section className="a-card p-4">
@@ -197,9 +186,9 @@ function Inner({ tab }: { tab: SiteTab }) {
           {tab === "seo" && (
             <>
               <Section title="Default search appearance" hint="Used for pages that do not have their own title and description.">
-                <div className="sm:col-span-2"><FormField label={`Site title (${form.seoTitle.length}/70)`} hint="Shown as the blue link in Google.">{(id) => <input id={id} className="a-input" disabled={!editable} maxLength={70} value={form.seoTitle} onChange={(e) => set({ seoTitle: e.target.value })} />}</FormField></div>
-                <div className="sm:col-span-2"><FormField label={`Description (${form.seoDescription.length}/200)`} hint="One or two sentences about what students get here.">{(id) => <textarea id={id} className="a-textarea" style={{ minHeight: 80 }} disabled={!editable} maxLength={200} value={form.seoDescription} onChange={(e) => set({ seoDescription: e.target.value })} />}</FormField></div>
-                <div className="sm:col-span-2"><FormField label="Keywords (comma separated)">{(id) => <input id={id} className="a-input" disabled={!editable} value={form.keywords} onChange={(e) => set({ keywords: e.target.value })} placeholder="ipu admission, btech colleges delhi" />}</FormField></div>
+                <div className="sm:col-span-2"><FormRow label={`Site title (${form.seoTitle.length}/70)`} help="Shown as the blue link in Google.">{(id) => <input id={id} className="a-input" disabled={!editable} maxLength={70} value={form.seoTitle} onChange={(e) => set({ seoTitle: e.target.value })} />}</FormRow></div>
+                <div className="sm:col-span-2"><FormRow label={`Description (${form.seoDescription.length}/200)`} help="One or two sentences about what students get here.">{(id) => <textarea id={id} className="a-textarea" style={{ minHeight: 80 }} disabled={!editable} maxLength={200} value={form.seoDescription} onChange={(e) => set({ seoDescription: e.target.value })} />}</FormRow></div>
+                <div className="sm:col-span-2"><FormRow label="Keywords (comma separated)">{(id) => <input id={id} className="a-input" disabled={!editable} value={form.keywords} onChange={(e) => set({ keywords: e.target.value })} placeholder="ipu admission, btech colleges delhi" />}</FormRow></div>
                 <div className="sm:col-span-2 rounded-lg p-3" style={{ background: "var(--a-surface2)" }}>
                   <p className="a-muted mb-1 text-[11px]">Google preview</p>
                   <p className="truncate text-[15px]" style={{ color: "#1a0dab" }}>{form.seoTitle || "Your site title"}</p>

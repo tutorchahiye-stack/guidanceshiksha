@@ -6,7 +6,7 @@ import { api, errMsg, openAdminUrl, useApi } from "@/components/admin/api";
 import { useList } from "@/components/admin/useList";
 import { DraftsTab } from "@/components/admin/leads/DraftsTab";
 import { ImportModal } from "@/components/admin/leads/ImportModal";
-import { Badge, DataTable, Drawer, Field, FilterSelect, FormField, Icon, Modal, PageHeader, SearchInput, fmtDateTime, label, useToast, type Column } from "@/components/admin/ui";
+import { Badge, Button, ConfirmDialog, DataTable, Drawer, EmptyState, Field, FilterBar, FilterSelect, FormRow, Icon, KeyValueList, Modal, PageHeader, SearchInput, StatusPill, Tabs, fmtDateTime, label, useToast, useUnsavedWarning, type Column } from "@/components/admin/ui";
 
 const STATUSES = ["new", "contacted", "interested", "follow_up", "converted", "not_interested", "invalid", "duplicate", "incomplete"] as const;
 type Tab = "complete" | "incomplete" | "duplicates";
@@ -42,6 +42,7 @@ function Leads() {
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [openId, setOpenId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [delBulk, setDelBulk] = useState(false);
   const canEdit = can("leads", "edit");
   const facets = (L.meta?.facets ?? {}) as { sources?: string[]; courses?: string[]; cities?: string[]; utmSources?: string[]; utmMediums?: string[]; utmCampaigns?: string[] };
   const reloadAll = () => { L.reload(); counts.reload(); };
@@ -90,14 +91,12 @@ function Leads() {
           {can("leads", "create") && <button type="button" className="a-btn a-btn-primary" onClick={() => setAdding(true)}><Icon name="plus" size={16} />Add lead</button>}
         </>} />
 
-      <div className="mb-3 flex flex-wrap gap-2" role="tablist" aria-label="Lead lists">
-        {([["complete", "Complete leads", counts.data?.complete], ["incomplete", "Incomplete (drafts)", counts.data?.incomplete], ["duplicates", "Duplicates", counts.data?.duplicates]] as const).map(([k, t, n]) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k} className={`a-btn${tab === k ? " a-btn-primary" : ""}`} onClick={() => { setTab(k); setSel(new Set()); }}>{t} <Badge>{n ?? "-"}</Badge></button>
-        ))}
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <div className="min-w-0 flex-1"><Tabs variant="pill" label="Lead lists" value={tab} onChange={(k) => { setTab(k); setSel(new Set()); }} tabs={[{ key: "complete", label: "Complete", count: counts.data?.complete }, { key: "incomplete", label: "Incomplete", count: counts.data?.incomplete }, { key: "duplicates", label: "Duplicates", count: counts.data?.duplicates }]} /></div>
         {tab !== "incomplete" && counts.data?.followUpsDue ? <button type="button" className={`a-btn ml-auto${L.filters.followUp === "due" ? " a-btn-primary" : ""}`} onClick={() => L.setFilter("followUp", L.filters.followUp === "due" ? "" : "due")}>Follow-ups due ({counts.data.followUpsDue})</button> : null}
       </div>
       {tab === "incomplete" ? <DraftsTab onChanged={reloadAll} /> : <>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      <FilterBar activeCount={Object.values(L.filters).filter(Boolean).length} onClear={() => { for (const k of Object.keys(L.filters)) L.setFilter(k, ""); L.setQ(""); }}>
         <SearchInput value={L.q} onChange={L.setQ} placeholder="Search name, phone, e-mail, city" />
         {sites.length > 1 && <FilterSelect label="Site" all="All sites" value={L.filters.site ?? ""} onChange={(v) => L.setFilter("site", v)} options={me.sites.map((s) => ({ value: s.key, label: s.name }))} />}
         <FilterSelect label="Status" all="All statuses" value={L.filters.status ?? ""} onChange={(v) => L.setFilter("status", v)} options={STATUSES.map((s) => ({ value: s, label: label(s) }))} />
@@ -110,7 +109,7 @@ function Leads() {
         <FilterSelect label="Assigned" all="Anyone" value={L.filters.assignedTo ?? ""} onChange={(v) => L.setFilter("assignedTo", v)} options={[{ value: "me", label: "Assigned to me" }, { value: "unassigned", label: "Unassigned" }]} />
         <label className="flex items-center gap-1.5 text-[12.5px]"><span className="a-muted">From</span><input type="date" className="a-input" style={{ width: "auto" }} value={L.filters.from ?? ""} onChange={(e) => L.setFilter("from", e.target.value)} aria-label="Created from" /></label>
         <label className="flex items-center gap-1.5 text-[12.5px]"><span className="a-muted">To</span><input type="date" className="a-input" style={{ width: "auto" }} value={L.filters.to ?? ""} onChange={(e) => L.setFilter("to", e.target.value)} aria-label="Created to" /></label>
-      </div>
+      </FilterBar>
       <div className="mb-3 flex flex-wrap items-center gap-2 text-[12.5px]">
         <span className="a-muted">Saved views:</span>
         {views.map((v) => (
@@ -119,25 +118,20 @@ function Leads() {
             <button type="button" className="a-btn a-btn-sm a-btn-ghost" aria-label={`Remove view ${v.name}`} onClick={() => saveViews(views.filter((x) => x.name !== v.name))}>x</button>
           </span>))}
         <button type="button" className="a-btn a-btn-sm a-btn-ghost" onClick={() => { const name = window.prompt("Name this view (current filters and search)"); if (name?.trim()) saveViews([...views.filter((x) => x.name !== name.trim()), { name: name.trim(), filters: { ...L.filters }, q: L.q }]); }}>Save current filters</button>
-        <button type="button" className="a-btn a-btn-sm a-btn-ghost" onClick={() => { for (const k of Object.keys(L.filters)) L.setFilter(k, ""); L.setQ(""); }}>Clear filters</button>
       </div>
       {L.error && <p role="alert" className="mb-2" style={{ color: "var(--a-bad)" }}>{L.error}</p>}
 
-      {sel.size > 0 && (
-        <div className="a-card mb-3 flex flex-wrap items-center gap-2 p-2.5" role="region" aria-label="Bulk actions">
-          <b>{sel.size} selected</b>
-          <select className="a-select" style={{ width: "auto" }} aria-label="Bulk assign" disabled={!canEdit} defaultValue="" onChange={(e) => { const v = e.target.value; e.target.value = ""; if (v) void bulk({ assignedTo: v === "-" ? null : v }, `Assigned ${sel.size} leads`); }}>
+      <DataTable caption="Leads" rows={L.rows} columns={cols} getId={(l) => l.id} selectable selected={sel} onSelectedChange={setSel} onRowClick={(l) => setOpenId(l.id)} server={L.server}
+        bulk={<><select className="a-select" style={{ width: "auto" }} aria-label="Bulk assign" disabled={!canEdit} defaultValue="" onChange={(e) => { const v = e.target.value; e.target.value = ""; if (v) void bulk({ assignedTo: v === "-" ? null : v }, `Assigned ${sel.size} leads`); }}>
             <option value="">Assign to...</option><option value="-">Unassign</option>{(assignees.data ?? []).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
           <select className="a-select" style={{ width: "auto" }} aria-label="Bulk status" disabled={!canEdit} defaultValue="" onChange={(e) => { const v = e.target.value; e.target.value = ""; if (v) void bulk({ status: v }, `Marked ${sel.size} leads ${label(v)}`); }}>
             <option value="">Set status...</option>{STATUSES.map((s) => <option key={s} value={s}>{label(s)}</option>)}
           </select>
-          {can("leads", "delete") && <button type="button" className="a-btn a-btn-sm a-btn-danger" onClick={() => { if (window.confirm(`Delete ${sel.size} leads? They are hidden from every list.`)) void bulk({ delete: true }, `Deleted ${sel.size} leads`); }}>Delete</button>}
-          <button type="button" className="a-btn a-btn-sm a-btn-ghost" onClick={() => setSel(new Set())}>Clear</button>
-        </div>
-      )}
-
-      <DataTable caption="Leads" rows={L.rows} columns={cols} getId={(l) => l.id} selectable selected={sel} onSelectedChange={setSel} onRowClick={(l) => setOpenId(l.id)} server={L.server} />
+          {can("leads", "delete") && <Button size="sm" variant="danger" onClick={() => setDelBulk(true)}>Delete</Button>}</>}
+        rowActions={(l) => [{ label: "Open details", onClick: () => setOpenId(l.id) }, { label: "Call", onClick: () => { window.location.href = `tel:${digits(l.mobile)}`; } }, { label: "WhatsApp", onClick: () => { window.open(waLink(l.mobile), "_blank", "noreferrer"); } }]}
+        empty={<EmptyState icon="leads" title="No leads match" hint="Try clearing the filters, or add a lead by hand." action={can("leads", "create") ? <Button variant="primary" icon="plus" onClick={() => setAdding(true)}>Add lead</Button> : undefined} />} />
+      <ConfirmDialog open={delBulk} danger title={`Delete ${sel.size} leads?`} message="They are hidden from every list." confirmLabel="Delete" onCancel={() => setDelBulk(false)} onConfirm={() => { setDelBulk(false); void bulk({ delete: true }, `Deleted ${sel.size} leads`); }} />
       </>}
 
       <LeadDrawer id={openId} onClose={() => setOpenId(null)} assignees={assignees.data ?? []} onChanged={reloadAll} />
@@ -152,6 +146,8 @@ function LeadDrawer({ id, onClose, assignees, onChanged }: { id: string | null; 
   const toast = useToast();
   const d = useApi<Detail>(id ? `leads/${id}` : null);
   const [note, setNote] = useState("");
+  const [confirm, setConfirm] = useState<null | { kind: "merge"; id: string } | { kind: "delete" }>(null);
+  useUnsavedWarning(note.trim().length > 0);
   const open = d.data && d.data.id === id ? d.data : null;
   const canEdit = !!open?.canEdit && can("leads", "edit");
 
@@ -169,34 +165,34 @@ function LeadDrawer({ id, onClose, assignees, onChanged }: { id: string | null; 
     try { await api(`leads/${open.id}/notes`, { body: { body: note.trim() } }); setNote(""); toast("Note added"); void d.reload(); } catch (x) { toast(errMsg(x)); }
   };
   const merge = async (dupId: string) => {
-    if (!open || !window.confirm("Merge this duplicate into the current lead? The duplicate is hidden and its notes move here.")) return;
+    if (!open) return;
     try { await api(`leads/${open.id}/merge`, { body: { mergeIds: [dupId] } }); toast("Duplicate merged"); void d.reload(); onChanged(); } catch (x) { toast(errMsg(x)); }
   };
   const remove = async () => {
-    if (!open || !window.confirm(`Delete lead "${open.name}"?`)) return;
+    if (!open) return;
     try { await api(`leads/${open.id}`, { method: "DELETE" }); toast("Lead deleted"); onClose(); onChanged(); } catch (x) { toast(errMsg(x)); }
   };
 
   return (
     <Drawer open={!!id} onClose={onClose} title={open?.name ?? "Lead"} subtitle={open && `${open.id.slice(0, 8)} - ${open.siteKey}`}
-      footer={open && can("leads", "delete") && <button type="button" className="a-btn a-btn-danger" onClick={() => void remove()}>Delete lead</button>}>
+      footer={open && can("leads", "delete") && <Button variant="danger" onClick={() => setConfirm({ kind: "delete" })}>Delete lead</Button>}>
       {d.loading && !open && <p className="a-muted">Loading...</p>}
       {d.error && <p role="alert" style={{ color: "var(--a-bad)" }}>{d.error}</p>}
       {open && (
         <div className="flex flex-col gap-4">
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Phone"><a href={`tel:${open.mobile}`} onClick={() => void logContact("call")} style={{ color: "var(--a-accent)" }}>{open.mobile}</a></Field>
-            <Field label="E-mail">{open.email ?? "-"}</Field>
-            <Field label="City">{open.city ?? "-"}</Field>
-            <Field label="Course">{open.course ?? "-"}</Field>
-            <Field label="Source">{open.source}</Field>
-            <Field label="Created">{fmtDateTime(open.createdAt)}</Field>
-            <Field label="UTM source / medium">{[open.utmSource, open.utmMedium].filter(Boolean).join(" / ") || "-"}</Field>
-            <Field label="Campaign">{open.utmCampaign ?? "-"}</Field>
-            <Field label="First touch">{[open.utm?.ft_source, open.utm?.ft_medium, open.utm?.ft_campaign].filter(Boolean).join(" / ") || "-"}</Field>
-            <Field label="Landing page"><span className="break-all">{open.utm?.landing_page ?? open.pageUrl ?? "-"}</span></Field>
-            <Field label="Referrer"><span className="break-all">{open.referrer ?? open.utm?.referrer ?? "-"}</span></Field>
-          </div>
+          <KeyValueList items={[
+            { label: "Phone", value: (<a href={`tel:${open.mobile}`} onClick={() => void logContact("call")} style={{ color: "var(--a-accent)" }}>{open.mobile}</a>) },
+            { label: "E-mail", value: open.email ?? "-" },
+            { label: "City", value: open.city ?? "-" },
+            { label: "Course", value: open.course ?? "-" },
+            { label: "Source", value: open.source },
+            { label: "Created", value: fmtDateTime(open.createdAt) },
+            { label: "UTM source / medium", value: [open.utmSource, open.utmMedium].filter(Boolean).join(" / ") || "-" },
+            { label: "Campaign", value: open.utmCampaign ?? "-" },
+            { label: "First touch", value: [open.utm?.ft_source, open.utm?.ft_medium, open.utm?.ft_campaign].filter(Boolean).join(" / ") || "-" },
+            { label: "Landing page", value: (<span className="break-all">{open.utm?.landing_page ?? open.pageUrl ?? "-"}</span>) },
+            { label: "Referrer", value: (<span className="break-all">{open.referrer ?? open.utm?.referrer ?? "-"}</span>) },
+          ]} />
           <div className="flex flex-wrap gap-2">
             <a className="a-btn" href={`tel:${digits(open.mobile)}`} onClick={() => void logContact("call")}>Call</a>
             <a className="a-btn" href={waLink(open.mobile)} target="_blank" rel="noreferrer" onClick={() => void logContact("whatsapp")}>WhatsApp</a>
@@ -238,8 +234,8 @@ function LeadDrawer({ id, onClose, assignees, onChanged }: { id: string | null; 
                 {open.duplicates.map((x) => (
                   <li key={x.id} className="flex flex-wrap items-center gap-2 rounded-lg p-2.5" style={{ background: "var(--a-surface2)" }}>
                     <span className="min-w-0 flex-1"><b>{x.name}</b> <span className="a-muted text-[12px]">{x.mobile} - {fmtDateTime(x.createdAt)}</span></span>
-                    <Badge>{label(x.status)}</Badge>
-                    {canEdit && <button type="button" className="a-btn a-btn-sm" onClick={() => void merge(x.id)}>Merge into this</button>}
+                    <StatusPill status={x.status} />
+                    {canEdit && <button type="button" className="a-btn a-btn-sm" onClick={() => setConfirm({ kind: "merge", id: x.id })}>Merge into this</button>}
                   </li>
                 ))}
               </ul>
@@ -266,6 +262,7 @@ function LeadDrawer({ id, onClose, assignees, onChanged }: { id: string | null; 
           </div>
         </div>
       )}
+      <ConfirmDialog open={!!confirm} danger={confirm?.kind === "delete"} title={confirm?.kind === "merge" ? "Merge this duplicate?" : "Delete this lead?"} message={confirm?.kind === "merge" ? "The duplicate is hidden and its notes move to this lead." : "The lead is hidden from every list."} confirmLabel={confirm?.kind === "merge" ? "Merge" : "Delete"} onCancel={() => setConfirm(null)} onConfirm={() => { const c = confirm; setConfirm(null); if (c?.kind === "merge") void merge(c.id); else void remove(); }} />
     </Drawer>
   );
 }
@@ -276,6 +273,7 @@ function AddLead({ open, onClose, onDone }: { open: boolean; onClose: () => void
   const [f, setF] = useState({ siteKey: "", name: "", mobile: "", email: "", city: "", course: "", message: "" });
   const [err, setErr] = useState("");
   const writable = me.sites.filter((s) => sites.includes(s.key));
+  useUnsavedWarning(open && !!(f.name || f.mobile || f.email || f.message));
   const key = f.siteKey || (site !== "all" ? site : writable[0]?.key ?? "");
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setErr("");
@@ -291,13 +289,13 @@ function AddLead({ open, onClose, onDone }: { open: boolean; onClose: () => void
     <Modal open={open} onClose={onClose} title="Add lead" subtitle="Phone enquiry, walk-in or referral"
       footer={<><button type="button" className="a-btn" onClick={onClose}>Cancel</button><button type="submit" form="add-lead" className="a-btn a-btn-primary">Save lead</button></>}>
       <form id="add-lead" onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
-        <FormField label="Site">{(id) => <select id={id} className="a-select" value={key} onChange={set("siteKey")}>{writable.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}</select>}</FormField>
-        <FormField label="Name">{(id) => <input id={id} className="a-input" value={f.name} onChange={set("name")} required minLength={2} />}</FormField>
-        <FormField label="Mobile">{(id) => <input id={id} className="a-input" inputMode="tel" value={f.mobile} onChange={set("mobile")} required />}</FormField>
-        <FormField label="E-mail">{(id) => <input id={id} className="a-input" type="email" value={f.email} onChange={set("email")} />}</FormField>
-        <FormField label="City">{(id) => <input id={id} className="a-input" value={f.city} onChange={set("city")} />}</FormField>
-        <FormField label="Course">{(id) => <input id={id} className="a-input" value={f.course} onChange={set("course")} />}</FormField>
-        <div className="sm:col-span-2"><FormField label="Message" error={err}>{(id) => <textarea id={id} className="a-textarea" value={f.message} onChange={set("message")} />}</FormField></div>
+        <FormRow label="Site" required>{(id) => <select id={id} className="a-select" value={key} onChange={set("siteKey")}>{writable.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}</select>}</FormRow>
+        <FormRow label="Name" required>{(id) => <input id={id} className="a-input" value={f.name} onChange={set("name")} required minLength={2} />}</FormRow>
+        <FormRow label="Mobile" required help="10-digit phone number">{(id) => <input id={id} className="a-input" inputMode="tel" value={f.mobile} onChange={set("mobile")} required />}</FormRow>
+        <FormRow label="E-mail">{(id) => <input id={id} className="a-input" type="email" value={f.email} onChange={set("email")} />}</FormRow>
+        <FormRow label="City">{(id) => <input id={id} className="a-input" value={f.city} onChange={set("city")} />}</FormRow>
+        <FormRow label="Course">{(id) => <input id={id} className="a-input" value={f.course} onChange={set("course")} />}</FormRow>
+        <div className="sm:col-span-2"><FormRow label="Message" error={err}>{(id) => <textarea id={id} className="a-textarea" value={f.message} onChange={set("message")} />}</FormRow></div>
       </form>
     </Modal>
   );

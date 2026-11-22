@@ -5,7 +5,7 @@ import { Guard, useAdmin } from "@/components/admin/AdminProvider";
 import { api, errMsg, useApi } from "@/components/admin/api";
 import { CollegeEditor, blankCollege, type CollegeRow } from "@/components/admin/catalog/CollegeEditor";
 import { useList } from "@/components/admin/useList";
-import { Badge, BulkBar, CsvTools, DataTable, FilterSelect, Icon, PageHeader, SearchInput, useToast, type Column } from "@/components/admin/ui";
+import { Badge, Button, ConfirmDialog, CsvTools, DataTable, EmptyState, FilterBar, FilterSelect, PageHeader, SearchInput, useToast, type Column } from "@/components/admin/ui";
 
 const CAT_LABEL: Record<string, string> = { ipu: "IPU affiliated", "ncr-private": "NCR private", deemed: "Deemed" };
 const YES_NO = (a: string, b: string) => [{ value: "true", label: a }, { value: "false", label: b }];
@@ -23,6 +23,7 @@ function Colleges() {
   const ex = useApi<{ id: string; name: string }[]>("exams/options");
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [edit, setEdit] = useState<CollegeRow | null>(null);
+  const [delIds, setDelIds] = useState<string[] | null>(null);
   const canEdit = can("colleges", "edit");
   const cityOpts = useMemo(() => (geo.data?.cities ?? []).map((c) => ({ value: c.id, label: c.name })), [geo.data]);
 
@@ -31,8 +32,7 @@ function Colleges() {
     try { await api("colleges/bulk", { body: { ids, action: "update", patch: p } }); toast(msg); setSel(new Set()); L.reload(); } catch (e) { toast(errMsg(e)); }
   };
   const del = async (ids: string[]) => {
-    if (!window.confirm(`Delete ${ids.length} college(s)? They disappear from the website.`)) return;
-    try { await api("colleges/bulk", { body: { ids, action: "delete" } }); toast("Deleted"); setSel(new Set()); setEdit(null); L.reload(); } catch (e) { toast(errMsg(e)); }
+    try { await api("colleges/bulk", { body: { ids, action: "delete" } }); toast("Deleted"); setDelIds(null); setSel(new Set()); setEdit(null); L.reload(); } catch (e) { toast(errMsg(e)); }
   };
 
   const cols: Column<any>[] = [
@@ -50,9 +50,9 @@ function Colleges() {
       <PageHeader title="Colleges" subtitle={`Shared by all sites${L.meta ? ` - ${L.meta.total} colleges` : ""}`}
         actions={<>
           <CsvTools base="colleges" query={query} noun="colleges" canImport={can("colleges", "create")} canExport={can("colleges", "export")} onDone={L.reload} />
-          {can("colleges", "create") && <button type="button" className="a-btn a-btn-primary" onClick={() => setEdit(blankCollege())}><Icon name="plus" size={16} />Add college</button>}
+          {can("colleges", "create") && <Button variant="primary" icon="plus" onClick={() => setEdit(blankCollege())}>Add college</Button>}
         </>} />
-      <div className="mb-3 flex flex-wrap gap-2">
+      <FilterBar activeCount={Object.values(L.filters).filter(Boolean).length} onClear={() => { for (const k of Object.keys(L.filters)) L.setFilter(k, ""); L.setQ(""); }}>
         <SearchInput value={L.q} onChange={L.setQ} placeholder="Search name, city, pincode, affiliation, IPU code" />
         <FilterSelect label="Category" all="All categories" value={L.filters.category ?? ""} onChange={(v) => L.setFilter("category", v)} options={Object.entries(CAT_LABEL).map(([value, label]) => ({ value, label }))} />
         <FilterSelect label="Ownership" all="Any ownership" value={L.filters.ownership ?? ""} onChange={(v) => L.setFilter("ownership", v)} options={["Private", "Government", "Deemed", "Aided"]} />
@@ -63,19 +63,20 @@ function Colleges() {
         <FilterSelect label="Visibility" all="Visibility: any" value={L.filters.hidden ?? ""} onChange={(v) => L.setFilter("hidden", v)} options={YES_NO("Hidden", "Visible")} />
         <FilterSelect label="Featured" all="Featured: any" value={L.filters.featured ?? ""} onChange={(v) => L.setFilter("featured", v)} options={YES_NO("Featured", "Not featured")} />
         <FilterSelect label="Source" all="Source: any" value={L.filters.noSource ?? ""} onChange={(v) => L.setFilter("noSource", v)} options={[{ value: "true", label: "Missing website / fee source" }]} />
-      </div>
+      </FilterBar>
       {L.error && <p role="alert" className="mb-2" style={{ color: "var(--a-bad)" }}>{L.error}</p>}
-      <BulkBar count={sel.size} onClear={() => setSel(new Set())}>
-        {canEdit && <>
-          <button type="button" className="a-btn a-btn-sm" onClick={() => void patch(Array.from(sel), { hidden: true }, "Hidden from site")}>Hide</button>
-          <button type="button" className="a-btn a-btn-sm" onClick={() => void patch(Array.from(sel), { hidden: false }, "Shown on site")}>Show</button>
-          <button type="button" className="a-btn a-btn-sm" onClick={() => void patch(Array.from(sel), { featured: true }, "Featured")}>Feature</button>
-          <button type="button" className="a-btn a-btn-sm" onClick={() => void patch(Array.from(sel), { featured: false }, "Unfeatured")}>Unfeature</button>
-          <button type="button" className="a-btn a-btn-sm" onClick={() => void patch(Array.from(sel), { verified: true }, "Marked verified")}>Mark verified</button>
+      <DataTable caption="Colleges" rows={L.rows} columns={cols} getId={(c) => c.id} selectable={canEdit} selected={sel} onSelectedChange={setSel} onRowClick={(c) => void open(c)} server={L.server}
+        bulk={<>{canEdit && <>
+          <Button size="sm" onClick={() => void patch(Array.from(sel), { hidden: true }, "Hidden from site")}>Hide</Button>
+          <Button size="sm" onClick={() => void patch(Array.from(sel), { hidden: false }, "Shown on site")}>Show</Button>
+          <Button size="sm" onClick={() => void patch(Array.from(sel), { featured: true }, "Featured")}>Feature</Button>
+          <Button size="sm" onClick={() => void patch(Array.from(sel), { featured: false }, "Unfeatured")}>Unfeature</Button>
+          <Button size="sm" onClick={() => void patch(Array.from(sel), { verified: true }, "Marked verified")}>Mark verified</Button>
         </>}
-        {can("colleges", "delete") && <button type="button" className="a-btn a-btn-sm a-btn-danger" onClick={() => void del(Array.from(sel))}>Delete</button>}
-      </BulkBar>
-      <DataTable caption="Colleges" rows={L.rows} columns={cols} getId={(c) => c.id} selectable={canEdit} selected={sel} onSelectedChange={setSel} onRowClick={(c) => void open(c)} server={L.server} />
+        {can("colleges", "delete") && <Button size="sm" variant="danger" onClick={() => setDelIds(Array.from(sel))}>Delete</Button>}</>}
+        rowActions={(c) => [{ label: "Edit", onClick: () => void open(c) }, { label: c.hidden ? "Show on site" : "Hide from site", hidden: !canEdit, onClick: () => void patch([c.id], { hidden: !c.hidden }, c.hidden ? "Shown on site" : "Hidden from site") }, { label: c.featured ? "Unfeature" : "Feature", hidden: !canEdit, onClick: () => void patch([c.id], { featured: !c.featured }, c.featured ? "Unfeatured" : "Featured") }, { label: "Delete", danger: true, hidden: !can("colleges", "delete"), onClick: () => setDelIds([c.id]) }]}
+        empty={<EmptyState icon="college" title="No colleges found" hint="Clear the filters or add a college." action={can("colleges", "create") ? <Button variant="primary" icon="plus" onClick={() => setEdit(blankCollege())}>Add college</Button> : undefined} />} />
+      <ConfirmDialog open={!!delIds} danger title={`Delete ${delIds?.length ?? 0} college(s)?`} message="They disappear from the website. This cannot be undone." confirmLabel="Delete" onCancel={() => setDelIds(null)} onConfirm={() => delIds && void del(delIds)} />
       <CollegeEditor edit={edit} setEdit={setEdit} canEdit={edit?.id ? canEdit : can("colleges", "create")} canDelete={can("colleges", "delete")} onSaved={() => { setEdit(null); L.reload(); }} onDelete={(id) => void del([id])} />
     </>
   );

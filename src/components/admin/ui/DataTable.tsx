@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Icon } from "./Icon";
 import { EmptyState } from "./primitives";
+import { ActionMenu } from "./Layout";
+import { Pagination } from "./Flow";
 
 export type Column<T> = {
   key: string;
@@ -29,11 +31,19 @@ type Props<T> = {
   empty?: ReactNode;
   initialSort?: { key: string; dir: "asc" | "desc" };
   caption: string;
+  /** Per-row "..." menu (also shown on mobile cards). */
+  rowActions?: (row: T) => { label: string; onClick: () => void; danger?: boolean; hidden?: boolean }[];
+  /** Buttons shown in a bar when rows are selected (needs selectable). */
+  bulk?: ReactNode;
+  /** Show a rows-per-page picker (client mode). */
+  pageSizes?: number[];
   /** Server-driven table: rows are already one page; sorting/paging are delegated to the parent. */
   server?: { page: number; pageSize: number; total: number; onPage: (p: number) => void; sort?: { key: string; dir: "asc" | "desc" }; onSort: (s: { key: string; dir: "asc" | "desc" }) => void; loading?: boolean };
 };
 
-export function DataTable<T>({ rows, columns, getId, pageSize = 10, selectable, selected, onSelectedChange, onRowClick, empty, initialSort, caption, server }: Props<T>) {
+export function DataTable<T>({ rows, columns, getId, pageSize: pageSize0 = 10, selectable, selected, onSelectedChange, onRowClick, empty, initialSort, caption, server, rowActions, bulk, pageSizes }: Props<T>) {
+  const [ps, setPs] = useState(pageSize0);
+  const pageSize = ps;
   const [sort, setSort] = useState(initialSort ?? null);
   const [page, setPage] = useState(0);
 
@@ -74,6 +84,10 @@ export function DataTable<T>({ rows, columns, getId, pageSize = 10, selectable, 
   const keyAct = (e: React.KeyboardEvent, r: T) => { if (onRowClick && (e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) { e.preventDefault(); activate(r); } };
 
   return (
+    <>
+    {selectable && bulk && sel.size > 0 && (
+      <div className="a-bulk" role="region" aria-label="Bulk actions"><span>{sel.size} selected</span>{bulk}<button type="button" className="a-btn a-btn-ghost a-btn-sm" onClick={() => onSelectedChange?.(new Set())}>Clear</button></div>
+    )}
     <div className="a-card overflow-hidden">
       {view.length === 0 ? (
         empty ?? <EmptyState title="Nothing to show" hint="Try changing the filters or search." />
@@ -98,6 +112,7 @@ export function DataTable<T>({ rows, columns, getId, pageSize = 10, selectable, 
                       ) : c.header}
                     </th>
                   ))}
+                  {rowActions && <th style={{ width: 48 }}><span className="a-sr">Actions</span></th>}
                 </tr>
               </thead>
               <tbody>
@@ -111,6 +126,7 @@ export function DataTable<T>({ rows, columns, getId, pageSize = 10, selectable, 
                       {columns.map((c) => (
                         <td key={c.key} style={{ textAlign: c.align }}>{c.render ? c.render(r) : String((r as Record<string, unknown>)[c.key] ?? "")}</td>
                       ))}
+                      {rowActions && <td style={{ textAlign: "right" }}><ActionMenu items={rowActions(r)} /></td>}
                     </tr>
                   );
                 })}
@@ -128,6 +144,7 @@ export function DataTable<T>({ rows, columns, getId, pageSize = 10, selectable, 
                       <input type="checkbox" className="a-check mt-1" checked={sel.has(id)} onClick={(e) => e.stopPropagation()} onChange={() => toggle(id)} aria-label={`Select ${id}`} />
                     )}
                     <div className="min-w-0 flex-1 font-semibold">{title.render ? title.render(r) : String((r as Record<string, unknown>)[title.key] ?? "")}</div>
+                    {rowActions && <ActionMenu items={rowActions(r)} />}
                   </div>
                   <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5">
                     {columns.filter((c) => c !== title && !c.hideOnCard).map((c) => (
@@ -141,19 +158,10 @@ export function DataTable<T>({ rows, columns, getId, pageSize = 10, selectable, 
               );
             })}
           </div>
-          {/* pagination */}
-          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-[12.5px]">
-            <span className="a-muted">
-              {curPage * size + 1}-{Math.min(total, curPage * size + size)} of {total}{server?.loading ? " (loading...)" : ""}
-            </span>
-            <div className="flex items-center gap-1">
-              <button type="button" className="a-btn a-btn-sm a-btn-icon" disabled={curPage === 0} onClick={() => goto(curPage - 1)} aria-label="Previous page"><Icon name="chevL" size={16} /></button>
-              <span className="px-2">Page {curPage + 1} / {pages}</span>
-              <button type="button" className="a-btn a-btn-sm a-btn-icon" disabled={curPage >= pages - 1} onClick={() => goto(curPage + 1)} aria-label="Next page"><Icon name="chevR" size={16} /></button>
-            </div>
-          </div>
+          <Pagination page={curPage + 1} pageSize={size} total={total} loading={server?.loading} onPage={(p) => goto(p - 1)} onPageSize={!server && pageSizes ? (n) => { setPs(n); setPage(0); } : undefined} sizes={pageSizes} />
         </>
       )}
     </div>
+    </>
   );
 }

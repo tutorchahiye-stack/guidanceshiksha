@@ -4,7 +4,7 @@ import { useAdmin } from "@/components/admin/AdminProvider";
 import { LeadBadge, SiteBadge } from "@/components/admin/badges";
 import { useApi } from "@/components/admin/api";
 import { QuickUpdates } from "@/components/admin/quick/QuickUpdates";
-import { BarList, Funnel, LineChart, PageHeader, StatCard, fmtDateTime, inrPaise } from "@/components/admin/ui";
+import { BarList, Funnel, LineChart, PageHeader, Skeleton, StatCard, fmtDateTime, inrPaise } from "@/components/admin/ui";
 
 type Dash = {
   dates: string[]; visible: { leads: boolean; students: boolean; applications: boolean; payments: boolean };
@@ -31,7 +31,7 @@ export default function DashboardPage() {
       <PageHeader title="Dashboard" subtitle={`Last 30 days - ${label}`} />
       <QuickUpdates />
       {error && <p role="alert" style={{ color: "var(--a-bad)" }}>{error}</p>}
-      {loading && !d && <p className="a-muted">Loading numbers...</p>}
+      {loading && !d && <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">{[0, 1, 2, 3, 4].map((i) => <div key={i} className="a-card p-4"><Skeleton h={12} w="50%" /><div className="mt-3"><Skeleton h={26} w="70%" /></div></div>)}</div>}
       {d && (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">

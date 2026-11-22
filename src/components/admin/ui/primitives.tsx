@@ -33,13 +33,13 @@ export function StatCard({ label, value, delta, icon, hint }: { label: string; v
   );
 }
 
-export function EmptyState({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) {
+export function EmptyState({ title, hint, action, icon = "search" }: { title: string; hint?: string; action?: ReactNode; icon?: IconName }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 px-4 py-12 text-center">
-      <div className="a-muted rounded-full p-3" style={{ background: "var(--a-surface2)" }}><Icon name="search" size={22} /></div>
+      <div className="a-muted rounded-full p-3" style={{ background: "var(--a-surface2)" }}><Icon name={icon} size={24} /></div>
       <p className="a-h2">{title}</p>
       {hint && <p className="a-muted max-w-sm">{hint}</p>}
-      {action}
+      {action && <div className="mt-1">{action}</div>}
     </div>
   );
 }
@@ -57,11 +57,12 @@ export function FormField({ label, hint, error, children, htmlFor }: { label: st
   );
 }
 
-export function Tabs<K extends string>({ tabs, value, onChange, label }: { tabs: { key: K; label: string; count?: number }[]; value: K; onChange: (k: K) => void; label: string }) {
+export function Tabs<K extends string>({ tabs, value, onChange, label, variant = "underline" }: { tabs: { key: K; label: string; count?: number }[]; value: K; onChange: (k: K) => void; label: string; variant?: "underline" | "pill" }) {
+  const pill = variant === "pill";
   return (
-    <div className="a-tabs" role="tablist" aria-label={label}>
+    <div className={pill ? "a-pills" : "a-tabs"} role="tablist" aria-label={label}>
       {tabs.map((t) => (
-        <button key={t.key} type="button" role="tab" className="a-tab" aria-selected={value === t.key} onClick={() => onChange(t.key)}>
+        <button key={t.key} type="button" role="tab" className={pill ? "a-pill-tab" : "a-tab"} aria-selected={value === t.key} onClick={() => onChange(t.key)}>
           {t.label}{t.count !== undefined && <span className="a-muted ml-1.5 font-normal">{t.count}</span>}
         </button>
       ))}
@@ -69,10 +70,15 @@ export function Tabs<K extends string>({ tabs, value, onChange, label }: { tabs:
   );
 }
 
-export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
+export function PageHeader({ title, subtitle, actions, breadcrumb }: { title: string; subtitle?: string; actions?: ReactNode; breadcrumb?: { label: string; href?: string }[] }) {
   return (
-    <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <div className="a-pagehead">
       <div className="min-w-0">
+        {breadcrumb && breadcrumb.length > 0 && (
+          <nav aria-label="Breadcrumb" className="a-crumbs">
+            {breadcrumb.map((b, i) => (<span key={b.label + i} className="flex items-center gap-1">{i > 0 && <span aria-hidden="true">/</span>}{b.href ? <a href={b.href}>{b.label}</a> : <span aria-current="page">{b.label}</span>}</span>))}
+          </nav>
+        )}
         <h1 className="a-h1">{title}</h1>
         {subtitle && <p className="a-muted mt-0.5">{subtitle}</p>}
       </div>
