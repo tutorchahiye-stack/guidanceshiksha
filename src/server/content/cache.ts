@@ -11,6 +11,8 @@ const NO_CONTEXT = /incrementalCache missing|static generation store|workStore|I
  * Return only JSON-serialisable data from `fn` (dates as ISO strings).
  */
 export async function cached<T>(keyParts: string[], fn: () => Promise<T>, opts: { tags: string[]; revalidate?: number }): Promise<T> {
+  // No database reads during `next build` (see orFallback); every caller handles a rejection by using its static fallback.
+  if (process.env.NEXT_PHASE === "phase-production-build" && !process.env.BUILD_USE_DB) throw new Error("database reads are skipped during next build");
   let ran = false;
   const wrapped = async () => { ran = true; return fn(); };
   try {
