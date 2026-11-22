@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import "@/styles/colleges.css";
+import { shortCourseName } from "./shortCourse";
 import type { CourseDept, CourseRow } from "@/server/content/catalog-queries";
 
 const collapse = (s: string) => s.toLowerCase().replace(/[.\s()&,\-/]+/g, "");
@@ -89,7 +90,7 @@ export default function CourseIndex({ depts, top, qs = "" }: { depts: CourseDept
                 {items.map((c) => (
                   <li key={c.slug}>
                     <Link href={`/courses/${c.slug}`}>
-                      <span><i className="ci-lv">{c.level}</i>{c.name}</span>
+                      <span title={c.name}><i className="ci-lv">{c.level}</i>{c.short || shortCourseName(c.name)}</span>
                       <small>{c.n > 0 ? c.n : ""}</small>
                     </Link>
                   </li>

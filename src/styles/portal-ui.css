@@ -1,0 +1,7 @@
+/* Exam-portal pages: print rules for the score card. */
+@media print{
+  body:has(.pu-print) *{visibility:hidden}
+  body:has(.pu-print) .pu-print,body:has(.pu-print) .pu-print *{visibility:visible}
+  body:has(.pu-print) .pu-print{position:absolute;left:0;top:0;width:100%;border:0}
+  .pu-noprint{display:none!important}
+}

@@ -1,10 +1,10 @@
 import Link from "next/link";
 
 /** CSS-only marquee of key links. The duplicate row is hidden from assistive tech. */
-export function Ticker({ label = "Latest", items }: { label?: string; items: { label: string; href: string }[] }) {
+export function Ticker({ label = "Latest", items, className = "" }: { label?: string; items: { label: string; href: string }[]; className?: string }) {
   if (!items.length) return null;
   return (
-    <div className="ticker" aria-label={label}>
+    <div className={`ticker ${className}`.trim()} aria-label={label}>
       <span className="lab">{label}</span>
       <div className="tk">
         {items.map((t, i) => <Link key={`a${i}`} href={t.href}>{t.label}</Link>)}

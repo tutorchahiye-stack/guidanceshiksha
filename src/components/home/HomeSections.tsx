@@ -4,7 +4,10 @@ import { getSiteConfig } from "@/server/content/settings";
 import { getYoutubeVideos } from "@/server/content/catalog";
 import { getBanners, getDownloads, getFaqs, getPartnerInstitutes, getPosts, getTestimonials } from "@/server/content/site-content";
 import { BannerSlider } from "./BannerSlider";
+import { Ticker } from "@/components/layout/Ticker";
+import { Motion } from "./Motion";
 import type { TabData } from "./NoticeTabs";
+import { shortCourse } from "./CoursesExplorer";
 import { loadColleges, loadDepartments, loadEnquiryOptions, loadHeadOffice, loadHomeCountdown, loadNoticeTabs, type CollegeGroup } from "./data";
 import {
   AboutSection, CollegeColumns, ContactSection, CoursesSection, FaqDownloadsSection, InstitutesSection, NewsSection,
@@ -32,9 +35,15 @@ export async function HomeSections({ site: base }: { site: SiteConfig }) {
 
   const tabs: TabData[] = noticeTabs.map((t) => ({
     label: t.label, by: `Notices by ${t.by}`,
-    items: t.items.slice(0, 8).map((n) => ({ title: n.title, date: n.date, href: n.url, source: n.source })),
+    items: t.items.slice(0, 4).map((n) => ({ title: n.title, date: n.date, href: n.url, source: n.source })),
     viewAll: { label: "View all", href: `/notices?tab=${t.id}` },
   }));
+
+  const courseNames = depts.flatMap((d) => d.courses.slice(0, 2).map((c) => ({ label: shortCourse(c.name), href: c.slug ? `/colleges/course/${c.slug}` : "/courses" })));
+  const tickerItems = [
+    ...noticeTabs.flatMap((t) => t.items.slice(0, 2)).map((n) => ({ label: n.title, href: n.url })),
+    ...courseNames.slice(0, 14).map((c) => ({ label: `${c.label} admissions open`, href: c.href })),
+  ].slice(0, 20);
 
   const by = (g: CollegeGroup) => colleges.filter((c) => c.group === g);
   const readyDownloads = dls.filter((d) => d.ready).map((d) => ({ label: d.title, href: d.href ?? "/downloads" }));
@@ -47,12 +56,13 @@ export async function HomeSections({ site: base }: { site: SiteConfig }) {
     <>
       <BannerSlider banners={banners} />
       {countdown ? <CountdownStrip countdown={countdown} /> : <CountdownBanner {...h.countdown} />}
+      <Ticker label="Latest" className="slim" items={tickerItems} />
       <UpdatesSection site={site} tabs={tabs} options={options} />
-      <CoursesSection heading={h.coursesHeading} depts={depts} fallback={h.courseDepts} />
+      <CoursesSection heading={h.coursesHeading} depts={depts} fallback={h.courseDepts} siteKey={key} />
       <AboutSection about={h.about} stats={h.stats} downloads={brochure} />
       <PromoStrip promo={h.promo} />
       <CollegeColumns
-        title={ct.title} subtitle={ct.subtitle}
+        title={ct.title} subtitle={ct.subtitle} focus={key === "guidance" ? undefined : "ipu-colleges"}
         columns={[
           { id: "ipu-colleges", heading: { title: "IPU Colleges", subtitle: h.ipuHeading.subtitle }, colleges: by("ipu"), viewAll: "/colleges?group=ipu" },
           { id: "ncr-colleges", heading: { title: "Delhi-NCR Private", subtitle: h.ncrHeading.subtitle }, colleges: by("ncr-private"), viewAll: "/colleges?group=ncr" },
@@ -70,6 +80,7 @@ export async function HomeSections({ site: base }: { site: SiteConfig }) {
       <PromoStrip promo={h.promo} />
       <FaqDownloadsSection heading={h.faqHeading} faqs={faqItems} downloads={downloads} />
       <ContactSection site={site} office={office} options={options} />
+      <Motion />
     </>
   );
 }

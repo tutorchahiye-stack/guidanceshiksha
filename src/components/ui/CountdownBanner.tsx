@@ -53,7 +53,7 @@ export function CountdownStrip({ countdown, countdowns }: { countdown?: Countdow
             ))}
           </div>
         )}
-        <Link className="cds-cta" href={c.href}>{c.cta} <Icon n="arrow" /></Link>
+        <Link className="cds-cta" href={c.href} prefetch={c.href.startsWith("/") ? true : undefined}>{c.cta} <Icon n="arrow" /></Link>
       </div>
     </section>
   );

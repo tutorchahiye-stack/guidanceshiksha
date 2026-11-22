@@ -52,6 +52,7 @@ export default function EnquiryForm({ courses = [], courseGroups, cities, defaul
     if (v.name.trim().length < 2) errs.name = "Please enter your name.";
     const pe = phoneError(v.mobile);
     if (pe) errs.mobile = pe;
+    if (v.city.trim().length < 2) errs.city = "Please enter your city.";
     if (!short) { const ee = emailError(v.email); if (ee) errs.email = ee; }
     if (!f.get("consent")) errs.consent = "Please tick the box to continue.";
     setFields(errs);
@@ -60,7 +61,7 @@ export default function EnquiryForm({ courses = [], courseGroups, cities, defaul
     setError("");
     const message = v.message.trim();
     const res = await submitLead({
-      name: v.name.trim(), mobile: v.mobile, email: short ? undefined : v.email, city: short ? undefined : v.city || undefined, course: v.course.trim(),
+      name: v.name.trim(), mobile: v.mobile, email: short ? undefined : v.email, city: v.city.trim(), course: v.course.trim(),
       message: [heading.startsWith("Enquire about") ? heading : "", message].filter(Boolean).join(" | ") || undefined,
       consent: true, source: source ?? sourceFor(path), website: String(f.get("website") ?? ""),
     });
@@ -92,7 +93,7 @@ export default function EnquiryForm({ courses = [], courseGroups, cities, defaul
         <PhoneField id={`${id}-m`} value={v.mobile} onChange={(x) => set("mobile")(cleanPhone(x))} error={bad("mobile")} disabled={busy} />
         {!short && <EmailField id={`${id}-em`} value={v.email} onChange={set("email")} error={bad("email")} disabled={busy} />}
         <Combobox id={`${id}-course`} label="Course of interest" value={v.course} onChange={set("course")} groups={groups} placeholder="Search course, e.g. BTech" disabled={busy} />
-        {!short && <Combobox id={`${id}-city`} label="City (optional)" value={v.city} onChange={set("city")} groups={cityGroups} placeholder="Search your city / area" disabled={busy} autoComplete="address-level2" />}
+        <Combobox id={`${id}-city`} label="City *" value={v.city} onChange={set("city")} groups={cityGroups} placeholder="Search your city / area" disabled={busy} autoComplete="address-level2" error={bad("city")} required />
         {!short && (
           <div className="eq-f eq-full">
             <label className="eq-l" htmlFor={`${id}-msg`}>Message (optional)</label>

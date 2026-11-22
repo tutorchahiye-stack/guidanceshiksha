@@ -331,3 +331,26 @@ body.portal-printing .portal #prt{display:block!important}body.portal-printing #
   .portal form.enq input:not([type=checkbox]),.portal form.enq select,.portal form.enq textarea{min-height:48px;font-size:16px}
   .portal .sbar .btn{min-height:52px;font-size:16px}.portal .cs-later{margin-left:0}
 }
+
+/* Sign-in: instructions card first on small screens; stays in the right column on desktop. */
+.portal .pt-grid>.pt-side{order:2}
+.portal .pt-btn-primary,.portal .pt-primary{font-weight:700;box-shadow:0 6px 16px rgba(224,36,58,.28)}
+@media(max-width:860px){.portal .pt-grid>.pt-side{order:0}}
+/* Compact mobile controls */
+@media(max-width:640px){
+  .portal{overflow-x:hidden}
+  .portal .btn{min-height:40px;padding:0 16px;font-size:14px;border-radius:9px}
+  .portal .sbar .btn{min-height:40px;font-size:14px}
+  .portal .btn.pt-sm{min-height:32px;font-size:13px}
+  .portal form.enq input:not([type=checkbox]),.portal form.enq select,.portal form.enq textarea{min-height:44px;font-size:16px;padding-top:6px;padding-bottom:6px}
+  .portal .enq{gap:6px 10px}
+  .portal .enq label{font-size:12px}
+  .portal .pin{gap:6px;margin-bottom:4px;flex-wrap:nowrap}
+  .portal .pin b{font-size:17px;letter-spacing:3px;padding:7px 10px}
+  .portal .pin button{width:32px;height:32px;flex:none}
+  .portal .pt-side{padding:12px 14px}.portal .pt-side h3{font-size:15px;margin-bottom:6px}.portal .pt-side li,.portal .pt-ul li{font-size:13px;margin-bottom:6px}
+  .portal .pt-grid{gap:12px}
+  .portal .pt-new{padding-top:12px;padding-bottom:12px}.portal .pt-new .ib{width:36px;height:36px}.portal .pt-new span{font-size:13px}
+  .portal .pt-card form.enq{padding:12px 14px}
+  .portal .pt-new .btn{min-height:44px}
+}

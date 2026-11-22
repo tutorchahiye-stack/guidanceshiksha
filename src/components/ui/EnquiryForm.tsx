@@ -49,7 +49,8 @@ export function EnquiryForm({ courses, courseGroups, cities, source, course, con
     if (v.name.trim().length < 2) errs.name = "Please enter your name.";
     const pe = phoneError(v.mobile);
     if (pe) errs.mobile = pe;
-    if (!short) { const ee = emailError(v.email); if (ee) errs.email = ee; if (!v.city.trim()) errs.city = "Please choose or type your city."; }
+    if (!short) { const ee = emailError(v.email); if (ee) errs.email = ee; }
+    if (!v.city.trim()) errs.city = "Please choose or type your city.";
     if (!v.course.trim()) errs.course = "Please choose a course.";
     if (!fd.get("consent")) errs.consent = "Please tick the box to continue.";
     setFields(errs);
@@ -58,7 +59,7 @@ export function EnquiryForm({ courses, courseGroups, cities, source, course, con
     setError("");
     setDone(false);
     const res = await submitLead({
-      name: v.name.trim(), mobile: v.mobile, email: short ? undefined : v.email, city: short ? undefined : v.city, course: v.course.trim(),
+      name: v.name.trim(), mobile: v.mobile, email: short ? undefined : v.email, city: v.city.trim(), course: v.course.trim(),
       message: context ? `Enquiry about: ${context}` : undefined, consent: true, source: short ? `${source} (short)` : source, website: String(fd.get("website") ?? ""),
     });
     setBusy(false);
@@ -84,7 +85,7 @@ export function EnquiryForm({ courses, courseGroups, cities, source, course, con
       </div>
       <PhoneField id={id("p")} value={v.mobile} onChange={(x) => set("mobile")(cleanPhone(x))} error={bad("mobile")} disabled={busy} />
       {!short && <EmailField id={id("e")} value={v.email} onChange={set("email")} error={bad("email")} disabled={busy} />}
-      {!short && <Combobox id={id("city")} label="City" value={v.city} onChange={set("city")} groups={cityGroups} placeholder="Search your city / area" error={bad("city")} disabled={busy} autoComplete="address-level2" />}
+      <div className={short ? "eq-full" : undefined}><Combobox id={id("city")} label="City *" value={v.city} onChange={set("city")} groups={cityGroups} placeholder="Search your city / area" error={bad("city")} disabled={busy} autoComplete="address-level2" /></div>
       <div className="eq-full">
         <Combobox id={id("c")} label="Course" value={v.course} onChange={set("course")} groups={groups} placeholder="Search course, e.g. BTech" error={bad("course")} disabled={busy} />
       </div>

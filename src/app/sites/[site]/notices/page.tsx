@@ -1,5 +1,7 @@
 import { getSiteByKey, type SiteParams } from "@/lib/site";
-import PageShell from "@/components/pages/PageShell";
+import PageHero from "@/components/layout/PageHero";
+import NoticeAside from "@/components/pages/NoticeAside";
+import "@/styles/pages.css";
 import NoticeBoard, { type NoticeTab } from "@/components/pages/NoticeBoard";
 import { loadNoticeTabs } from "@/components/home/data";
 import { JsonLd, breadcrumbLd, crumbs, pageMetadata } from "@/components/pages/meta";
@@ -16,9 +18,10 @@ export default async function NoticesPage({ params }: SiteParams) {
   return (
     <>
       <JsonLd data={breadcrumbLd(site, [{ name: "Notices", path: "/notices" }])} />
-      <PageShell title="Notices & Updates" subtitle="Official notices and our updates in one place." crumbs={crumbs({ label: "Notices" })}>
-        <NoticeBoard tabs={tabs} />
-      </PageShell>
+      <PageHero title="Notices & Updates" subtitle="Official notices and our updates in one place." crumbs={crumbs({ label: "Notices" })} />
+      <div className="pw">
+        <NoticeBoard tabs={tabs} aside={<NoticeAside site={site} />} />
+      </div>
     </>
   );
 }

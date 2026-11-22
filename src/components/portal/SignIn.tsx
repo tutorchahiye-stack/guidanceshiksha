@@ -47,22 +47,6 @@ export function SignIn() {
   return (
     <>
       <div className="pt-grid">
-        <div className="card pt-card">
-          <CardHead icon="lock" title="Registered Candidates Sign-In" extra={<span className="pt-tag">Secure Login</span>} />
-          <form className="enq nolead" onSubmit={submit}>
-            <Field name="email" label="Email Id" type="email" icon="mail" full extra={{ autoComplete: "username" }} />
-            <Field name="pw" label="Password" type="password" icon="lock" full extra={{ autoComplete: "current-password" }} />
-            <PinBox pin={pin} onRefresh={refresh} />
-            <div className="full pt-links"><a href="#/forgot">Forgot Password?</a><i /><a href="#/forgotid">Forgot Login Id?</a></div>
-            <button className="btn full" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign In"}</button>
-            <FormError text={error} />
-          </form>
-          <div className="pt-new">
-            <span className="ib"><Icon name="userplus" /></span>
-            <div><b>New Candidate Registration</b><span>Apply for the first time</span></div>
-            <a className="btn pulse" href="#/signup">New Registration <Icon name="arrow" /></a>
-          </div>
-        </div>
         <aside className="card pt-side">
           <h3><Icon name="shield" /> Important Instructions</h3>
           <ul className="pt-ul">
@@ -72,6 +56,22 @@ export function SignIn() {
           </ul>
           <p className="caution"><b>Note:</b> Use the email id and password you created while registering.</p>
         </aside>
+        <div className="card pt-card">
+          <CardHead icon="lock" title="Registered Candidates Sign-In" extra={<span className="pt-tag">Secure Login</span>} />
+          <form className="enq nolead" onSubmit={submit}>
+            <Field name="email" label="Email Id" type="email" icon="mail" full extra={{ autoComplete: "username" }} />
+            <Field name="pw" label="Password" type="password" icon="lock" full extra={{ autoComplete: "current-password" }} />
+            <PinBox pin={pin} onRefresh={refresh} />
+            <div className="full pt-links"><a href="#/forgot">Forgot Password?</a><i /><a href="#/forgotid">Forgot Login Id?</a></div>
+            <button className="btn ghost full" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign In"}</button>
+            <FormError text={error} />
+          </form>
+          <div className="pt-new">
+            <span className="ib"><Icon name="userplus" /></span>
+            <div><b>New Candidate Registration</b><span>Apply for the first time</span></div>
+            <a className="btn pulse pt-primary" href="#/signup">New Registration <Icon name="arrow" /></a>
+          </div>
+        </div>
       </div>
       <DocStrip />
     </>

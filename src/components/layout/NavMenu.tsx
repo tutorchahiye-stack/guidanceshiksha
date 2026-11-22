@@ -236,7 +236,7 @@ export function NavMenu({ nav, cta, phone, whatsapp }: Props) {
   const tel = phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : "";
   return (
     <>
-      <Link className="hd-reg-m" href={cta.href}>{cta.label}</Link>
+      <Link className="hd-reg-m" href={cta.href} prefetch>{cta.label}</Link>
       <button
         ref={burger}
         type="button"
@@ -253,7 +253,7 @@ export function NavMenu({ nav, cta, phone, whatsapp }: Props) {
           <ul ref={listRef} className="hd-list">{nav.map(renderItem)}</ul>
         </div>
         <div className="hd-dfoot">
-          <Link className="hd-dreg" href={cta.href}>{cta.label} <Icon n="arrow" /></Link>
+          <Link className="hd-dreg" href={cta.href} prefetch>{cta.label} <Icon n="arrow" /></Link>
           {(phone || whatsapp) && (
             <div className="hd-dcall">
               {phone && <a href={tel}><Icon n="phone" /> Call us</a>}
@@ -262,7 +262,7 @@ export function NavMenu({ nav, cta, phone, whatsapp }: Props) {
           )}
         </div>
       </nav>
-      <Link className="hd-cta" href={cta.href}><span>{cta.label}</span>{cta.sub && <small>{cta.sub}</small>}</Link>
+      <Link className="hd-cta" href={cta.href} prefetch><span>{cta.label}</span>{cta.sub && <small>{cta.sub}</small>}</Link>
     </>
   );
 }

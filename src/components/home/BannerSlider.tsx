@@ -52,7 +52,7 @@ export function BannerSlider({ banners }: { banners: Banner[] }) {
         {banners.map((b, k) => {
           const cur = k === i;
           const external = ext(b.href);
-          const cls = "btn yel lg pulse";
+          const cls = "btn reg lg";
           const label = <>{b.cta ?? "Know more"} <Icon n="arrow" /></>;
           return (
             <div className="slide" key={k} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}`} aria-hidden={!cur} style={b.image ? undefined : { background: TONES[b.tone ?? "navy"] }}>

@@ -280,3 +280,151 @@ a.hm-mi:hover{border-color:var(--navy)}
 .hm-more{display:inline-flex;align-items:center;gap:6px;justify-content:center}
 .hm-cp .hm-more{display:flex;align-items:center;justify-content:center;gap:6px}
 .hm-cp .hm-more .i,.hm-cp .hm-more svg{display:inline-block;flex:none}
+
+/* ====================================================================================================================
+   Round 3 polish (UI only). Later rules override the earlier ones above on purpose.
+   ==================================================================================================================== */
+
+/* ---- scroll reveal (class added by <Motion/>; content stays visible without JS) ---- */
+.rv{transition:opacity .55s ease,transform .55s ease}
+.rvj .rv:not(.in){opacity:0;transform:translateY(16px)}
+@media (prefers-reduced-motion:reduce){.rvj .rv:not(.in){opacity:1;transform:none}.rv{transition:none}}
+.hm-cp,.hm-step a,.hm-tb,.hm-pl a,.rvc,.hm-kc{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+@media (hover:hover){.hm-cp:hover,.hm-step a:hover,.hm-tb:hover,.rvc:hover,.hm-kc:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(11,37,89,.14)}}
+
+/* ---- enquiry form + notices ---- */
+.hm-ue{align-items:stretch}
+.hm-fc{display:flex;flex-direction:column;padding:16px}
+.hm-fc .fh{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.hm-fc form{flex:1;align-content:space-between}
+.hm-nb{display:flex;flex-direction:column}
+.hm-nl{grid-template-columns:minmax(0,1fr);max-height:none;overflow:visible;flex:1;align-content:start}
+.hm-ni a{-webkit-line-clamp:2;font-size:15px}
+.hm-nf{margin-top:auto}
+@media (max-width:760px){.hm-ni:nth-child(n+4){display:none}.hm-tabs button{min-height:40px;padding:0 12px;font-size:14px}}
+
+/* ---- courses: plain wrapped list ---- */
+.hm-pl{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.hm-pl a{display:inline-block;padding:8px 16px;border:1px solid #cdd7ea;border-radius:999px;background:#fff;color:var(--navy);font:600 14.5px/1.3 var(--f-body)}
+.hm-pl a:hover{border-color:var(--red);color:var(--red);transform:translateY(-2px)}
+.hm-dp{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px;margin-top:16px;font-size:14px;color:var(--muted)}
+.hm-dp b{color:var(--navy);font-weight:600}
+.hm-dp a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:700px){.hm-pl{justify-content:flex-start;gap:8px}.hm-pl li.x{display:none}.hm-pl a{padding:7px 13px;font-size:14px}.hm-dp{display:none}}
+
+/* ---- colleges: numbered rows ---- */
+.hm-cgrid{align-items:stretch}
+.hm-cp{display:flex;flex-direction:column;padding:0 0 14px;overflow:hidden}
+.hm-ch{margin:0 0 6px;font-size:15px}
+.hm-ch span{display:flex;align-items:center;gap:10px;padding:11px 16px;background:linear-gradient(90deg,color-mix(in srgb,var(--navy) 10%,#fff),#fff);border-left:5px solid var(--red);font:700 15.5px/1.25 var(--f-head);color:var(--navy);letter-spacing:.01em}
+.hm-cl{list-style:none;margin:0;padding:0 14px;flex:1}
+.hm-cr{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.hm-cr:first-child{border-top:0}
+.hm-cr .no{width:24px;height:24px;border-radius:50%;background:#eaf0ff;color:var(--navy);font:700 12px var(--f-head);display:grid;place-items:center}
+.hm-cr>div{min-width:0}
+.hm-cr a.n{font:600 14.5px/1.35 var(--f-body);color:var(--text);display:block;overflow-wrap:anywhere}
+.hm-cr small{display:block;font-size:12.5px;color:var(--muted)}
+.hm-vd{font:600 13px var(--f-body);color:var(--red);white-space:nowrap;padding:6px 2px}
+.hm-vd:hover{text-decoration:underline}
+.hm-cp>.hm-more,.hm-btnrow .hm-more{display:flex;width:calc(100% - 28px);min-height:42px;margin:10px 14px 0;font-size:14px;padding:0 12px;white-space:normal;text-align:center}
+.hm-btnrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.hm-btnrow .hm-more{width:100%;margin:0;height:100%}
+.hm-two .hm-cl{display:grid;grid-template-columns:1fr 1fr;column-gap:34px}
+.hm-two .hm-cr:nth-child(2){border-top:0}
+@media (max-width:900px){.hm-cgrid{grid-template-columns:minmax(0,1fr);gap:14px}.hm-two .hm-cl{grid-template-columns:minmax(0,1fr)}.hm-two .hm-cr:nth-child(2){border-top:1px solid var(--line)}}
+@media (max-width:700px){.hm-cr:nth-child(n+6){display:none}.hm-btnrow{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- admission steps: clickable ---- */
+.hm-step{padding:0;background:none;border:0;box-shadow:none;animation:none !important}
+.hm-step a{display:block;height:100%;padding:22px 16px 16px;border-radius:16px;position:relative;background:#fff;border:1px solid var(--line);box-shadow:var(--sh)}
+.hm-step a:hover h3{color:var(--red)}
+.hm-step h3{font-size:16px}
+.hm-step p{font-size:13.5px}
+@media (max-width:700px){.hm-step a{padding:20px 12px 12px}.hm-step .ib{width:44px;height:44px;font-size:22px}}
+
+/* ---- about: premium ---- */
+.hm-about{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:30px;align-items:stretch;padding:30px;border-radius:20px;border:1px solid #dbe4f5;box-shadow:0 14px 40px rgba(11,37,89,.10);background:linear-gradient(135deg,#fff 55%,color-mix(in srgb,var(--navy) 6%,#fff))}
+.hm-eyebrow{display:inline-block;background:color-mix(in srgb,var(--red) 12%,#fff);color:var(--red);font:700 12px var(--f-head);letter-spacing:.12em;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:8px}
+.hm-about h2{font-size:clamp(22px,2.6vw,30px);color:var(--navy)}
+.hm-about p{color:#2d3950;font-size:15px;line-height:1.65}
+.hm-ticks{grid-template-columns:1fr 1fr;gap:10px}
+.hm-ticks li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #dbe4f5;border-radius:12px;padding:8px 10px;font:600 14px/1.35 var(--f-body);color:var(--navy)}
+.hm-ticks .ib{width:34px;height:34px;font-size:17px;border-radius:10px;background:var(--navy);color:#fff;flex:none}
+.hm-ticks .ib .i{color:#fff;margin:0}
+.hm-btns .btn{min-height:42px;font-size:14.5px}
+.hm-ab-r{display:flex;flex-direction:column;gap:12px}
+.hm-aimg{margin:0;flex:1;min-height:180px;aspect-ratio:auto}
+.hm-trust{gap:12px}
+.hm-tb{background:#fff;border:1px solid #dbe4f5;box-shadow:0 4px 14px rgba(11,37,89,.07);padding:12px}
+.hm-tb .ib{width:44px;height:44px;font-size:22px;border-radius:12px;background:var(--navy);color:var(--yel)}
+.hm-tb b{font-size:19px;color:var(--navy)}
+.hm-tb span:not(.ib){font-size:12.5px;color:#3d4a62}
+@media (max-width:900px){.hm-about{grid-template-columns:minmax(0,1fr);padding:18px;gap:16px}.hm-aimg{min-height:0;aspect-ratio:16/9;flex:none}}
+@media (max-width:560px){.hm-ticks{grid-template-columns:1fr}.hm-ticks li{padding:7px 9px}.hm-tb{padding:10px}.hm-tb .ib{width:38px;height:38px;font-size:19px}.hm-tb b{font-size:16px}}
+
+/* ---- institutes marquee: slower ---- */
+.hm-mr{animation-duration:var(--d,80s)}
+.hm-mr.rev{animation-duration:var(--d,88s)}
+
+/* ---- testimonials carousel ---- */
+.hm-gr-w{display:flex;justify-content:center;margin:-6px 0 14px}
+.hm-gr{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #dadce0;border-radius:999px;padding:6px 16px 6px 12px;box-shadow:0 2px 10px rgba(11,37,89,.08);color:#202124}
+.hm-gr:hover{box-shadow:0 6px 16px rgba(11,37,89,.16)}
+.hm-gr .g{width:22px;height:22px}
+.hm-gr b{font:700 18px var(--f-head);color:#202124}
+.hm-gr .stars{display:inline-flex;color:#FBBC04;font-size:15px}
+.hm-gr small{font-size:12.5px;color:#5f6368}
+.hm-car{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.hm-car .rvc{flex:0 0 min(340px,84%);scroll-snap-align:start}
+.hm-car .rvc blockquote{font-size:14px;line-height:1.55}
+@media (min-width:1100px){.hm-car .rvc{flex-basis:calc((100% - 28px)/3)}}
+
+/* ---- faq + downloads: equal boxes, smaller text ---- */
+.hm-fd .faq{font-size:14px}
+.hm-fd .faq button,.hm-fd .faq summary,.hm-fd .faq h3,.hm-fd .faq h4{font-size:14.5px!important;line-height:1.4}
+.hm-fd .faq p,.hm-fd .faq div{font-size:14px;line-height:1.55}
+.hm-fd h3{font-size:17px}
+.hm-fd>.card{padding:16px}
+.hm-dl{grid-auto-rows:minmax(46px,1fr);align-content:stretch}
+.hm-dl a{font-size:14px}
+
+/* ---- contact ---- */
+.hm-ct{align-items:stretch}
+.hm-ctl{display:flex;flex-direction:column;gap:10px;min-width:0}
+.hm-cards{gap:10px}
+.hm-kc{padding:10px 12px}
+.hm-kc a,.hm-kc span.v{font-size:14px;line-height:1.45;min-height:0}
+.hm-map{flex:1;min-height:200px;aspect-ratio:auto;margin:0}
+.hm-qrs{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px}
+.hm-qrs figure{margin:0;text-align:center;width:96px}
+.hm-qrs img{width:84px;height:84px;margin:0 auto;border:1px solid var(--line);border-radius:8px;background:#fff;padding:2px}
+.hm-qrs figcaption{font-size:11.5px;line-height:1.25;color:var(--muted);margin-top:3px}
+.hm-qrs .hm-btns{margin-left:auto}
+
+/* ---- social tiles (official icons, no hover recolour) ---- */
+.hm-soc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.hm-soc a{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;background:#fff;border:1px solid var(--line);border-radius:12px;font:600 15px var(--f-body);color:var(--navy);box-shadow:var(--sh)}
+.hm-soc a .i{font-size:24px}
+.hm-soc a:hover{transform:translateY(-2px)}
+.hm-vall .btn{min-height:44px}
+
+/* ---- inputs: equal height, chevron padding ---- */
+.eq-in,.eq-ph{height:44px}
+.eq-cbx .eq-in{padding-right:40px}
+.eq-cbx .eq-chev{right:12px;width:16px;height:44px}
+.eq-f{align-self:stretch}
+
+/* ---- mobile scale-down ---- */
+@media (max-width:600px){
+  .hm-vall{margin-top:12px}
+  .hm-fc{padding:14px}
+  .hm-cp>.hm-more{min-height:40px}
+  .hm-qrs .hm-btns{margin-left:0;width:100%}
+  .hm-qrs .hm-btns .btn{flex:1}
+  .hm-map{min-height:220px}
+  .eq-in,.eq-ph{height:42px;font-size:14.5px}
+  .eq-l{font-size:12.5px}
+}
+/* About: when there is no image (JEE/CUET) the trust tiles stretch to fill the column, no empty space */
+.hm-ab-r .hm-trust{flex:1;grid-auto-rows:1fr;align-content:stretch}
+.hm-ab-r .hm-trust .hm-tb{align-items:center}

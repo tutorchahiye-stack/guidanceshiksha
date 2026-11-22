@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { SiteConfig } from "@/sites/types";
 import { Icon } from "@/components/ui/Icon";
 import { SocialLinks } from "./SocialLinks";
-import { BrandMark } from "./BrandMark";
+import { LogoImage } from "@/components/ui/LogoImage";
 import type { ChromeData } from "./chrome-data";
 
 const tel = (p: string) => `tel:${p.replace(/[^\d+]/g, "")}`;
@@ -21,14 +21,13 @@ export function Footer({ site, data }: { site: SiteConfig; data: Pick<ChromeData
       <div className="wrap">
         <div className="ft-top">
           <div className="ft-brand">
-            <BrandMark siteKey={site.key} />
-            <div>
-              <p className="ft-name">{site.name}</p>
-              <p className="ft-tag">{site.tagline}</p>
-            </div>
+            <Link href="/" className="ft-logo" aria-label={`${site.name} home`}>
+              <LogoImage siteKey={site.key} name={site.name} white height={52} fallback={<span className="ft-name">{site.name}</span>} />
+            </Link>
+            <p className="ft-tag">{site.tagline}</p>
           </div>
           <div className="ft-act">
-            <Link className="btn yel pulse" href={site.cta.href}>{site.cta.label} <Icon n="arrow" /></Link>
+            <Link className="btn reg" href={site.cta.href} prefetch>{site.cta.label} <Icon n="arrow" /></Link>
             <button type="button" className="btn out" data-enq="">Enquire Now</button>
             <SocialLinks social={site.contact.social} />
           </div>
@@ -58,7 +57,7 @@ export function Footer({ site, data }: { site: SiteConfig; data: Pick<ChromeData
           <section className="ft-seo" aria-label="Explore programmes">
             <h4>Explore Programmes</h4>
             {programmes.map((p) => (
-              <p key={p.slug}>
+              <p key={p.slug} className="ft-grp">
                 <b><Link href={`/courses#${p.slug}`}>{p.dept}</Link></b>
                 <Slashes items={p.courses} />
               </p>

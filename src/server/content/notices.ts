@@ -11,7 +11,7 @@ import { cached } from "./cache";
 import { siteTag } from "./tags";
 import { forSite, isoDate, siteIdOf } from "./scope";
 
-export type PublicNotice = Notice & { pinned?: boolean };
+export type PublicNotice = Notice & { pinned?: boolean; summary?: string };
 export type PublicNoticeGroups = Omit<NoticeGroups, "official" | "own" | "ipu" | "nta"> & { official: PublicNotice[]; own: PublicNotice[]; ipu: PublicNotice[]; nta: PublicNotice[] };
 
 const STATIC_IDS = new Set(STATIC_OFFICIAL_NOTICES.map((n) => n.id));
@@ -25,7 +25,7 @@ async function loadDbNotices(key: SiteKey): Promise<PublicNotice[] | null> {
   if (!rows.length) return null;
   const now = Date.now();
   return rows.filter((r) => r.status === "published" && r.publishedAt.getTime() <= now).map((r) => ({
-    id: r.externalId ?? r.id, title: r.title, date: isoDate(r.publishedAt), source: r.source as NoticeSource, url: r.url, category: r.category as NoticeCategory, pinned: r.pinned || undefined,
+    id: r.externalId ?? r.id, title: r.title, date: isoDate(r.publishedAt), source: r.source as NoticeSource, url: r.url, category: r.category as NoticeCategory, pinned: r.pinned || undefined, summary: r.summary || undefined,
   }));
 }
 

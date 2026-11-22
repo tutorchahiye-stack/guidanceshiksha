@@ -166,13 +166,23 @@ export function buildNav(portal: boolean, scope?: CatalogScope, catalog: NavCata
   if (portal) {
     nav.splice(nav.length - 1, 0, {
       label: "Exam Portal",
-      href: "/portal/admit-card",
+      href: "/portal",
       children: [
-        { label: "Admit Card", href: "/portal/admit-card" },
-        { label: "Mock Test", href: "/portal/mock-test" },
+        { label: "Portal Home", href: "/portal" },
+        { label: "Important Dates", href: "/portal/dates" },
+        { label: "Exam Instructions", href: "/portal/instructions" },
         { label: "Syllabus & Pattern", href: "/portal/syllabus" },
+        { label: "Sample Papers", href: "/portal/sample-papers" },
+        { label: "Mock Test", href: "/portal/mock-test" },
+        { label: "Admit Card", href: "/portal/admit-card" },
+        { label: "Exam Centre & Mode", href: "/portal/centres" },
+        { label: "Answer Key", href: "/portal/answer-key" },
         { label: "Result", href: "/portal/result" },
+        { label: "Score Card", href: "/portal/scorecard" },
         { label: "Scholarship", href: "/portal/scholarship" },
+        { label: "Merit List", href: "/portal/merit-list" },
+        { label: "Counselling & Admission", href: "/portal/counselling" },
+        { label: "Helpdesk", href: "/portal/helpdesk" },
       ],
     });
   }

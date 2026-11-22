@@ -8,7 +8,7 @@ import { EXAMS_LIST } from "@/data/exams-list";
 import { getExam } from "@/server/content/directory";
 import { getCollegesForExam } from "@/server/content/catalog-queries";
 import { getNotices } from "@/server/content/notices";
-import CollegeRow from "@/components/pages/CollegeRow";
+import ExamColleges from "@/components/pages/ExamColleges";
 import "@/styles/colleges.css";
 import { JsonLd, breadcrumbLd, crumbs, pageMetadata, siteUrl } from "@/components/pages/meta";
 
@@ -175,7 +175,7 @@ export default async function ExamDetail({ params }: Params) {
               <h2 id="h-colleges">Colleges accepting {e.name}</h2>
               {accepting.length > 0 ? (
                 <>
-                  <ul className="cx-list" style={{ marginTop: 0 }}>{accepting.slice(0, 10).map((r) => <li key={r.s}><CollegeRow r={r} showExams={false} /></li>)}</ul>
+                  <ExamColleges rows={accepting} max={12} />
                   <p className="mt-3"><Link href={findHref} className="font-semibold text-[var(--red)] underline">See all {accepting.length} colleges with filters</Link></p>
                   {accepting.some((r) => r.exD) && <p className="note">Shown by the usual admission route of each college type. Verify the accepted exams on the college&apos;s official website.</p>}
                 </>

@@ -7,11 +7,12 @@ import CollegeRow from "./CollegeRow";
 import { CheckList, FilterGroup, MultiPick, type Opt } from "./FilterControls";
 import { CATEGORY_NAMES, FEE_BUCKETS, GROUP_OF, KEY_OF, baseOf, type CIRow, type ExamOpt } from "@/lib/college-index";
 
-type SortKey = "" | "name" | "fee" | "city";
-type F = { q: string; group: string[]; own: string[]; reg: string[]; st: string[]; city: string[]; area: string[]; pin: string; dept: string[]; course: string[]; level: string[]; exam: string[]; aff: string[]; fee: string[]; sort: SortKey };
-const EMPTY: F = { q: "", group: [], own: [], reg: [], st: [], city: [], area: [], pin: "", dept: [], course: [], level: [], exam: [], aff: [], fee: [], sort: "" };
+type SortKey = "" | "name" | "namez" | "fee" | "feehi" | "city" | "newest" | "progs";
+const SORTS: SortKey[] = ["name", "namez", "fee", "feehi", "city", "newest", "progs"];
+type F = { q: string; group: string[]; own: string[]; reg: string[]; st: string[]; city: string[]; area: string[]; pin: string; dept: string[]; course: string[]; level: string[]; exam: string[]; aff: string[]; fee: string[]; sort: SortKey; page: number; size: number };
+const EMPTY: F = { q: "", group: [], own: [], reg: [], st: [], city: [], area: [], pin: "", dept: [], course: [], level: [], exam: [], aff: [], fee: [], sort: "", page: 1, size: 10 };
 const LEVELS = ["UG", "PG", "Diploma", "PhD"];
-const PAGE = 30;
+const SIZES = [10, 20, 50];
 
 const slug = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const list = (v: string | null) => (v ? v.split(",").map((x) => x.trim()).filter(Boolean) : []);
@@ -43,7 +44,9 @@ function parse(sp: URLSearchParams, c: Ctx): F {
     exam: list(sp.get("exam")).filter((e) => c.exams.includes(e)),
     aff: pick(list(sp.get("aff")), c.affs),
     fee: list(sp.get("fee")).filter((k) => FEE_BUCKETS.some((b) => b.key === k)),
-    sort: s === "name" || s === "fee" || s === "city" ? s : "",
+    sort: SORTS.includes(s as SortKey) ? (s as SortKey) : "",
+    page: Math.max(1, parseInt(sp.get("page") ?? "1", 10) || 1),
+    size: SIZES.includes(parseInt(sp.get("size") ?? "", 10)) ? parseInt(sp.get("size") ?? "10", 10) : 10,
   };
 }
 function toQs(f: F) {
@@ -54,6 +57,8 @@ function toQs(f: F) {
   if (f.pin) p.set("pin", f.pin);
   put("dept", f.dept.map(slug)); put("course", f.course); put("level", f.level); put("exam", f.exam); put("aff", f.aff); put("fee", f.fee);
   if (f.sort) p.set("sort", f.sort);
+  if (f.size !== 10) p.set("size", String(f.size));
+  if (f.page > 1) p.set("page", String(f.page));
   return p.toString();
 }
 
@@ -96,11 +101,17 @@ function run(hay: Hay[], f: F, examNames: Map<string, string>) {
     return s;
   };
   const byName = (a: Hay, b: Hay) => a.r.n.localeCompare(b.r.n);
-  const sort = f.sort || (tokens.length ? "rel" : "name");
+  const ipuFirst = (a: Hay, b: Hay) => Number(b.r.cat === "ipu") - Number(a.r.cat === "ipu") || byName(a, b);
+  const sort = f.sort || (tokens.length ? "rel" : "default");
   if (sort === "fee") out = [...out].sort((a, b) => (a.r.fmin ?? Infinity) - (b.r.fmin ?? Infinity) || byName(a, b));
+  else if (sort === "feehi") out = [...out].sort((a, b) => (b.r.fmin ?? -1) - (a.r.fmin ?? -1) || byName(a, b));
   else if (sort === "city") out = [...out].sort((a, b) => a.r.city.localeCompare(b.r.city) || byName(a, b));
-  else if (sort === "rel") out = [...out].map((x) => ({ x, k: score(x) })).sort((a, b) => b.k - a.k || byName(a.x, b.x)).map((e) => e.x);
-  else out = [...out].sort(byName);
+  else if (sort === "name") out = [...out].sort(byName);
+  else if (sort === "namez") out = [...out].sort((a, b) => byName(b, a));
+  else if (sort === "newest") out = [...out].sort((a, b) => (parseInt(b.r.est ?? "0", 10) || 0) - (parseInt(a.r.est ?? "0", 10) || 0) || byName(a, b));
+  else if (sort === "progs") out = [...out].sort((a, b) => b.r.p.length - a.r.p.length || byName(a, b));
+  else if (sort === "rel") out = [...out].map((x) => ({ x, k: score(x) })).sort((a, b) => b.k - a.k || ipuFirst(a.x, b.x)).map((e) => e.x);
+  else out = [...out].sort(ipuFirst);
   return { rows: out.map((x) => x.r), near };
 }
 
@@ -212,22 +223,21 @@ export default function CollegeExplorer({ rows, exams, qs: spStr = "", rail }: {
   const lastQs = useRef(toQs(f));
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<F>(f);
-  const [limit, setLimit] = useState(PAGE);
-  const openBtn = useRef<HTMLButtonElement>(null);
+    const openBtn = useRef<HTMLButtonElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const next = parse(new URLSearchParams(spStr), ctx);
-    if (toQs(next) !== lastQs.current) { lastQs.current = toQs(next); setF(next); setLimit(PAGE); }
+    if (toQs(next) !== lastQs.current) { lastQs.current = toQs(next); setF(next); }
   }, [spStr, ctx]);
 
   const commit = useCallback((n: F) => {
-    setF(n); setLimit(PAGE);
+    setF(n);
     const qs = toQs(n);
     if (qs !== lastQs.current) { lastQs.current = qs; window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname); }
   }, []);
-  const set = useCallback((p: Partial<F>) => commit({ ...f, ...p }), [commit, f]);
-  const clear = () => commit({ ...EMPTY, sort: f.sort });
+  const set = useCallback((p: Partial<F>) => commit({ ...f, page: 1, ...p }), [commit, f]);
+  const clear = () => commit({ ...EMPTY, sort: f.sort, size: f.size });
 
   const res = useMemo(() => run(hay, f, examNames), [hay, f, examNames]);
   const draftCount = useMemo(() => (open ? run(hay, draft, examNames).rows.length : 0), [open, hay, draft, examNames]);
@@ -261,7 +271,11 @@ export default function CollegeExplorer({ rows, exams, qs: spStr = "", rail }: {
   ];
   const nFilters = chips.length;
   const results = res.rows;
-  const visible = results.slice(0, limit);
+  const pages = Math.max(1, Math.ceil(results.length / f.size));
+  const cur = Math.min(f.page, pages);
+  const visible = results.slice((cur - 1) * f.size, cur * f.size);
+  const go = (n: number) => { set({ page: n }); document.querySelector(".cx-top")?.scrollIntoView({ block: "start", behavior: "smooth" }); };
+  const nums = Array.from({ length: pages }, (_, i) => i + 1).filter((n) => n === 1 || n === pages || Math.abs(n - cur) <= 1);
   const hints = f.exam.map((s) => exams.find((e) => e.slug === s)).filter((e): e is ExamOpt => !!e && !!e.elig);
   const pinCollege = f.pin.length === 6 ? rows.find((r) => r.pin === f.pin) : undefined;
 
@@ -282,10 +296,19 @@ export default function CollegeExplorer({ rows, exams, qs: spStr = "", rail }: {
             <button ref={openBtn} type="button" className="cx-fbtn" onClick={() => { setDraft(f); setOpen(true); }} aria-haspopup="dialog">Filters{nFilters > 0 ? ` (${nFilters})` : ""}</button>
             <label className="cx-sort">Sort
               <select value={f.sort} onChange={(e) => set({ sort: e.target.value as SortKey })}>
-                <option value="">{f.q.trim() ? "Best match" : "Name (A-Z)"}</option>
-                {f.q.trim() && <option value="name">Name (A-Z)</option>}
-                <option value="fee">Fee (low to high)</option>
+                <option value="">{f.q.trim() ? "Best match" : "IPU first"}</option>
+                <option value="name">Name (A-Z)</option>
+                <option value="namez">Name (Z-A)</option>
                 <option value="city">City</option>
+                <option value="fee">Fee (low to high)</option>
+                <option value="feehi">Fee (high to low)</option>
+                <option value="newest">Newest established</option>
+                <option value="progs">Most programmes</option>
+              </select>
+            </label>
+            <label className="cx-sort">Show
+              <select value={f.size} onChange={(e) => set({ size: parseInt(e.target.value, 10) })}>
+                {SIZES.map((n) => <option key={n} value={n}>{n} per page</option>)}
               </select>
             </label>
           </div>
@@ -316,8 +339,17 @@ export default function CollegeExplorer({ rows, exams, qs: spStr = "", rail }: {
             <ul className="cx-list">
               {visible.map((r) => <li key={r.s}><CollegeRow r={r} exams={exams} /></li>)}
             </ul>
-            {results.length > limit && (
-              <div className="cx-more"><button type="button" className="btn ghost lg" onClick={() => setLimit(limit + PAGE)}>Show more ({results.length - limit} remaining)</button></div>
+            {pages > 1 && (
+              <nav className="pg" aria-label="Pagination">
+                <button type="button" className="pg-b" disabled={cur <= 1} onClick={() => go(cur - 1)}>Prev</button>
+                {nums.map((n, i) => (
+                  <span key={n} style={{ display: "contents" }}>
+                    {i > 0 && n - nums[i - 1] > 1 && <span className="pg-gap">...</span>}
+                    <button type="button" className={`pg-b${n === cur ? " on" : ""}`} aria-current={n === cur ? "page" : undefined} onClick={() => go(n)}>{n}</button>
+                  </span>
+                ))}
+                <button type="button" className="pg-b" disabled={cur >= pages} onClick={() => go(cur + 1)}>Next</button>
+              </nav>
             )}
           </>
         )}
@@ -331,10 +363,10 @@ export default function CollegeExplorer({ rows, exams, qs: spStr = "", rail }: {
           <div ref={sheet} tabIndex={-1} className="cx-sheet-p">
             <div className="cx-sheet-h"><span>Filters</span><button type="button" onClick={closeSheet} aria-label="Close filters">×</button></div>
             <div className="cx-sheet-b">
-              <Panel idp={`${idp}m`} f={draft} set={(p) => setDraft((d) => ({ ...d, ...p }))} rows={rows} exams={exams} ctx={ctx} onClear={() => setDraft({ ...EMPTY, q: draft.q, sort: draft.sort })} hay={hay} />
+              <Panel idp={`${idp}m`} f={draft} set={(p) => setDraft((d) => ({ ...d, ...p }))} rows={rows} exams={exams} ctx={ctx} onClear={() => setDraft({ ...EMPTY, q: draft.q, sort: draft.sort, size: draft.size })} hay={hay} />
             </div>
             <div className="cx-sheet-f">
-              <button type="button" className="btn ghost" onClick={() => setDraft({ ...EMPTY, q: draft.q, sort: draft.sort })}>Clear</button>
+              <button type="button" className="btn ghost" onClick={() => setDraft({ ...EMPTY, q: draft.q, sort: draft.sort, size: draft.size })}>Clear</button>
               <button type="button" className="btn" onClick={() => { commit(draft); closeSheet(); }}>Show {draftCount} colleges</button>
             </div>
           </div>

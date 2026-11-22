@@ -124,8 +124,7 @@
 /* detail pages */
 .cd{display:grid;gap:18px;align-items:start;min-width:0}
 .cd>*{min-width:0}
-@media(min-width:1000px){.cd{grid-template-columns:290px minmax(0,1fr)}}
-@media(min-width:1380px){.cd.has-rail{grid-template-columns:290px minmax(0,1fr) 308px}}
+@media(min-width:1000px){.cd{grid-template-columns:minmax(0,1fr) 340px;gap:24px}}
 .cd-sec{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;scroll-margin-top:90px}
 .cd-sec h2{font-size:20px;margin-bottom:10px;padding-left:10px;border-left:5px solid var(--yel)}
 .cd-sec h3{font-size:16px;margin:12px 0 6px}
@@ -195,5 +194,55 @@
 .eh-c a:hover b{color:var(--red)}
 
 /* detail layout ordering: content first on mobile */
-@media(max-width:999px){.cd>.side{order:2}.cd>.cx-rail-in{order:3}}
-@media(min-width:1000px) and (max-width:1379px){.cd>.cx-rail-in{grid-column:2}}
+
+
+/* selects: chevron with 12px right inset everywhere */
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%230B2559' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:12px 8px;padding-right:34px!important;text-overflow:ellipsis}
+.cx-bar{row-gap:8px}
+.cx-sort select{max-width:200px}
+@media(max-width:560px){.cx-sort{flex:1 1 140px}.cx-sort select{width:100%;max-width:none;min-width:0}}
+@media(min-width:1320px){.cx.has-rail{grid-template-columns:272px minmax(0,1fr) 320px}}
+
+/* pagination */
+.pg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:18px 0 4px}
+.pg-b{min-width:40px;min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid #cdd6e4;background:#fff;color:var(--navy);font:600 14px var(--f-body);cursor:pointer}
+.pg-b.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.pg-b:disabled{opacity:.45;cursor:not-allowed}
+.pg-gap{color:var(--muted);padding:0 2px}
+
+/* college detail: sticky compact aside */
+.cd-aside{display:grid;gap:12px;min-width:0}
+@media(min-width:1000px){.cd-aside{position:sticky;top:calc(var(--hd-h,72px) + 12px);max-height:calc(100vh - var(--hd-h,72px) - 24px);overflow:auto;scrollbar-width:thin}}
+.cd-aside .card{padding:14px!important}
+.cd-aside .card h2{font-size:17px!important;margin-bottom:10px!important}
+.cd-cta{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cd-cta .btn{min-height:40px;padding:0 10px;font-size:14px;width:100%;justify-content:center}
+.cd-cta .btn.wa{background:#25D366;border-color:#25D366;color:#fff}
+.cd-cta .btn.out2{background:#fff;border:1.5px solid var(--navy);color:var(--navy)}
+.cd-aside .cw{padding:12px}
+.cd-aside .cw h3{margin-bottom:6px}
+.cd-aside .kf{font-size:13.5px}
+.cd-btns .btn{min-height:42px}
+
+/* exam: accepting colleges (bounded rows) */
+.xc{list-style:none;padding:0;display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.xc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.xc li{min-width:0}
+.xc-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;min-height:56px;padding:8px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.xc-r:hover{border-color:var(--yel)}
+.xc-n{grid-column:1;font:600 14.5px/1.3 var(--f-head);color:var(--navy);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.xc-m{grid-column:1;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xc-go{grid-column:2;grid-row:1/3;font:600 13px var(--f-body);color:var(--red)}
+/* exam hub: compact 3-4 column cards */
+.eh{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))!important;gap:12px!important;align-items:start}
+.eh-c ul{display:grid;gap:0}
+.eh-c a{min-height:40px;padding:5px 2px}
+.eh-c a span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.eh-c.big ul{grid-template-columns:minmax(0,1fr)}
+.eh-more summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font:600 13.5px var(--f-body);color:var(--red)}
+.eh-more[open] summary{margin-bottom:4px}
+/* course detail keeps the 3-column layout */
+@media(min-width:1000px){.cd.has-rail{grid-template-columns:290px minmax(0,1fr);gap:18px}}
+@media(min-width:1380px){.cd.has-rail{grid-template-columns:290px minmax(0,1fr) 320px}}
+@media(max-width:999px){.cd.has-rail>.side{order:2}.cd.has-rail>.cx-rail-in{order:3}}
+@media(min-width:1000px) and (max-width:1379px){.cd.has-rail>.cx-rail-in{grid-column:2}}

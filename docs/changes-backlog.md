@@ -71,3 +71,32 @@ Apply only after owner says "list complete". Applies to all 3 portals (Guidance,
 - Normalised master tables: states, districts/cities, areas, pincodes (official India Post / data.gov.in dataset), colleges, programmes (with IPU programme codes), departments, exams, eligibility, fees (approx + source). All dropdowns/filters/menus/footer course lists/SEO pages read from DB, not code constants.
 - Admin can add/edit/import/export all of the above. Seed/import scripts idempotent; migrations only.
 - Expert-level, future-proof: unique keys, indexes, soft delete, audit, versioned imports.
+
+## L. Round 2 feedback after live review (NOTED ONLY, NOT applied; owner will say "start"; applies to all 3 sites)
+### Home
+- Latest Updates & Enquiry: enquiry form FIRST, notices after (also on mobile); keep notices card at its earlier size/weight; show only 3-4 notices (4 on mobile) with SHORT titles (about half), 'View all'; no blank space under the form; equal heights.
+- Cities: ALL Delhi cities/areas (+ NCR) in every city dropdown, searchable.
+- About: redesign with icons visible, better presentation, download button.
+- Official icons everywhere (social etc.): official brand colours always, no hover colour change (no yellow hover); fix icon vertical misalignment; fix any too-dark/low-contrast spots.
+- Explore Colleges: remove 'Enquire' buttons (View details only; enquiry popup/sidebar inside the college page); make column titles (IPU Colleges / Delhi-NCR Private / Deemed) look different from college names; 'View all' as equal-size CTA buttons with consistent spacing.
+- Admission process: steps clickable (Register -> registration etc.) + a 'Start Registration' button below.
+- Testimonials: horizontal carousel (one row, also mobile). Participating institutes marquee: slower; logos uploadable from Admin (yes, already built: Admin > Participating institutes).
+- Google rating (4.9) badge at top, clickable to the Google profile.
+- FAQ + Downloads: equal boxes and equal content, no blank space, smaller FAQ text, more downloads or fewer FAQs.
+- Get in touch: no big blank under the form; two small QR codes (WhatsApp join, Save contact vCard); real Google Map embed; remove timings (footer has them); equal content.
+- Footer: 'Guidance Shiksha' text less bold; social icons official colours, no hover colour; add a blank-line gap + divider between department groups in the course list (Medical & Allied, Management, Law) to avoid confusion.
+- Floating buttons: text-only vertical strip, moved up/centred; WhatsApp, Enquiry, Register in one horizontal line; remove the mobile bottom Call/WhatsApp/Register bar (use the small horizontal floating one, smaller).
+- All 'Register Now' buttons more highlighted/clearly clickable; clicking should load fast.
+- Countdown: improve contrast (disappears into the blue), white box or different background; add a strip (programmes offered / latest notifications marquee) after countdown; improve banners.
+- Add tools (calculators/predictors) on site later.
+### Mobile (main audience; UI too big in many places, reduce sizes)
+- Popular courses: filter button instead of tabs; show only 4 first then View all; smaller course buttons/text. About and Explore Courses sections: improve (tabs not liked). Testimonials single-row carousel. FAQ smaller. CTA buttons smaller everywhere. Registration: 'Important instructions' must appear BEFORE 'Register candidates'; OTP/security buttons too big.
+### Colleges list page
+- Default: IPU colleges first (all IPU top to bottom), not NCR first. Pagination (10 per page; option 10/20/50). More sort options. Dropdown icons too close to the right edge (fix everywhere). Short course names in list (BTech CSE, AI DS, ME...), full names only on detail. Real IPU count from ipu.ac.in (>22; fetch or owner gives PDF). Exam list shorter. Exams page: CUET UG page UI breaks after 'Jamia Hamdard' (investigate/fix).
+### College detail
+- Remove 'Latest notices' widget; sidebar sticky/fixed (no long scroll); City MANDATORY in every enquiry form, message optional; more attractive sidebar content; enquiry popup on click.
+### Notices & Updates page
+- Month-wise (latest month first), pagination 1 2 3..., search, left sidebar (month filter, course-type filter like BTech), right sidebar enquiry form; notice DETAIL page on our own site (no images, main content only) instead of redirecting to IPU.
+### Other pages
+- Contact page UI is broken: fix + add map. About page: presentable, leadership/founder section (dummy for now). 
+- Deep re-check of ALL pages (colleges list/detail, courses, exams, contact, about) for broken UI and oversized elements.

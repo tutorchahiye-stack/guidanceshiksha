@@ -1,6 +1,6 @@
 import { Icon } from "@/components/ui/Icon";
 
-const ICONS: Record<string, string> = { facebook: "fb", instagram: "ig", linkedin: "in", youtube: "yt", medium: "book" };
+const ICONS: Record<string, string> = { facebook: "fb-b", instagram: "ig-b", linkedin: "in-b", youtube: "yt-b", medium: "md-b", whatsapp: "wa-b" };
 
 export function SocialLinks({ social, className = "soc" }: { social: { name: string; url: string }[]; className?: string }) {
   if (!social.length) return null;

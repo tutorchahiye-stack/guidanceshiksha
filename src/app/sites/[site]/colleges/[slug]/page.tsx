@@ -6,11 +6,10 @@ import PageHero from "@/components/layout/PageHero";
 import { Icon } from "@/components/ui/Icon";
 import { getSiteByKey } from "@/lib/site";
 import { COLLEGES } from "@/data/colleges";
-import { CATEGORY_NAMES, baseOf, feeLabel } from "@/lib/college-index";
-import { getCollegeDetail, getCourseIndex, getNearbyColleges } from "@/server/content/catalog-queries";
-import { getNotices } from "@/server/content/notices";
-import CollegeSidebar, { type SectionLink } from "@/components/pages/CollegeSidebar";
-import CollegeRail from "@/components/pages/CollegeRail";
+import { CATEGORY_NAMES, feeLabel } from "@/lib/college-index";
+import { getCollegeDetail, getNearbyColleges } from "@/server/content/catalog-queries";
+import type { SectionLink } from "@/components/pages/CollegeSidebar";
+import CollegeAside from "@/components/pages/CollegeAside";
 import CollegeRow from "@/components/pages/CollegeRow";
 import { JsonLd, breadcrumbLd, crumbs, pageMetadata, telLink } from "@/components/pages/meta";
 import "@/styles/colleges.css";
@@ -61,7 +60,7 @@ export default async function CollegeDetail({ params }: Params) {
   const d = await getCollegeDetail(site.key, slug);
   if (!d) notFound();
   const { c, row: r, official, extra } = d;
-  const [nearby, notices, courseIdx] = await Promise.all([getNearbyColleges(site.key, slug, 6), getNotices(site.key, 14), getCourseIndex(site.key)]);
+  const nearby = await getNearbyColleges(site.key, slug, 6);
 
   const sections: SectionLink[] = [
     { id: "facts", label: "Key facts" },
@@ -88,24 +87,6 @@ export default async function CollegeDetail({ params }: Params) {
     ...(hasPG ? ["PG: a relevant bachelor's degree with the minimum marks set by the college or university."] : []),
     ...d.exams.slice(0, 3).filter((e) => e.elig).map((e) => `${e.name}: ${e.elig}`),
   ];
-  const myBases = new Set(c.programmeList.map((p) => baseOf(p.name).toLowerCase()));
-  const simCourses = courseIdx.depts.flatMap((x) => x.courses).filter((x) => myBases.has(baseOf(x.name).toLowerCase()) && !x.name.includes("(")).slice(0, 8).map((x) => ({ label: x.short || x.name, href: `/courses/${x.slug}` }));
-  const cityLinks = [
-    { label: `More in ${c.city}`, href: `/colleges?city=${encodeURIComponent(c.city)}` },
-    { label: CATEGORY_NAMES[c.category], href: `/colleges?group=${c.category === "ncr-private" ? "ncr" : c.category}` },
-  ];
-
-  const rail = (
-    <CollegeRail
-      site={site}
-      notices={notices.map((n) => ({ id: n.id, title: n.title, date: n.date, url: n.url, source: n.source }))}
-      cities={cityLinks}
-      courses={simCourses}
-      enquiryHeading={`Enquire about ${r.sn}`}
-      source={`College Enquiry: ${c.slug}`}
-    />
-  );
-
   return (
     <>
       <JsonLd data={breadcrumbLd(site, [{ name: "Colleges", path: "/colleges" }, { name: c.shortName, path: `/colleges/${c.slug}` }])} />
@@ -125,9 +106,7 @@ export default async function CollegeDetail({ params }: Params) {
 
       <section style={{ paddingTop: 20 }}>
         <div className="cx-wrap">
-          <div className="cd has-rail">
-            <CollegeSidebar r={r} sections={sections} official={web} />
-
+          <div className="cd">
             <div>
               <nav className="cd-nav" aria-label="Sections">{sections.map((s) => <a key={s.id} href={`#${s.id}`}>{s.label}</a>)}</nav>
 
@@ -223,7 +202,7 @@ export default async function CollegeDetail({ params }: Params) {
               )}
             </div>
 
-            <div className="cx-rail-in">{rail}</div>
+            <CollegeAside site={site} r={r} official={web} source={`College Enquiry: ${c.slug}`} />
           </div>
         </div>
       </section>

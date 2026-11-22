@@ -48,10 +48,20 @@ export default async function ExamsPage({ params }: SiteParams) {
                 <section key={g} className="eh-c" aria-labelledby={`eh-${g.replace(/\W+/g, "")}`}>
                   <h2 id={`eh-${g.replace(/\W+/g, "")}`}>{g}</h2>
                   <ul>
-                    {items.map((e) => (
+                    {items.slice(0, 6).map((e) => (
                       <li key={e.slug}><Link href={`/exams/${e.slug}`}><b>{e.name}</b><span>{e.body}</span></Link></li>
                     ))}
                   </ul>
+                  {items.length > 6 && (
+                    <details className="eh-more">
+                      <summary>+{items.length - 6} more exams</summary>
+                      <ul>
+                        {items.slice(6).map((e) => (
+                          <li key={e.slug}><Link href={`/exams/${e.slug}`}><b>{e.name}</b><span>{e.body}</span></Link></li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
                 </section>
               );
             })}
@@ -60,7 +70,7 @@ export default async function ExamsPage({ params }: SiteParams) {
             Exam dates, patterns and eligibility change every year. We do not publish dates here; check the official website of each exam and our <Link href="/notices" className="font-semibold text-[var(--red)] underline">notices page</Link> for the latest updates.
           </p>
           <div className="center">
-            <button type="button" className="btn lg" data-enq="Entrance exam guidance">Get free exam guidance</button>
+            <button type="button" className="btn" data-enq="Entrance exam guidance">Get free exam guidance</button>
           </div>
         </div>
       </section>

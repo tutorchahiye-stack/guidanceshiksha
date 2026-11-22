@@ -1,5 +1,6 @@
 import Link from "next/link";
 import "@/styles/colleges.css";
+import { shortCourseName } from "./shortCourse";
 import { CATEGORY_NAMES, feeLabel, type CIRow, type ExamOpt } from "@/lib/college-index";
 
 const examName = (exams: ExamOpt[] | undefined, s: string) => exams?.find((e) => e.slug === s)?.name ?? s.replace(/-/g, " ").toUpperCase();
@@ -23,7 +24,7 @@ export default function CollegeRow({ r, exams, showExams = true }: { r: CIRow; e
         </p>
         {r.top.length > 0 && (
           <ul className="cr-progs" aria-label="Top programmes">
-            {r.top.map((p) => <li key={p} className="cr-p">{p}</li>)}
+            {r.top.map((p) => <li key={p} className="cr-p" title={p}>{shortCourseName(p)}</li>)}
             {r.more > 0 && <li className="cr-more">+{r.more} more</li>}
           </ul>
         )}
