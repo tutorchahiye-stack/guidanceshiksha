@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { LEGACY_HOSTS, NOINDEX_VALUE, PROD_HOSTS, isIndexableHost, isPrivatePath, normalizeHost, stripWww } from "@/lib/seo/hosts";
+import { LEGACY_HOSTS, NOINDEX_VALUE, PROD_HOSTS, STAGING_HOSTS, isIndexableHost, isPrivatePath, normalizeHost, stripWww } from "@/lib/seo/hosts";
 
 /** Production hosts (www stripped before lookup). Query/cookie site override is ignored on these. */
-const HOSTS: Record<string, string> = { ...PROD_HOSTS, ...LEGACY_HOSTS };
+const HOSTS: Record<string, string> = { ...PROD_HOSTS, ...LEGACY_HOSTS, ...STAGING_HOSTS };
 const KEYS = new Set(["guidance", "jee", "cuet"]);
 /** Paths whose case is significant (file keys, API tokens) and must not be lower-cased. */
 const CASE_SENSITIVE = /^\/(api|_next|admin)(\/|$)/;

@@ -13,6 +13,15 @@ export const PROD_HOSTS: Record<string, SeoSiteKey> = {
 /** Separate, live, older site. Resolves to "guidance" for rendering only; never redirected, never canonical, never indexed from here. */
 export const LEGACY_HOSTS: Record<string, SeoSiteKey> = { "guidanceshiksha.com": "guidance" };
 
+/**
+ * Staging hosts: resolve to a site for rendering and testing but are NEVER indexable (not in PROD_HOSTS), so they get
+ * `Disallow: /` + noindex. Remove an entry once that site's real domain is switched over.
+ */
+export const STAGING_HOSTS: Record<string, SeoSiteKey> = {
+  "jee.guidanceshiksha.in": "jee",
+  "cuet.guidanceshiksha.in": "cuet",
+};
+
 export const normalizeHost = (h: string | null | undefined): string => (h || "").toLowerCase().split(":")[0].replace(/\.$/, "");
 export const stripWww = (h: string): string => h.replace(/^www\./, "");
 

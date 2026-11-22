@@ -33,7 +33,7 @@ export async function requireSiteByKey(key: SiteKey): Promise<SiteRow> {
 export const isSiteKey = (v: unknown): v is SiteKey => typeof v === "string" && (SITE_KEYS as readonly string[]).includes(v);
 
 /** Host -> site key, same rule as src/middleware.ts. */
-export const HOST_TO_SITE: Record<string, SiteKey> = { "guidanceshiksha.com": "guidance", "guidanceshiksha.in": "guidance", "jeescholarship.com": "jee", "cuetscholarship.com": "cuet" };
+export const HOST_TO_SITE: Record<string, SiteKey> = { "guidanceshiksha.com": "guidance", "guidanceshiksha.in": "guidance", "jeescholarship.com": "jee", "cuetscholarship.com": "cuet", "jee.guidanceshiksha.in": "jee", "cuet.guidanceshiksha.in": "cuet" };
 
 /** Hosts that are trusted to pick a site via x-site / ?site= (everything except the three production hosts). */
 export function siteKeyFromRequest(req: Request): SiteKey {
