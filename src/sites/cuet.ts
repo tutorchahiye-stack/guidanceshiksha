@@ -11,7 +11,7 @@ export const cuet: SiteConfig = {
   name: "CUET Scholarship",
   shortName: "CUET",
   tagline: "Common University Admission cum Scholarship Test 2026",
-  theme: { navy: "#1B2A6B", navyDark: "#0E1745", accent: "#0D9488", accent2: "#FFB300", bg: "#F3F6FF", blue: "#3B5BDB" },
+  theme: { navy: "#0B3469", navyDark: "#06234A", accent: "#C97F0A", accent2: "#F2B544", bg: "#F5F8FF", blue: "#1F5FB0" },
   seo: {
     title: "CUET Scholarship | Common University Admission cum Scholarship Test 2026",
     description:

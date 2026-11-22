@@ -7,7 +7,7 @@ export const guidance: SiteConfig = {
   name: "Guidance Shiksha",
   shortName: "GS",
   tagline: "Admission guidance for IPU & Delhi-NCR colleges",
-  theme: { navy: "#0F2A5C", navyDark: "#081C42", accent: "#D9480F", accent2: "#FFB703", bg: "#F5F8FF", blue: "#2457D6" },
+  theme: { navy: "#243E80", navyDark: "#152554", accent: "#E26F0B", accent2: "#FFB703", bg: "#F5F8FF", blue: "#284285" },
   seo: {
     title: "Guidance Shiksha | IPU (GGSIPU) & Delhi-NCR College Admission Guidance",
     description:

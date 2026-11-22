@@ -650,3 +650,13 @@ body{padding-bottom:calc(52px + env(safe-area-inset-bottom))}
 .ft-seo p,.ft-sl{overflow-wrap:anywhere;word-break:normal}
 .ft-sl a{display:inline;white-space:normal}
 .ft-seo{min-width:0;max-width:100%}
+
+/* larger brand logos in the header (real logos are wide lockups) */
+.hd-logo{--lh:34px}
+@media(min-width:400px){.hd-logo{--lh:38px}}
+@media(min-width:600px){.hd-logo{--lh:42px}}
+@media(min-width:1180px){.hd-logo{--lh:44px}}
+@media(min-width:1280px){.hd-logo{--lh:48px}}
+@media(min-width:1536px){.hd-logo{--lh:54px}}
+.hd[data-tight="1"] .hd-logo{--lh:42px}
+.hd[data-tight="2"] .hd-logo{--lh:36px}

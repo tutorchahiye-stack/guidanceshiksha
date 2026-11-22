@@ -11,7 +11,7 @@ export const jee: SiteConfig = {
   name: "JEE Scholarship",
   shortName: "JEE",
   tagline: "Joint Entrance Exam Admission cum Scholarship Test 2026",
-  theme: { navy: "#10284A", navyDark: "#081729", accent: "#0B7A5B", accent2: "#FFC83D", bg: "#F1F7F5", blue: "#1F6FA8" },
+  theme: { navy: "#143457", navyDark: "#0B2037", accent: "#B07F12", accent2: "#E3B24A", bg: "#F6F8FB", blue: "#1F5A8A" },
   seo: {
     title: "JEE Scholarship | Joint Entrance Exam Admission cum Scholarship Test 2026",
     description:
