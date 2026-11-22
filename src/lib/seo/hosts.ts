@@ -31,6 +31,8 @@ export function isProdHost(host: string | null | undefined): boolean {
 
 /** VERCEL_ENV decides when set (only "production" is indexable); otherwise NODE_ENV === "production". */
 export function envAllowsIndexing(): boolean {
+  // Master switch: nothing is indexable until the owner sets ALLOW_INDEXING=1 (Vercel env var) when ready to go public.
+  if (process.env.ALLOW_INDEXING !== "1") return false;
   const v = process.env.VERCEL_ENV;
   if (v) return v === "production";
   return process.env.NODE_ENV === "production";
