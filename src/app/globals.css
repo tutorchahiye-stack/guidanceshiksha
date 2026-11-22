@@ -771,3 +771,24 @@ nav[aria-label] a[aria-current="page"].inline-flex{color:#fff!important}
 .ticker.slim .tk a:hover{color:var(--red)}
 /* countdown: short title only */
 .cds-l{font-size:clamp(15px,1.6vw,19px)!important}
+
+/* ===================== SIZE SCALE (single source of truth) =====================
+   page title 32/24 | home section title 28/22 | content h2 22 | card title 17 | body 15 | small 13
+   buttons 14px / 40-44px high | inputs 14.5-16px / 42px high (16px on mobile avoids iOS zoom) */
+.ph2 h1{font-size:clamp(24px,2.4vw,32px)!important;line-height:1.2!important}
+.sec-h h2{font-size:clamp(22px,2.1vw,28px)!important;line-height:1.25}
+.sec-h p{font-size:15px}
+main article>h2,main section h2:not(.sec-h h2),.cd h2,.ex h2,.hm-body h2,.pv h2{font-size:clamp(19px,1.7vw,22px)}
+main p:not([class]),main li:not([class]){font-size:15px;line-height:1.65}
+main .lead{font-size:16px}
+.btn,.btn.lg,.btn.sm{font-size:14px;min-height:40px}
+.btn.lg,.cds-cta,.hm-vall .btn{min-height:44px}
+.hd-cta{min-height:46px}
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,.select{min-height:42px;font-size:15px}
+@media(max-width:700px){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,.select,textarea{font-size:16px}
+  main p:not([class]),main li:not([class]){font-size:15px}
+  .sec-h h2{font-size:22px!important}}
+/* outliers found by the size audit */
+.pv-head h1{font-size:clamp(24px,2.4vw,32px)!important}
+.cr-meta,.cr-more,.cr-p,.cr-ex,.cr-fee{font-size:13px}
+#portal .btn,.portal .btn{min-height:40px}
