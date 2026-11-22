@@ -260,3 +260,7 @@ a.hm-mi:hover{border-color:var(--navy)}
 .hm-pc h2,.hm-pc h3{font-size:17px;line-height:1.35}
 .hm-pc h2 a:hover,.hm-pc h3 a:hover{color:var(--red)}
 .hm-pc p{font-size:14.5px;color:var(--muted);line-height:1.55}
+
+/* news/blog cards without a featured image: branded header instead of an empty grey box */
+.nw .im{display:flex;align-items:flex-end;padding:12px;aspect-ratio:16/6;background:linear-gradient(135deg,var(--navy),var(--blue))}
+.nw .im span{background:rgba(255,255,255,.16);color:#fff;padding:4px 11px;border-radius:20px;font:600 12.5px var(--f-body);letter-spacing:.04em;text-transform:uppercase}

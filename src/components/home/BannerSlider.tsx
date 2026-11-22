@@ -60,7 +60,7 @@ export function BannerSlider({ banners }: { banners: Banner[] }) {
                 <picture>
                   {b.mobileImage && <source media="(max-width: 767px)" srcSet={b.mobileImage} width={800} height={1000} />}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={b.image} alt={b.alt} width={1920} height={600} loading={k === 0 ? "eager" : "lazy"} decoding="async" fetchPriority={k === 0 ? "high" : "auto"} />
+                  <img src={b.image} alt={b.alt} width={1920} height={600} loading="eager" decoding="async" fetchPriority={k === 0 ? "high" : "low"} />
                 </picture>
               ) : (
                 <div className="ph">

@@ -393,8 +393,8 @@ ul.rec{padding:0}
 /* contact */
 .acts2{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:16px}.acts2 .btn{min-height:42px;padding:0 16px;font-size:14.5px}
 /* Logo image: crops the transparent padding of the 1200x400 artwork (mark box x86..1158, y115..301) */
-.lgi{display:block;position:relative;overflow:hidden;flex:none;height:var(--lh,40px);aspect-ratio:1072/186}
-.lgi img{position:absolute;max-width:none;width:auto;height:calc(var(--lh,40px)*400/186);left:calc(var(--lh,40px)*-86/186);top:calc(var(--lh,40px)*-115/186)}
+.lgi{display:block;flex:none;height:var(--lh,40px)}
+.lgi img{display:block;height:100%;width:auto;max-width:none}
 .lgo-img{max-width:100%}
 .af-lg .lgi{margin:0 auto}
 @media print{.lgi img{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
@@ -652,11 +652,11 @@ body{padding-bottom:calc(52px + env(safe-area-inset-bottom))}
 .ft-seo{min-width:0;max-width:100%}
 
 /* larger brand logos in the header (real logos are wide lockups) */
-.hd-logo{--lh:34px}
-@media(min-width:400px){.hd-logo{--lh:38px}}
-@media(min-width:600px){.hd-logo{--lh:42px}}
-@media(min-width:1180px){.hd-logo{--lh:44px}}
-@media(min-width:1280px){.hd-logo{--lh:48px}}
-@media(min-width:1536px){.hd-logo{--lh:54px}}
-.hd[data-tight="1"] .hd-logo{--lh:42px}
-.hd[data-tight="2"] .hd-logo{--lh:36px}
+.hd-logo{--lh:38px}
+@media(min-width:400px){.hd-logo{--lh:42px}}
+@media(min-width:600px){.hd-logo{--lh:46px}}
+@media(min-width:1180px){.hd-logo{--lh:50px}}
+@media(min-width:1280px){.hd-logo{--lh:54px}}
+@media(min-width:1536px){.hd-logo{--lh:60px}}
+.hd[data-tight="1"] .hd-logo{--lh:46px}
+.hd[data-tight="2"] .hd-logo{--lh:40px}

@@ -130,7 +130,7 @@ export function CollegeColumns({ id = "colleges", title, subtitle, columns, limi
                   </li>
                 ))}
               </ul>
-              <Link className="hm-more" href={c.viewAll}>View all {c.heading.title.toLowerCase()} <Icon n="arrow" /></Link>
+              <Link className="hm-more" href={c.viewAll}>View all {c.heading.title} <Icon n="arrow" /></Link>
             </div>
           ))}
         </div>
@@ -275,7 +275,7 @@ export function NewsSection({ heading, posts }: { heading: Heading; posts: Post[
       <div className="grid3">
         {posts.map((p) => (
           <article className="nw" key={p.slug}>
-            <div className="im" aria-hidden="true" />
+            <div className="im" aria-hidden="true"><span>{p.category}</span></div>
             <div className="bd">
               <small>{fdate(p.date)} | {p.category}</small>
               <h3><Link href={`/${p.type}/${p.slug}`}>{p.title}</Link></h3>
