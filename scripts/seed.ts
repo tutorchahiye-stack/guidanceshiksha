@@ -46,7 +46,7 @@ export async function seed(): Promise<SeedResult> {
   for (const { cfg, prefix } of SITE_CONFIGS) {
     const [row] = await db.insert(T.sites).values({
       key: cfg.key, domain: cfg.domain, name: cfg.name, shortName: cfg.shortName, tagline: cfg.tagline, legalEntity: cfg.legalEntity, appNoPrefix: prefix,
-    }).onConflictDoUpdate({ target: T.sites.key, set: { domain: cfg.domain } }).returning(); // keeps the domain in sync with src/sites config (guidance = guidance-shiksha.in); other columns stay admin-owned
+    }).onConflictDoUpdate({ target: T.sites.key, set: { domain: cfg.domain } }).returning(); // keeps the domain in sync with src/sites config (guidance = guidanceshiksha.in); other columns stay admin-owned
     siteId[cfg.key] = row.id;
 
     const feeText = cfg.key === "guidance" ? "" : (EXAMS[cfg.key as "jee" | "cuet"]?.fee ?? "");

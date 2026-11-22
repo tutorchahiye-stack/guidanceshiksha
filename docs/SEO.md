@@ -1,6 +1,6 @@
 # Technical SEO and Core Web Vitals
 
-One codebase serves three sites by host: `guidance-shiksha.in`, `jeescholarship.com`, `cuetscholarship.com`.
+One codebase serves three sites by host: `guidanceshiksha.in`, `jeescholarship.com`, `cuetscholarship.com`.
 Every SEO surface below is site-aware. Public pages are static/ISR per site under `src/app/sites/[site]/` (middleware rewrites host -> `/sites/<key>/<path>`; see docs/DEPLOY.md); only robots.txt, sitemaps, llms.txt and manifest.webmanifest stay host-aware route handlers (resolved through `x-site`). Because the HTML is shared by every host, "production domains only" is enforced by `X-Robots-Tag` (middleware) and robots.txt; the meta robots tag only reflects the deployment (`VERCEL_ENV`).
 
 ## Keep the new domain separate from the old site

@@ -6,7 +6,7 @@
 export type SeoSiteKey = "guidance" | "jee" | "cuet";
 
 export const PROD_HOSTS: Record<string, SeoSiteKey> = {
-  "guidance-shiksha.in": "guidance",
+  "guidanceshiksha.in": "guidance",
   "jeescholarship.com": "jee",
   "cuetscholarship.com": "cuet",
 };

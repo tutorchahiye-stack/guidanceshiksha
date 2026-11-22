@@ -3,7 +3,7 @@ import { PARTICIPATING_INSTITUTES, ADMISSION_STEPS, COURSE_DEPTS, CUET_STRIP, DO
 
 export const guidance: SiteConfig = {
   key: "guidance",
-  domain: "guidance-shiksha.in",
+  domain: "guidanceshiksha.in",
   name: "Guidance Shiksha",
   shortName: "GS",
   tagline: "Admission guidance for IPU & Delhi-NCR colleges",

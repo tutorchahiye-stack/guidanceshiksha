@@ -47,7 +47,7 @@ async function main() {
 
   console.log("sites");
   const [g] = await db.select().from(T.sites).where(eq(T.sites.key, "guidance"));
-  ok(g.domain === "guidance-shiksha.in", "guidance domain = guidance-shiksha.in");
+  ok(g.domain === "guidanceshiksha.in", "guidance domain = guidanceshiksha.in");
 
   console.log("lead capture");
   const base = { name: "Asha Verma", mobile: "+91 98765 43210", email: "Asha@Example.com", city: "Delhi", course: "B.Tech", consent: true, source: "Home Updates", pageUrl: "http://localhost/?utm_source=google", utm: { utm_source: "google", utm_campaign: "brand" } };

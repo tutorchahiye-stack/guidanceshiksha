@@ -1,6 +1,6 @@
 # Deployment guide
 
-One GitHub repo -> one Vercel project -> three domains (`guidance-shiksha.in`, `jeescholarship.com`, `cuetscholarship.com`).
+One GitHub repo -> one Vercel project -> three domains (`guidanceshiksha.in`, `jeescholarship.com`, `cuetscholarship.com`).
 
 ## How the site is served (read this first)
 
@@ -45,7 +45,7 @@ large downloads later. Do **not** proxy (orange cloud) the three domains through
 | `DIRECT_URL` | Direct or session pooler, port 5432. Used only by `npm run db:migrate` from your machine. |
 | `AUTH_SECRET` | 32+ random characters (`openssl rand -base64 48`). Required in production. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | First super admin, read by `db:seed` only. Remove them afterwards. |
-| `NEXT_PUBLIC_APP_URL` | Primary public URL, for example `https://guidance-shiksha.in`. |
+| `NEXT_PUBLIC_APP_URL` | Primary public URL, for example `https://guidanceshiksha.in`. |
 | `ALLOWED_ORIGINS` | Extra origins allowed to POST to the API (the request host is always allowed). |
 | `DEFAULT_SITE` | Optional, only for unknown hosts. |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Storage access (server only). |
@@ -66,7 +66,7 @@ large downloads later. Do **not** proxy (orange cloud) the three domains through
    Run `db:migrate` again before promoting any release that adds a migration.
 5. **Deploy.** The build prerenders about 440 pages (3 sites x content pages). The database must be reachable from the build so pages bake real content (otherwise they render
    the static fallback and refresh after 60 s).
-6. **Razorpay webhook**: Dashboard > Webhooks > `https://<primary domain>/api/payments/webhook` (for example `https://guidance-shiksha.in/api/payments/webhook`),
+6. **Razorpay webhook**: Dashboard > Webhooks > `https://<primary domain>/api/payments/webhook` (for example `https://guidanceshiksha.in/api/payments/webhook`),
    events `payment.captured`, `payment.failed`, `order.paid`, secret = `RAZORPAY_WEBHOOK_SECRET`.
 7. **DNS (Cloudflare, grey cloud / DNS only)** for each of the three domains: `A @ 76.76.21.21` and `CNAME www cname.vercel-dns.com` (use the exact values Vercel shows under
    Settings > Domains). Keep MX/TXT records for email routing. Wait until Vercel reports "Valid Configuration" and the certificate is issued.

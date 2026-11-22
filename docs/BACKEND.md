@@ -6,7 +6,7 @@ All server code lives in `src/server/**`; SQL migrations in `drizzle/`; scripts 
 ## Architecture
 
 ```
-guidanceshiksha.com / guidance-shiksha.in  \
+guidanceshiksha.com / guidanceshiksha.in  \
 jeescholarship.com                          >-- one Vercel project -- middleware sets x-site --> route() --> services --> Drizzle --> Postgres
 cuetscholarship.com                        /                                  |-> providers (storage, email, sms, payments)
 ```
@@ -115,7 +115,7 @@ PGlite auto-applies migrations on first use (`dbReady()`, called by `route()`); 
 
 ## Vercel
 
-- One Vercel project, add all three domains (`guidanceshiksha.com`, `guidance-shiksha.in`, `jeescholarship.com`, `cuetscholarship.com`, and `www.`); `src/middleware.ts` maps host to site.
+- One Vercel project, add all three domains (`guidanceshiksha.com`, `guidanceshiksha.in`, `jeescholarship.com`, `cuetscholarship.com`, and `www.`); `src/middleware.ts` maps host to site.
 - Environment variables (Production + Preview): `DATABASE_URL`, `AUTH_SECRET`, `ADMIN_EMAIL`/`ADMIN_PASSWORD` (only needed when seeding), `SUPABASE_URL`,
   `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `EMAIL_FROM`, `MSG91_*`, `RAZORPAY_*`, `CRON_SECRET`, `NEXT_PUBLIC_APP_URL`.
   Use a separate Supabase project (or schema) for Preview deployments.

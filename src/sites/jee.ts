@@ -43,9 +43,9 @@ export const jee: SiteConfig = {
     banners: [
       { image: "/banners/jee_banners/jee-banner-1-desktop.webp", mobileImage: "/banners/jee_banners/jee-banner-1-mobile.webp", alt: "JEE Scholarship Test 2026. Register now for B.Tech admission and scholarship", href: "/registration", cta: "Register Now" },
       { image: "/banners/jee_banners/jee-banner-2-desktop.webp", mobileImage: "/banners/jee_banners/jee-banner-2-mobile.webp", alt: "B.Tech Admission plus Scholarship. 3-hour online test based on the JEE Main syllabus", href: "/portal/syllabus", cta: "View Details" },
-      { image: "/banners/jee_banners/jee-banner-3-desktop.webp", mobileImage: "/banners/jee_banners/jee-banner-3-mobile.webp", alt: "Free Admission Counselling by Guidance Shiksha experts", href: "https://guidance-shiksha.in", cta: "Get Free Counselling" },
+      { image: "/banners/jee_banners/jee-banner-3-desktop.webp", mobileImage: "/banners/jee_banners/jee-banner-3-mobile.webp", alt: "Free Admission Counselling by Guidance Shiksha experts", href: "https://guidanceshiksha.in", cta: "Get Free Counselling" },
     ],
-    promo: { name: "Guidance Shiksha - Admission Consultancy", text: "Not sure which college or course to choose? Talk to our admission counsellors.", cta: { label: "Get free admission counselling", href: "https://guidance-shiksha.in" }, external: true, image: "/promo/jee-guidance-counselling-strip-desktop.webp", mobileImage: "/promo/jee-guidance-counselling-strip-mobile.webp", alt: "Need help choosing a college? Get free admission counselling from Guidance Shiksha" },
+    promo: { name: "Guidance Shiksha - Admission Consultancy", text: "Not sure which college or course to choose? Talk to our admission counsellors.", cta: { label: "Get free admission counselling", href: "https://guidanceshiksha.in" }, external: true, image: "/promo/jee-guidance-counselling-strip-desktop.webp", mobileImage: "/promo/jee-guidance-counselling-strip-mobile.webp", alt: "Need help choosing a college? Get free admission counselling from Guidance Shiksha" },
     countdown: {
       label: "Joint Entrance Exam Admission cum Scholarship Test - last date to register",
       // TODO: placeholder date. Replace once the organisers announce the registration deadline.

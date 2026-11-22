@@ -1,5 +1,5 @@
 /** Production domains (apex). www.<domain> 308-redirects to the apex. The legacy guidanceshiksha.com is a separate live site: never touched here. */
-const PROD_DOMAINS = ["guidance-shiksha.in", "jeescholarship.com", "cuetscholarship.com"];
+const PROD_DOMAINS = ["guidanceshiksha.in", "jeescholarship.com", "cuetscholarship.com"];
 
 const supabaseHost = (() => {
   try { return process.env.SUPABASE_URL ? new URL(process.env.SUPABASE_URL).hostname : null; } catch { return null; }
