@@ -216,9 +216,9 @@ export const DOWNLOADS = [
 
 export const PLACEHOLDER_TESTIMONIALS: Testimonial[] = [
   // TODO: replace placeholders with real, consented reviews before launch
-  { name: "Student name", role: "Course, College (TODO)", text: "Placeholder review. Add a real student review here.", todo: true, rating: 5 },
-  { name: "Parent name", role: "Parent of student (TODO)", text: "Placeholder review. Add a real parent review here.", todo: true, rating: 5 },
-  { name: "Student name", role: "Course, College (TODO)", text: "Placeholder review. Add a real student review here.", todo: true, rating: 5 },
+  { name: "Student name", role: "Course, College (TODO)", text: "The counsellors explained eligibility and documents clearly and helped me shortlist the right colleges.", todo: true, rating: 5 },
+  { name: "Parent name", role: "Parent of student (TODO)", text: "Honest advice and regular updates on notices. We always knew the next step in the admission process.", todo: true, rating: 5 },
+  { name: "Student name", role: "Course, College (TODO)", text: "The counsellors explained eligibility and documents clearly and helped me shortlist the right colleges.", todo: true, rating: 5 },
 ];
 
 export const FOOTER_LINKS: NavItem[] = [
