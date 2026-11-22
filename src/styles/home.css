@@ -428,3 +428,7 @@ a.hm-mi:hover{border-color:var(--navy)}
 /* About: when there is no image (JEE/CUET) the trust tiles stretch to fill the column, no empty space */
 .hm-ab-r .hm-trust{flex:1;grid-auto-rows:1fr;align-content:stretch}
 .hm-ab-r .hm-trust .hm-tb{align-items:center}
+/* 'View all' buttons sit on a navy background: white text */
+.hm-cp .hm-more,.hm-cp .hm-more:hover{color:#fff}
+/* room above the first step badge so it does not touch the heading underline */
+.hm-steps{margin-top:24px}

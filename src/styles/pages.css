@@ -119,3 +119,8 @@
 .ab-cta p{color:#dbe5fb;font-size:14.5px}
 .ab-acts{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:560px){.ab-acts{width:100%}.ab-acts .btn{flex:1}}
+
+/* sub-navigation pills: unlayered global link colours were overriding the active pill's white text */
+nav[aria-label] a[aria-current="page"].inline-flex{color:#fff}
+
+.ph2 h1{font-size:clamp(24px,3vw,34px);line-height:1.2}

@@ -759,3 +759,6 @@ h3{font-size:16px}
 .ticker.slim .tk a{font-size:13px}
 .ftr .soc a{width:34px;height:34px}
 }
+
+/* sub-navigation pills (portal/exams): active pill text must be white on navy */
+nav[aria-label] a[aria-current="page"].inline-flex{color:#fff!important}
