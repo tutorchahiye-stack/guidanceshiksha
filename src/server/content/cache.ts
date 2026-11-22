@@ -41,6 +41,13 @@ export async function markDegraded(): Promise<void> {
  * The public site must keep rendering when the database is empty or unreachable.
  */
 export async function orFallback<T>(label: string, load: () => Promise<T | null>, fallback: () => T | Promise<T>): Promise<T> {
+  // During `next build` do not touch the database: the build machine is far from the DB region (Vercel builds in the US, the DB is in
+  // Mumbai) and hundreds of pages would queue on a tiny pool and hit the 60s per-page limit. Pages prerender from the static data and
+  // are regenerated from the DB shortly after the first request (markDegraded -> 60s ISR window). Set BUILD_USE_DB=1 to force DB reads.
+  if (process.env.NEXT_PHASE === "phase-production-build" && !process.env.BUILD_USE_DB) {
+    await markDegraded();
+    return fallback();
+  }
   try {
     const v = await load();
     if (v !== null && v !== undefined) return v;
