@@ -35,7 +35,7 @@ export function EnquiryForm({ courses, courseGroups, cities, source, course, con
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [fields, setFields] = useState<Record<string, string>>({});
-  const [v, setV] = useState({ name: "", mobile: "", email: "", city: "", course: course ?? "" });
+  const [v, setV] = useState({ name: "", mobile: "", email: "", city: "", course: course ?? "", message: "" });
   const set = (k: keyof typeof v) => (x: string) => { setV((p) => ({ ...p, [k]: x })); if (done) setDone(false); };
   const id = (n: string) => `${uid}-${n}`;
   const groups = useMemo(() => courseOptionGroups(courses, courseGroups), [courses, courseGroups]);
@@ -60,11 +60,11 @@ export function EnquiryForm({ courses, courseGroups, cities, source, course, con
     setDone(false);
     const res = await submitLead({
       name: v.name.trim(), mobile: v.mobile, email: short ? undefined : v.email, city: v.city.trim(), course: v.course.trim(),
-      message: context ? `Enquiry about: ${context}` : undefined, consent: true, source: short ? `${source} (short)` : source, website: String(fd.get("website") ?? ""),
+      message: [context ? `Enquiry about: ${context}` : "", v.message.trim()].filter(Boolean).join(" | ") || undefined, consent: true, source: short ? `${source} (short)` : source, website: String(fd.get("website") ?? ""),
     });
     setBusy(false);
     if (res.ok) {
-      setV({ name: "", mobile: "", email: "", city: "", course: course ?? "" });
+      setV({ name: "", mobile: "", email: "", city: "", course: course ?? "", message: "" });
       setQueued(!!res.queued);
       setDone(true);
       (e.target as HTMLFormElement | null)?.reset?.();
@@ -88,6 +88,10 @@ export function EnquiryForm({ courses, courseGroups, cities, source, course, con
       <div className={short ? "eq-full" : undefined}><Combobox id={id("city")} label="City *" value={v.city} onChange={set("city")} groups={cityGroups} placeholder="Search your city / area" error={bad("city")} disabled={busy} autoComplete="address-level2" /></div>
       <div className="eq-full">
         <Combobox id={id("c")} label="Course" value={v.course} onChange={set("course")} groups={groups} placeholder="Search course, e.g. BTech" error={bad("course")} disabled={busy} />
+      </div>
+      <div className="eq-f eq-full">
+        <label className="eq-l" htmlFor={id("m")}>Message (optional)</label>
+        <textarea id={id("m")} name="message" rows={2} disabled={busy} className="eq-in" placeholder="Tell us how we can help" value={v.message} onChange={(e) => set("message")(e.target.value)} />
       </div>
       <div className="eq-hp" aria-hidden="true">
         <label htmlFor={id("w")}>Website</label>

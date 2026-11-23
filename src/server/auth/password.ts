@@ -1,8 +1,9 @@
+import "server-only";
 import { randomBytes, scrypt as scryptCb, timingSafeEqual, type ScryptOptions } from "node:crypto";
 
 /** scrypt with a per-user random salt. Stored format: scrypt$N$r$p$saltB64$hashB64 (no native modules needed). */
-const N = 16384, R = 8, P = 1, KEYLEN = 64;
-const MAXMEM = 64 * 1024 * 1024;
+const N = 65536, R = 8, P = 1, KEYLEN = 64; // 2^16 (OWASP-recommended scrypt cost); old 2^14 hashes still verify and are upgraded on login
+const MAXMEM = 128 * 1024 * 1024;
 
 function scrypt(password: string, salt: Buffer, keylen: number, opts: ScryptOptions): Promise<Buffer> {
   return new Promise((resolve, reject) => scryptCb(password, salt, keylen, opts, (e, k) => (e ? reject(e) : resolve(k))));
@@ -30,11 +31,12 @@ export async function fakeVerify(): Promise<void> {
   await scrypt("dummy", Buffer.alloc(16), KEYLEN, { N, r: R, p: P, maxmem: MAXMEM });
 }
 
-export function passwordProblem(pw: string): string | null {
-  if (pw.length < 8) return "Password must be at least 8 characters";
-  if (pw.length > 128) return "Password is too long";
-  if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return "Password must contain letters and numbers";
-  return null;
+/** True when the stored hash uses weaker parameters than the current ones (re-hash after a successful login). */
+export function needsRehash(stored: string): boolean {
+  const [alg, n, r, p] = stored.split("$");
+  return alg !== "scrypt" || Number(n) < N || Number(r) < R || Number(p) < P;
 }
+
+export { passwordProblem } from "../../lib/password-policy";
 
 export const randomToken = (bytes = 32): string => randomBytes(bytes).toString("base64url");

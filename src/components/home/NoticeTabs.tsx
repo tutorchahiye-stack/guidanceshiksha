@@ -43,10 +43,10 @@ export function NoticeTabs({ tabs }: { tabs: TabData[] }) {
               const ext = /^https?:/.test(n.href);
               return (
                 <li className="hm-ni" key={n.title + n.href}>
-                  <div className="hm-nd" aria-hidden="true">{d ? <><b>{d.day}</b>{d.mon} {d.yr}</> : <Icon n="bell" />}</div>
+                  <span className="hm-bl" aria-hidden="true" />
                   <div>
                     {ext ? <a href={n.href} target="_blank" rel="noopener noreferrer">{n.title}</a> : <Link href={n.href}>{n.title}</Link>}
-                    {n.source && <small className="hm-small">{n.source}</small>}
+                    {(d || n.source) && <small className="hm-small">{[d ? `${d.day} ${d.mon} ${d.yr}` : "", n.source].filter(Boolean).join(" · ")}</small>}
                   </div>
                 </li>
               );

@@ -9,6 +9,7 @@ import { FOLLOW_UP_AT } from "../../_lib/leads";
 import { db } from "@/server/db";
 import { addLeadNote } from "@/server/services/leads";
 import { can } from "@/server/rbac";
+import { assertAdminCan } from "@/server/api";
 
 const load = async (id: string) => {
   const [row] = await db.select().from(leads).where(and(eq(leads.id, id), isNull(leads.deletedAt))).limit(1);
@@ -52,6 +53,7 @@ const patchBody = z.object({
 
 export const PATCH = route({ auth: "admin", permission: { feature: "leads", action: "edit" }, params: idParams, body: patchBody }, async ({ params, body, admin, ip, requestId }) => {
   const before = await load(params.id);
+  assertAdminCan(admin, before.siteId, "leads", "edit", "Lead");
   await assertRowAccess(admin, before.siteId, "leads", "edit");
   const { status, assignedTo, followUpAt, ...rest } = body;
   const set: Record<string, unknown> = { ...rest };
@@ -74,6 +76,7 @@ export const PATCH = route({ auth: "admin", permission: { feature: "leads", acti
 
 export const DELETE = route({ auth: "admin", permission: { feature: "leads", action: "delete" }, params: idParams }, async ({ params, admin, ip, requestId }) => {
   const before = await load(params.id);
+  assertAdminCan(admin, before.siteId, "leads", "delete", "Lead");
   await assertRowAccess(admin, before.siteId, "leads", "delete");
   await db.update(leads).set({ deletedAt: new Date() }).where(eq(leads.id, before.id));
   await audit({ admin, ip, requestId }, { action: "lead.delete", entity: "lead", entityId: before.id, siteId: before.siteId, before: { name: before.name, mobile: before.mobile } });

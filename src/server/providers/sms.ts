@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * SMS / OTP provider. MSG91 (flow API) when MSG91_AUTH_KEY + MSG91_OTP_TEMPLATE_ID are set, else console mock
  * (OTP printed to the server log; `devOtpEcho()` tells callers they may return the code in dev only).

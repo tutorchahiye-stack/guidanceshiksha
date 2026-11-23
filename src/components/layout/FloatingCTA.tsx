@@ -17,7 +17,7 @@ export function FloatingCTA({ site }: { site: SiteConfig }) {
         <Link className="fl-b fl-reg" href={site.cta.href} prefetch>Register</Link>
       </div>
       <div className="fl-m" role="complementary" aria-label="Quick contact">
-        {waHref && <a className="fl-mw" href={waHref} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"><Icon n="chat" /></a>}
+        {waHref && <a className="fl-mw" href={waHref} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"><Icon n="wa-w" /></a>}
         <button type="button" className="fl-me" data-enq="">Enquire</button>
       </div>
     </>

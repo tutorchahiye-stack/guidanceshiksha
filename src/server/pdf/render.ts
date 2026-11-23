@@ -94,7 +94,7 @@ export function renderReceiptHtml(site: SiteInfo, st: PortalState, pay: PortalPa
   const amount = `Rs. ${formatRupees(pay.amountPaise)}`;
   const body = head(site, "FEE PAYMENT RECEIPT", str(a, "appNo"), when)
     + section("Candidate", [["Candidate Name", u.name], ["Application No.", str(a, "appNo")], ["Course", str(a, "course")], ["Institution", str(a, "inst")], ["Mobile No.", u.mobile], ["Email Id", u.email]])
-    + section("Payment Details", [["Receipt No.", pay.receiptNo], ["Transaction Id", pay.txnId], ["Payment Date", when], ["Payment Mode", pay.gateway === "razorpay" ? "Online (Razorpay)" : "Online (Test gateway)"], ["Order Id", pay.orderId], ["Status", "PAID"], ["Academic Session", `${ADMISSION_YEAR} - ${String(ADMISSION_YEAR + 1).slice(2)}`], ["", ""]])
+    + section("Payment Details", [["Receipt No.", pay.receiptNo], ["Invoice No.", pay.invoiceNo], ["Transaction Id", pay.txnId], ["Payment Date", when], ["Payment Mode", pay.gateway === "razorpay" ? "Online (Razorpay)" : "Online (Test gateway)"], ["Order Id", pay.orderId], ["Status", "PAID"], ["Academic Session", `${ADMISSION_YEAR} - ${String(ADMISSION_YEAR + 1).slice(2)}`]])
     + `<h3>Fee Details</h3><table class="tb"><tr><th>Registration / Application Fee</th><td>${esc(amount)}</td></tr><tr><th>Total Paid</th><td><b>${esc(amount)}</b></td></tr></table>`
     + `<div class="stamp">PAID</div>`
     + foot(site, "This is a computer-generated receipt and does not require a signature.");

@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * Payment gateway abstraction. Razorpay when RAZORPAY_KEY_ID + RAZORPAY_KEY_SECRET are set; otherwise a
  * MockGateway with a fake hosted checkout (dev; disabled in production unless PAYMENTS_ALLOW_MOCK=1).

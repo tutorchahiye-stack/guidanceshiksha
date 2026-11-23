@@ -10,12 +10,14 @@
  * (none | admin | student), RBAC (permission), site resolution, zod validation of body/query/params,
  * and uniform responses/errors:  { ok: true, data, meta? }  |  { ok: false, error: { code, message, details? }, requestId }.
  */
+import "server-only";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { db, dbReady, type Db } from "../db/client";
 import type { Action, Feature } from "../db/enums";
 import { assertSameOrigin } from "../auth/csrf";
 import { getAdminSession } from "../auth/admin";
+import { ADMIN_COOKIE, refreshedAdminCookie } from "../auth/session";
 import { getStudentSession, type StudentSession } from "../auth/student";
 import { resolveScopedSite, requirePermission, scopeSites, type AdminSession } from "../rbac";
 import { getSiteById, getSiteByKey, resolveSite, type SiteRow } from "../services/sites";
@@ -57,7 +59,7 @@ export type RouteConfig<Auth extends AuthMode, B, Q, P> = {
   query?: Q;
   params?: P;
   /** Per-IP limit; the key is namespaced by this label + client IP. */
-  rateLimit?: { key: string; limit: number; windowSec: number };
+  rateLimit?: { key: string; limit: number; windowSec: number; /** Deny (instead of allow) when the limiter store is down: set on login / OTP / reset routes. */ failClosed?: boolean };
   /** Origin check for POST/PUT/PATCH/DELETE (default true). Set false only for webhooks/cron (verify signatures yourself). */
   csrf?: boolean;
 };
@@ -81,8 +83,12 @@ export type RouteCtx<Auth extends AuthMode, B, Q, P> = {
 type Handler<Auth extends AuthMode, B, Q, P, T> = (ctx: RouteCtx<Auth, B, Q, P>) => Promise<T | ApiResult<T> | Response> | T | ApiResult<T> | Response;
 type NextCtx = { params: Promise<Record<string, string | string[]>> };
 
-export const clientIp = (req: Request): string =>
-  req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "unknown";
+/** Client IP for rate limiting: platform-set headers first (Vercel / Cloudflare / proxy), generic x-forwarded-for first hop as fallback. */
+export const clientIp = (req: Request): string => {
+  const h = req.headers;
+  const v = h.get("x-vercel-forwarded-for")?.split(",")[0].trim() || h.get("cf-connecting-ip") || h.get("x-real-ip") || h.get("x-forwarded-for")?.split(",")[0].trim();
+  return (v || "unknown").slice(0, 64);
+};
 
 function queryObject(req: NextRequest): Record<string, string | string[]> {
   const o: Record<string, string | string[]> = {};
@@ -97,6 +103,7 @@ async function parseBody(req: Request): Promise<unknown> {
   const len = Number(req.headers.get("content-length") ?? 0);
   if (len > 1_000_000) throw new ApiError(400, "BAD_REQUEST", "Request body too large");
   const text = await req.text();
+  if (text.length > 1_000_000) throw new ApiError(400, "BAD_REQUEST", "Request body too large"); // chunked bodies have no content-length
   if (!text) return {};
   try { return JSON.parse(text); } catch { throw new ApiError(400, "BAD_REQUEST", "Body must be valid JSON"); }
 }
@@ -120,12 +127,14 @@ export function route<Auth extends AuthMode = "none", B extends Schema | undefin
       let student: StudentSession | null = null;
       let site: SiteRow | null = null;
       let sites: string[] = [];
+      let refreshCookie: string | null = null;
       const auth = config.auth ?? "none";
 
       if (auth === "admin") {
         admin = await getAdminSession(req);
         if (!admin) throw unauthorized();
         who = `admin:${admin.userId}`;
+        refreshCookie = await refreshedAdminCookie(req.cookies.get(ADMIN_COOKIE)?.value).catch(() => null);
         const want = req.nextUrl.searchParams.get("site") ?? req.headers.get("x-admin-site");
         const perm = config.permission;
         if (want) {
@@ -158,10 +167,11 @@ export function route<Auth extends AuthMode = "none", B extends Schema | undefin
 
       const ctx = { req, db, requestId, ip, body, query, params, site, admin, student, sites } as unknown as RouteCtx<Auth, B, Q, P>;
       const out = await fn(ctx);
-      if (out instanceof Response) { status = out.status; out.headers.set("x-request-id", requestId); return out; }
+      if (out instanceof Response) { status = out.status; out.headers.set("x-request-id", requestId); if (refreshCookie && !out.headers.has("set-cookie")) out.headers.append("Set-Cookie", refreshCookie); return out; }
       const res = out instanceof ApiResult ? json(out.data, { status: out.opts.status, meta: out.opts.meta, headers: out.opts.headers }) : json(out);
       status = res.status;
       res.headers.set("x-request-id", requestId);
+      if (refreshCookie && !res.headers.has("set-cookie")) res.headers.append("Set-Cookie", refreshCookie);
       return res;
     } catch (e) {
       const err = toApiError(e);

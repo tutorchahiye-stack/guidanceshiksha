@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Guard, useAdmin } from "@/components/admin/AdminProvider";
-import { ContentBadge, SiteBadge } from "@/components/admin/badges";
+import { ContentBadge, SiteBadge, siteCols, useScope } from "@/components/admin/badges";
 import { api, errMsg, uploadFile, useApi } from "@/components/admin/api";
 import { ENTITIES, STATUS_OPTS, blocksToText, fromLocalInput, isScheduled, slugify, textToBlocks, toLocalInput, uiStatus, type Entity, type Field, type Row } from "@/components/admin/content-config";
 import { useList } from "@/components/admin/useList";
@@ -29,16 +29,17 @@ function Content() {
 }
 
 function EntityList({ ent, canCreate, canEdit, canDelete }: { ent: Entity; canCreate: boolean; canEdit: boolean; canDelete: boolean }) {
-  const { sites, me } = useAdmin();
+  const { sites, me, site: curSite } = useAdmin();
   const toast = useToast();
   const L = useList<Row>(`content/${ent.path}`, { sort: ent.sort, dir: ent.dir, extra: ent.fixed ? Object.fromEntries(Object.entries(ent.fixed).map(([k, v]) => [k, String(v)])) : undefined });
+  const scope = useScope();
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [edit, setEdit] = useState<{ row: Row; isNew: boolean } | null>(null);
   const [live, setLive] = useState(false);
   const [delIds, setDelIds] = useState<string[] | null>(null);
 
   const startNew = () => {
-    const blank: Row = { siteKey: sites.length === 1 ? sites[0] : "", status: "published", published: true, active: true, pinned: false, leadGated: false, sortOrder: 0, rating: "5", category: ent.key === "notices" ? "General" : "", source: "Guidance", tone: "navy", url: ent.key === "notices" ? "/notices" : "", href: "", cta: "", fileType: "pdf" };
+    const blank: Row = { siteKey: curSite !== "all" ? curSite : sites.length === 1 ? sites[0] : "", status: "published", published: true, active: true, pinned: false, leadGated: false, sortOrder: 0, rating: "5", category: ent.key === "notices" ? "General" : "", source: "Guidance", tone: "navy", url: ent.key === "notices" ? "/notices" : "", href: "", cta: "", fileType: "pdf" };
     if (ent.key === "notices") blank.publishedAt = new Date().toISOString();
     setEdit({ row: blank, isNew: true });
   };
@@ -117,7 +118,7 @@ function EntityList({ ent, canCreate, canEdit, canDelete }: { ent: Entity; canCr
       <DataTable caption={ent.tab} rows={L.rows} columns={cols} getId={(r) => r.id} selectable={canEdit} selected={sel} onSelectedChange={setSel} onRowClick={(r) => void open(r)} server={L.server}
         bulk={canEdit ? <>{ent.bulk.map((b) => <Button key={b.label} size="sm" onClick={() => void bulk(b.patch, b.label)}>{b.label}</Button>)}{canDelete && <Button size="sm" variant="danger" onClick={() => setDelIds(Array.from(sel))}>Delete</Button>}</> : undefined}
         rowActions={(r) => [{ label: "Edit", onClick: () => void open(r) }, { label: "Delete", danger: true, hidden: !canDelete, onClick: () => setDelIds([r.id]) }]}
-        empty={<EmptyState icon="content" title={`No ${ent.tab.toLowerCase()} yet`} hint={canCreate ? undefined : "Nothing here for the selected site."} action={canCreate ? <Button variant="primary" icon="plus" onClick={startNew}>New {ent.noun}</Button> : undefined} />} />
+        empty={<EmptyState icon="content" title={`No ${ent.tab.toLowerCase()}${scope.where} yet`} hint={scope.all ? undefined : `Nothing for ${scope.name} yet (items shown on all sites appear here too).`} action={canCreate ? <Button variant="primary" icon="plus" onClick={startNew}>New {ent.noun}</Button> : undefined} />} />
       <ConfirmDialog open={!!delIds} danger title={`Delete ${delIds?.length ?? 0} ${ent.noun}(s)?`} message="They are removed from the website. This cannot be undone." confirmLabel="Delete" onCancel={() => setDelIds(null)} onConfirm={() => delIds && void del(delIds)} />
       {live && <LiveNotices onClose={() => setLive(false)} onImported={L.reload} />}
       {edit && <Editor ent={ent} row={edit.row} isNew={edit.isNew} canEdit={edit.isNew ? canCreate : canEdit} canDelete={canDelete} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); L.reload(); }} onDelete={(id) => setDelIds([id])} meSites={me.sites.map((s) => ({ key: s.key, name: s.name }))} />}

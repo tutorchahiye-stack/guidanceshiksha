@@ -15,13 +15,14 @@ import { getOrCreateApplication, saveApplicationStep, type ApplicationRow } from
 import { DOC_KEY, DOC_TYPE, DOC_TYPES, assertDocumentsComplete, staticCourseOk, stepSchema, validateWholeApplication } from "./application-rules";
 import { getDepartmentsScoped } from "../content/catalog";
 import { emitEvent } from "./outbox";
+import { invoiceOf } from "./invoices";
 import { touchRegistrationDraft } from "./leads";
 import type { SiteRow } from "./sites";
 
 export type PortalDoc = { id: string; name: string; ok: boolean; url: string; mime: string | null; size: number | null; status: string; remarks: string | null };
 export type PortalPayment = {
   id: string; orderId: string; txnId: string | null; amountPaise: number; status: string; receiptNo: string | null;
-  paidAt: string | null; gateway: string; purpose: string; failureReason: string | null; createdAt: string;
+  paidAt: string | null; gateway: string; purpose: string; failureReason: string | null; createdAt: string; invoiceNo?: string | null;
 };
 export type PortalNotice = { id: string; title: string; category: string; source: string; url: string; summary: string | null; publishedAt: string };
 
@@ -80,7 +81,7 @@ function docsView(rows: (typeof applicationDocuments.$inferSelect)[], docsOk: Re
 function paymentView(p: typeof payments.$inferSelect): PortalPayment {
   return {
     id: p.id, orderId: p.orderId, txnId: p.txnId, amountPaise: p.amountPaise, status: p.status, receiptNo: p.receiptNo, paidAt: iso(p.paidAt),
-    gateway: p.gateway, purpose: p.purpose, failureReason: p.failureReason, createdAt: p.createdAt.toISOString(),
+    gateway: p.gateway, purpose: p.purpose, failureReason: p.failureReason, createdAt: p.createdAt.toISOString(), invoiceNo: invoiceOf(p)?.no ?? null,
   };
 }
 

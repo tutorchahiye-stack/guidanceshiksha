@@ -19,6 +19,9 @@ function bytesResponse(body: Buffer, mime: string, priv: boolean): Response {
       "Cache-Control": priv ? "private, no-store" : "public, max-age=3600",
       "X-Content-Type-Options": "nosniff",
       "Content-Disposition": "inline",
+      // uploaded SVG/PDF served from our origin: sandbox it so any script that survived sanitising cannot run with our cookies
+      "Content-Security-Policy": "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox",
+      "Cross-Origin-Resource-Policy": "cross-origin",
     },
   });
 }

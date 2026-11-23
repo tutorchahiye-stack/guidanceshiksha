@@ -78,6 +78,7 @@ export function Payment() {
       rzp.open();
     } catch (e) {
       setProcessing(false);
+      if (e instanceof ApiClientError && e.status === 409) { await store.refresh().catch(() => undefined); go("thanks"); return; } // already paid (webhook / other tab)
       if (e instanceof ApiClientError && (e.details as { feeNotConfigured?: boolean } | undefined)?.feeNotConfigured) setError("The registration fee has not been configured yet. Please try again later.");
       else setError(e instanceof Error ? e.message : "Could not start the payment.");
     }

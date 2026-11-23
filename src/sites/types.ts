@@ -10,9 +10,9 @@ export type NavItem = { label: string; href: string; children?: NavItem[]; group
 /** One link inside a mega-menu column. `sub` renders small inline pills under it (e.g. B.Tech branches). */
 export type MegaLink = { label: string; href: string; sub?: { label: string; href: string }[] };
 /** A titled column of a mega menu. `href` makes the title itself a link. */
-export type MegaColumn = { title: string; href?: string; links: MegaLink[] };
+export type MegaColumn = { title: string; href?: string; links: MegaLink[]; /** short helper line under the title */ hint?: string; /** render links as compact pill chips */ chips?: boolean; /** span the full width of the mega grid */ wide?: boolean; /** belongs to this tab (see NavMega.tabs) */ tab?: string };
 /** Catalogue-style mega menu: titled columns plus a footer row of "view all" style links. */
-export type NavMega = { columns: MegaColumn[]; /** desktop grid columns (default: number of columns, max 4) */ cols?: number; foot?: { label: string; href: string }[] };
+export type NavMega = { columns: MegaColumn[]; /** optional tab strip (e.g. UG / PG); columns with a matching `tab` show under it */ tabs?: string[]; /** desktop grid columns (default: number of columns, max 4) */ cols?: number; foot?: { label: string; href: string }[] };
 
 /**
  * What a site's menus, footer and course/college lists show. Department names match DB department titles

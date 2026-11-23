@@ -4,12 +4,10 @@ import { accessibleSites, can as canRaw, previewAs, type Action, type Feature, t
 import { api } from "./api";
 import { ToastProvider } from "./ui/Toast";
 
-type Theme = "auto" | "light" | "dark";
-
 export const SITE_DOT: Record<SiteKey, string> = { guidance: "#4f46e5", jee: "#e11d48", cuet: "#0d9488" };
 
 /* ---- root: theme + remembered site (also used by the login pages) ---- */
-type Prefs = { theme: Theme; setTheme: (t: Theme) => void; site: SiteScope; setSite: (s: SiteScope) => void };
+type Prefs = { site: SiteScope; setSite: (s: SiteScope) => void };
 const PrefsCtx = createContext<Prefs | null>(null);
 const usePrefs = () => {
   const c = useContext(PrefsCtx);
@@ -17,26 +15,25 @@ const usePrefs = () => {
   return c;
 };
 
-const K = { site: "adm.site", theme: "adm.theme" };
+const K = { site: "adm.site" };
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* ignore */ } };
 
 export function AdminProvider({ children }: { children: ReactNode }) {
   const [site, setSiteState] = useState<SiteScope>("all");
-  const [theme, setThemeState] = useState<Theme>("auto");
   useEffect(() => {
-    const s = read(K.site);
+    // Light theme only: drop any theme saved by older versions.
+    write("adm.theme", null);
+    let s = read(K.site);
+    try { const q = new URLSearchParams(window.location.search).get("site"); if (q) s = q; } catch { /* ignore */ }
     if (s === "all" || s === "guidance" || s === "jee" || s === "cuet") setSiteState(s);
-    const t = read(K.theme);
-    if (t === "light" || t === "dark") setThemeState(t);
   }, []);
   const setSite = useCallback((s: SiteScope) => { setSiteState(s); write(K.site, s); }, []);
-  const setTheme = useCallback((t: Theme) => { setThemeState(t); write(K.theme, t === "auto" ? null : t); }, []);
-  const prefs = useMemo(() => ({ theme, setTheme, site, setSite }), [theme, setTheme, site, setSite]);
+  const prefs = useMemo(() => ({ site, setSite }), [site, setSite]);
   return (
     <PrefsCtx.Provider value={prefs}>
       <ToastProvider>
-        <div className="adm fixed inset-0 z-50 overflow-hidden" data-theme={theme === "auto" ? undefined : theme}>{children}</div>
+        <div className="adm fixed inset-0 z-50 overflow-hidden" data-theme="light">{children}</div>
       </ToastProvider>
     </PrefsCtx.Provider>
   );
@@ -58,8 +55,6 @@ type Ctx = {
   /** can() for a specific site (row-level checks). */
   canAt: (site: SiteKey, feature: Feature, action?: Action) => boolean;
   inScope: (s: SiteKey) => boolean;
-  theme: Theme;
-  setTheme: (t: Theme) => void;
   logout: () => Promise<void>;
   siteName: (k: string | null | undefined) => string;
 };
@@ -86,12 +81,12 @@ export function SessionProvider({ me: realMe, children }: { me: Me; children: Re
   }, []);
 
   const value: Ctx = useMemo(() => ({
-    me, user: me.user, site, setSite: prefs.setSite, sites, siteParam: site === "all" ? undefined : site, viewAs, setViewAs, theme: prefs.theme, setTheme: prefs.setTheme, logout,
+    me, user: me.user, site, setSite: prefs.setSite, sites, siteParam: site === "all" ? undefined : site, viewAs, setViewAs, logout,
     can: (f, a = "view") => canRaw(me, site, f, a),
     canAt: (s, f, a = "view") => canRaw(me, s, f, a),
     inScope: (s) => sites.includes(s) && (site === "all" || site === s),
     siteName: (k) => me.sites.find((s) => s.key === k)?.name ?? (k ? String(k) : "All sites"),
-  }), [me, site, prefs.setSite, prefs.theme, prefs.setTheme, sites, viewAs, setViewAs, logout]);
+  }), [me, site, prefs.setSite, sites, viewAs, setViewAs, logout]);
 
   return <AdminCtx.Provider value={value}>{children}</AdminCtx.Provider>;
 }

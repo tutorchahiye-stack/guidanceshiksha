@@ -2,7 +2,7 @@
 /** Which site a per-site screen edits: the sidebar site switcher when one site is selected, otherwise a small picker shown on the screen. */
 import { useState, type ReactNode } from "react";
 import { useAdmin } from "../AdminProvider";
-import type { SiteKey } from "@/lib/rbac";
+import type { SiteKey, SiteScope } from "@/lib/rbac";
 
 export function useWorkSite(): { key: SiteKey; picker: ReactNode; multi: boolean } {
   const { site, sites, me } = useAdmin();
@@ -32,3 +32,17 @@ export function Help({ title, children }: { title?: string; children: ReactNode 
 
 /** Confirm dialog state helper: `const [ask, dialog] = useConfirm(); ask({title, body, confirmLabel, danger}).then(ok => ...)`. */
 export { useConfirm } from "./useConfirm";
+
+/**
+ * Global site scope chosen in the top bar (persisted in localStorage, can be preset with `?site=jee`).
+ * `key`: 'all' | 'guidance' | 'jee' | 'cuet'.  `param`: undefined when 'all' (pass straight to useApi query: `{ site: param }`).
+ * `withSite(url)` appends `site=<key>` to an API url (nothing when 'all').  `set(key)` changes it.
+ * Every list/page should read this instead of keeping its own site filter.
+ */
+export function useSiteScope(): { key: SiteScope; param: string | undefined; set: (s: SiteScope) => void; withSite: (url: string) => string } {
+  const { site, setSite } = useAdmin();
+  return {
+    key: site, param: site === "all" ? undefined : site, set: setSite,
+    withSite: (url) => (site === "all" ? url : `${url}${url.includes("?") ? "&" : "?"}site=${site}`),
+  };
+}

@@ -1,6 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { api, errMsg } from "./api";
+import { PasswordInput } from "./PasswordInput";
 import { FormField, Modal, useToast } from "./ui";
 
 export function ChangePassword({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -24,12 +25,12 @@ export function ChangePassword({ open, onClose }: { open: boolean; onClose: () =
   };
 
   return (
-    <Modal open={open} onClose={onClose} title="Change password" subtitle="At least 8 characters with letters and numbers"
+    <Modal open={open} onClose={onClose} title="Change password" subtitle="At least 10 characters with letters and numbers"
       footer={<><button type="button" className="a-btn" onClick={onClose}>Cancel</button><button type="submit" form="chpw" className="a-btn a-btn-primary" disabled={busy}>{busy ? "Saving..." : "Change password"}</button></>}>
       <form id="chpw" onSubmit={submit} className="flex flex-col gap-3">
-        <FormField label="Current password">{(id) => <input id={id} className="a-input" type="password" autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} required />}</FormField>
-        <FormField label="New password">{(id) => <input id={id} className="a-input" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} required />}</FormField>
-        <FormField label="Repeat new password" error={err}>{(id) => <input id={id} className="a-input" type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} required />}</FormField>
+        <FormField label="Current password">{(id) => <PasswordInput id={id} autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} required />}</FormField>
+        <FormField label="New password">{(id) => <PasswordInput id={id} autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} required hint minLen={10} />}</FormField>
+        <FormField label="Repeat new password" error={err}>{(id) => <PasswordInput id={id} autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} required />}</FormField>
       </form>
     </Modal>
   );

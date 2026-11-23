@@ -42,7 +42,7 @@ export default async function CollegeRail({ site, cities = [], courses = [], enq
       <section className="cw cw-help" aria-labelledby="rail-help">
         <h3 id="rail-help">Need help choosing?</h3>
         <p>Talk to a counsellor for free: shortlist by course, fee and exam score.</p>
-        {wa && <a className="btn yel" href={waLink(wa, "Hello, I need help choosing a college.")} target="_blank" rel="noopener noreferrer"><Icon n="chat" />Chat on WhatsApp<span className="sr-only"> (opens in a new tab)</span></a>}
+        {wa && <a className="btn yel" href={waLink(wa, "Hello, I need help choosing a college.")} target="_blank" rel="noopener noreferrer"><Icon n="wa-b" />Chat on WhatsApp<span className="sr-only"> (opens in a new tab)</span></a>}
         {phone && <a className="btn out" href={telLink(phone)}><Icon n="phone" />Call {phone}</a>}
       </section>
     </>

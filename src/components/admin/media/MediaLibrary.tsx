@@ -8,7 +8,7 @@ import { useWorkSite } from "../site/useWorkSite";
 import { CHECKER, Thumb, UploadBox, fileSize, type MediaAsset } from "./media-shared";
 
 export function MediaLibrary() {
-  const { can } = useAdmin();
+  const { can, siteParam, site, siteName } = useAdmin();
   const toast = useToast();
   const ws = useWorkSite();
   const [q, setQ] = useState("");
@@ -18,7 +18,8 @@ export function MediaLibrary() {
   const [upload, setUpload] = useState(false);
   const [sel, setSel] = useState<MediaAsset | null>(null);
   const dq = useDebounced(q, 300);
-  const list = useApi<MediaAsset[]>("media", { q: dq, folder, type, page, pageSize: 30 });
+  useEffect(() => { setPage(1); }, [siteParam]);
+  const list = useApi<MediaAsset[]>("media", { site: siteParam, q: dq, folder, type, page, pageSize: 30 });
   const rows = list.data ?? [];
   const folders: string[] = (list.meta?.folders as string[] | undefined) ?? [];
   const canUpload = can("content", "create") || can("settings", "edit") || can("colleges", "create");
@@ -40,7 +41,7 @@ export function MediaLibrary() {
         </div>
         {list.error && <p role="alert" style={{ color: "var(--a-bad)" }}>{list.error}</p>}
         {!list.loading && rows.length === 0 ? (
-          <EmptyState title="No files yet" hint="Upload your first logo or banner. Pictures are shrunk and converted to fast WebP automatically." action={canUpload ? <button type="button" className="a-btn a-btn-primary" onClick={() => setUpload(true)}>Upload file</button> : undefined} />
+          <EmptyState title={site === "all" ? "No files yet" : `No files for ${siteName(site)} yet`} hint="Upload your first logo or banner. Pictures are shrunk and converted to fast WebP automatically." action={canUpload ? <button type="button" className="a-btn a-btn-primary" onClick={() => setUpload(true)}>Upload file</button> : undefined} />
         ) : (
           <ul className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))" }}>
             {rows.map((a) => (

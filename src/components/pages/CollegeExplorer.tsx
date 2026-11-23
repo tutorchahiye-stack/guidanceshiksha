@@ -7,6 +7,7 @@ import CollegeRow from "./CollegeRow";
 import { CheckList, FilterGroup, MultiPick, type Opt } from "./FilterControls";
 import { CATEGORY_NAMES, FEE_BUCKETS, GROUP_OF, KEY_OF, baseOf, type CIRow, type ExamOpt } from "@/lib/college-index";
 
+const TOP_COLLEGES: RegExp[] = [/^Maharaja Agrasen Institute of Technology/i, /^Maharaja Surajmal Institute of Technology/i, /^Bhagwan Parshuram Institute of Technology/i, /^Vivekananda Institute of Professional Studies$/i, /Akhilesh Das Gupta/i, /^Bharati Vidyapeeth's College of Engineering/i, /^Guru Tegh Bahadur Institute of Technology/i, /^Delhi Institute of Advanced Studies/i, /^Trinity Institute of Professional Studies/i, /^Jagan Institute of Management Studies/i, /^Bharati Vidyapeeth's Institute of Computer Applications/i, /^Institute of Innovation in Technology/i];
 type SortKey = "" | "name" | "namez" | "fee" | "feehi" | "city" | "newest" | "progs";
 const SORTS: SortKey[] = ["name", "namez", "fee", "feehi", "city", "newest", "progs"];
 type F = { q: string; group: string[]; own: string[]; reg: string[]; st: string[]; city: string[]; area: string[]; pin: string; dept: string[]; course: string[]; level: string[]; exam: string[]; aff: string[]; fee: string[]; sort: SortKey; page: number; size: number };
@@ -101,7 +102,9 @@ function run(hay: Hay[], f: F, examNames: Map<string, string>) {
     return s;
   };
   const byName = (a: Hay, b: Hay) => a.r.n.localeCompare(b.r.n);
-  const ipuFirst = (a: Hay, b: Hay) => Number(b.r.cat === "ipu") - Number(a.r.cat === "ipu") || byName(a, b);
+  // default order: well-known top IPU colleges first (MAIT, MSIT, BPIT, VIPS ...), then the other IPU colleges, then the rest, A-Z within each group
+  const topRank = (a: Hay) => { const i = TOP_COLLEGES.findIndex((re) => re.test(a.r.n)); return i < 0 ? TOP_COLLEGES.length : i; };
+  const ipuFirst = (a: Hay, b: Hay) => topRank(a) - topRank(b) || Number(b.r.cat === "ipu") - Number(a.r.cat === "ipu") || byName(a, b);
   const sort = f.sort || (tokens.length ? "rel" : "default");
   if (sort === "fee") out = [...out].sort((a, b) => (a.r.fmin ?? Infinity) - (b.r.fmin ?? Infinity) || byName(a, b));
   else if (sort === "feehi") out = [...out].sort((a, b) => (b.r.fmin ?? -1) - (a.r.fmin ?? -1) || byName(a, b));

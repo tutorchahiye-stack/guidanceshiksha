@@ -33,7 +33,7 @@ function Courses() {
       { key: "active", header: "Status", render: (r) => <Badge tone={r.active ? "ok" : "neutral"}>{r.active ? "Active" : "Inactive"}</Badge> },
     ],
     filters: [
-      { key: "level", label: "Level", all: "All levels", options: LEVELS }, { key: "departmentId", label: "Department", all: "All departments", options: deptOpts },
+      { key: "visibleOn", label: "Visible on", all: "Visible on: any site", options: [{ value: "guidance", label: "Guidance" }, { value: "jee", label: "JEE" }, { value: "cuet", label: "CUET" }] }, { key: "level", label: "Level", all: "All levels", options: LEVELS }, { key: "departmentId", label: "Department", all: "All departments", options: deptOpts },
       { key: "top", label: "Top", all: "Top: any", options: [{ value: "true", label: "Top courses only" }] }, { key: "noDepartment", label: "Dept", all: "Department: any", options: [{ value: "true", label: "No department" }] },
       { key: "active", label: "Status", all: "Status: any", options: [{ value: "true", label: "Active" }, { value: "false", label: "Inactive" }] },
     ],

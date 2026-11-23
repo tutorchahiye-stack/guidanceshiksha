@@ -4,7 +4,8 @@ import { getAllColleges, getExams } from "@/server/content/directory";
 import { getPosts } from "@/server/content/site-content";
 import { getSeoLandingPaths } from "@/lib/seo/landing";
 import type { SiteConfig } from "@/sites/types";
-import { absoluteUrl } from "./urls";
+import { absoluteUrl, canonicalPath } from "./urls";
+import { getSeoConfig } from "@/server/content/seo-config";
 
 export type SitemapEntry = { url: string; lastModified?: Date; changeFrequency: "daily" | "weekly" | "monthly" | "yearly"; priority: number };
 /** Google's hard limit is 50,000 URLs / 50 MB per file; we split well before that. */
@@ -62,7 +63,8 @@ const safe = async <T>(p: Promise<T>, fb: T): Promise<T> => {
 
 /** Every indexable URL of the site: static routes + DB colleges/exams/posts + programmatic landing pages. Deduplicated. */
 export async function collectSitemapEntries(site: SiteConfig): Promise<SitemapEntry[]> {
-  const [mods, colleges, exams, posts, landing] = await Promise.all([
+  const [seoCfg, mods, colleges, exams, posts, landing] = await Promise.all([
+    safe(getSeoConfig(site.key), null),
     lastModMap(),
     safe(getAllColleges(), []),
     safe(getExams(), []),
@@ -72,6 +74,7 @@ export async function collectSitemapEntries(site: SiteConfig): Promise<SitemapEn
   const seen = new Set<string>();
   const out: SitemapEntry[] = [];
   const add = (path: string, priority: number, changeFrequency: SitemapEntry["changeFrequency"], lastModified?: Date) => {
+    if (seoCfg?.pages[canonicalPath(path).toLowerCase()]?.noindex) return; // hidden from search in Admin > SEO > Pages
     const url = absoluteUrl(site, path);
     if (seen.has(url)) return;
     seen.add(url);

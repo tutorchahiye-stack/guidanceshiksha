@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
 import { useAdmin } from "@/components/admin/AdminProvider";
-import { SiteBadge } from "@/components/admin/badges";
+import { SiteBadge, siteCols, useScope } from "@/components/admin/badges";
 import { api, errMsg } from "@/components/admin/api";
 import { useList } from "@/components/admin/useList";
-import { Badge, DataTable, Drawer, Field, FilterSelect, SearchInput, fmtDateTime, useToast, type Column } from "@/components/admin/ui";
+import { EmptyState, Badge, DataTable, Drawer, Field, FilterSelect, SearchInput, fmtDateTime, useToast, type Column } from "@/components/admin/ui";
 
 export type Draft = {
   id: string; siteKey: string | null; formKey: string; name: string | null; mobile: string | null; email: string | null; lastStep: string | null; fields: Record<string, string>;
@@ -18,6 +18,7 @@ export function DraftsTab({ onChanged }: { onChanged: () => void }) {
   const { can } = useAdmin();
   const toast = useToast();
   const L = useList<Draft>("leads/drafts", { sort: "updatedAt" });
+  const scope = useScope();
   const [open, setOpen] = useState<Draft | null>(null);
   const forms = ((L.meta?.facets ?? {}) as { forms?: string[] }).forms ?? [];
 
@@ -54,7 +55,7 @@ export function DraftsTab({ onChanged }: { onChanged: () => void }) {
       </div>
       <p className="a-muted mb-2 text-[12.5px]">People who typed in a form but did not submit. They are kept so no enquiry is lost; call them, or convert to a lead.</p>
       {L.error && <p role="alert" style={{ color: "var(--a-bad)" }}>{L.error}</p>}
-      <DataTable caption="Incomplete forms" rows={L.rows} columns={cols} getId={(d) => d.id} onRowClick={(d) => setOpen(d)} server={L.server} />
+      <DataTable caption="Incomplete forms" rows={L.rows} columns={siteCols(cols, scope.all)} getId={(d) => d.id} onRowClick={(d) => setOpen(d)} server={L.server} empty={<EmptyState title={`No incomplete forms${scope.where}`} hint={scope.all ? "Try changing the filters or search." : `Nothing for ${scope.name} with these filters. Switch the site at the top to look elsewhere.`} />} />
       <Drawer open={!!open} onClose={() => setOpen(null)} title={open?.name || "Incomplete form"} subtitle={open && `${open.formKey} - ${open.filled} fields filled`}
         footer={open && <>{can("leads", "delete") && <button type="button" className="a-btn a-btn-danger" onClick={() => void dismiss(open)}>Delete</button>}{can("leads", "create") && <button type="button" className="a-btn a-btn-primary" disabled={!open.mobile} title={open.mobile ? "" : "Needs a valid mobile number"} onClick={() => void convert(open)}>Convert to lead</button>}</>}>
         {open && (

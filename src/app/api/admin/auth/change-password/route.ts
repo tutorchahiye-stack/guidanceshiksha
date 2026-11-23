@@ -12,7 +12,7 @@ export const POST = route(
   async ({ body, admin, ip, requestId }) => {
     const [u] = await db.select().from(adminUsers).where(eq(adminUsers.id, admin.userId)).limit(1);
     if (!u || !(await verifyPassword(body.currentPassword, u.passwordHash))) throw badRequest("Current password is incorrect");
-    const problem = passwordProblem(body.newPassword);
+    const problem = passwordProblem(body.newPassword, { min: 10, context: [admin.email, admin.name] });
     if (problem) throw badRequest(problem);
     if (body.currentPassword === body.newPassword) throw badRequest("Choose a different password");
     const [nu] = await db.update(adminUsers).set({ passwordHash: await hashPassword(body.newPassword), tokenVersion: u.tokenVersion + 1 }).where(eq(adminUsers.id, u.id)).returning();

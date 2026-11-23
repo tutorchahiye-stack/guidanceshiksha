@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { audit, notFound, route } from "../../_lib/deps";
 import { assertRowAccess, idParams, siteKeyMap } from "../../_lib/util";
@@ -17,7 +17,7 @@ export const GET = route({ auth: "admin", permission: { feature: "applications",
   const a = await load(params.id, sites);
   const [st] = await db.select({ id: students.id, name: students.name, mobile: students.mobile, email: students.email }).from(students).where(eq(students.id, a.studentId)).limit(1);
   const docs = await db.select().from(applicationDocuments).where(and(eq(applicationDocuments.applicationId, a.id), isNull(applicationDocuments.deletedAt))).orderBy(asc(applicationDocuments.createdAt));
-  const pays = await db.select({ id: payments.id, amountPaise: payments.amountPaise, status: payments.status, receiptNo: payments.receiptNo, paidAt: payments.paidAt, gateway: payments.gateway, createdAt: payments.createdAt })
+  const pays = await db.select({ id: payments.id, amountPaise: payments.amountPaise, status: payments.status, receiptNo: payments.receiptNo, invoiceNo: sql<string | null>`${payments.raw}->'invoice'->>'no'`, txnId: payments.txnId, orderId: payments.orderId, paidAt: payments.paidAt, gateway: payments.gateway, createdAt: payments.createdAt })
     .from(payments).where(eq(payments.applicationId, a.id)).orderBy(desc(payments.createdAt));
   const [assignee] = a.assignedTo ? await db.select({ name: adminUsers.name }).from(adminUsers).where(eq(adminUsers.id, a.assignedTo)).limit(1) : [];
   const keys = await siteKeyMap();

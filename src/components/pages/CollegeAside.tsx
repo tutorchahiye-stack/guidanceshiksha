@@ -17,7 +17,7 @@ export default function CollegeAside({ site, r, official, source }: { site: Site
       <div className="cd-cta">
         <button type="button" className="btn ghost" data-enq={r.n}>Download brochure</button>
         <button type="button" className="btn ghost" data-enq={r.n}>Check fees</button>
-        {wa && <a className="btn wa" href={waLink(wa, `Hello, I need details about ${r.n}.`)} target="_blank" rel="noopener noreferrer"><Icon n="chat" />WhatsApp<span className="sr-only"> (opens in a new tab)</span></a>}
+        {wa && <a className="btn wa" href={waLink(wa, `Hello, I need details about ${r.n}.`)} target="_blank" rel="noopener noreferrer"><Icon n="wa-w" />WhatsApp<span className="sr-only"> (opens in a new tab)</span></a>}
         {official ? <a className="btn out2" href={official} target="_blank" rel="noopener noreferrer nofollow"><Icon n="arrow" />Official website<span className="sr-only"> (opens in a new tab)</span></a>
           : phone ? <a className="btn out2" href={telLink(phone)}><Icon n="phone" />Call us</a> : null}
       </div>

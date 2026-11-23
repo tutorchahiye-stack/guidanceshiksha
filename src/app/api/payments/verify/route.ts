@@ -1,6 +1,6 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { forbidden, route } from "@/server/api";
+import { assertStudentOwns, route } from "@/server/api";
 import { db, payments } from "@/server/db";
 import { verifyAndConfirmPayment } from "@/server/services/payments";
 
@@ -12,8 +12,9 @@ export const POST = route(
     rateLimit: { key: "pay-verify", limit: 30, windowSec: 600 },
   },
   async ({ student, body }) => {
-    const [own] = await db.select({ id: payments.id }).from(payments).where(and(eq(payments.orderId, body.orderId), eq(payments.studentId, student.studentId))).limit(1);
-    if (!own) throw forbidden("This payment does not belong to your account");
+    // ownership is decided by the SESSION student, never by anything in the body (404 for someone else's order, same as unknown)
+    const [own] = await db.select({ id: payments.id, studentId: payments.studentId }).from(payments).where(eq(payments.orderId, body.orderId)).limit(1);
+    assertStudentOwns(own, student, "Payment");
     const { payment, alreadyPaid } = await verifyAndConfirmPayment(body);
     return { status: payment.status, receiptNo: payment.receiptNo, txnId: payment.txnId, alreadyPaid };
   },

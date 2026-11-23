@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * File storage. Supabase Storage (REST, service role) when SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY are set,
  * else local disk under ./.data/uploads (dev only). Buckets: "documents" (private, signed URLs only) and

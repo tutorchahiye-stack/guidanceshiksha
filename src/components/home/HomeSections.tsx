@@ -40,7 +40,7 @@ export async function HomeSections({ site: base }: { site: SiteConfig }) {
   }));
 
   const courseNames = depts.flatMap((d) => d.courses.slice(0, 2).map((c) => ({ label: shortCourse(c.name), href: c.slug ? `/colleges/course/${c.slug}` : "/courses" })));
-  const tickerItems = noticeTabs.flatMap((t) => t.items.slice(0, 3)).map((n) => ({ label: n.title, href: n.url })).slice(0, 8);
+  const tickerItems = noticeTabs.filter((t) => key === "guidance" || t.id !== "ipu").flatMap((t) => t.items.slice(0, 3)).map((n) => ({ label: n.title, href: n.url })).slice(0, 8);
 
   const by = (g: CollegeGroup) => colleges.filter((c) => c.group === g);
   const readyDownloads = dls.filter((d) => d.ready).map((d) => ({ label: d.title, href: d.href ?? "/downloads" }));
@@ -56,14 +56,14 @@ export async function HomeSections({ site: base }: { site: SiteConfig }) {
       <Ticker label="Latest" className="slim" items={tickerItems} />
       <UpdatesSection site={site} tabs={tabs} options={options} />
       <CoursesSection heading={h.coursesHeading} depts={depts} fallback={h.courseDepts} siteKey={key} />
-      <AboutSection about={h.about} stats={h.stats} downloads={brochure} />
+      <AboutSection siteKey={key} about={h.about} stats={h.stats} downloads={brochure} />
       <PromoStrip promo={h.promo} />
       <CollegeColumns
         title={ct.title} subtitle={ct.subtitle} focus={key === "guidance" ? undefined : "ipu-colleges"}
         columns={[
           { id: "ipu-colleges", heading: { title: "IPU Colleges", subtitle: h.ipuHeading.subtitle }, colleges: by("ipu"), viewAll: "/colleges?group=ipu" },
           { id: "ncr-colleges", heading: { title: "Delhi-NCR Private", subtitle: h.ncrHeading.subtitle }, colleges: by("ncr-private"), viewAll: "/colleges?group=ncr" },
-          { id: "deemed-colleges", heading: { title: "Deemed Universities", subtitle: h.deemedHeading.subtitle }, colleges: by("deemed"), viewAll: "/colleges?group=deemed" },
+          { id: "deemed-colleges", heading: { title: "Deemed Universities", subtitle: h.deemedHeading.subtitle }, colleges: by("deemed"), viewAll: "/colleges?group=deemed", limit: 9 },
         ]}
       />
       <StepsSection items={h.steps} heading={h.stepsHeading} />

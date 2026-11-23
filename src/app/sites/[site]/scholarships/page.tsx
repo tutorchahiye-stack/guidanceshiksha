@@ -69,7 +69,7 @@ export default async function ScholarshipsPage({ params }: SiteParams) {
                 <div className="grid gap-4 sm:grid-cols-3">
                   <div className={ui.card}><p className="text-sm text-slate-500">Duration</p><p className="mt-1 font-bold text-[var(--navy,#0B2559)]">{own.duration}</p></div>
                   <div className={ui.card}><p className="text-sm text-slate-500">Questions</p><p className="mt-1 font-bold text-[var(--navy,#0B2559)]">{own.questions}</p></div>
-                  <div className={ui.card}><p className="text-sm text-slate-500">Application fee</p><p className="mt-1 font-bold text-[var(--navy,#0B2559)]">{own.fee}</p></div>
+                  <div className={ui.card}><p className="text-sm text-slate-500">Registration fee</p><p className="mt-1 font-bold text-[var(--navy,#0B2559)]">{own.fee}</p></div>
                 </div>
                 <p className="mt-4 text-sm text-slate-600">Scholarship slabs: To be announced. See the <Link className="font-semibold underline" href="/portal/scholarship">scholarship details</Link> and <Link className="font-semibold underline" href="/eligibility">eligibility</Link>.</p>
               </div>

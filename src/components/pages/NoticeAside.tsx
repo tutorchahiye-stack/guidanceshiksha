@@ -15,7 +15,7 @@ export default function NoticeAside({ site, source = "Notices Page" }: { site: S
       <section className="cw cw-help" aria-labelledby="na-help">
         <h3 id="na-help">Need help?</h3>
         <p>Not sure how a notice affects you? Talk to a counsellor for free.</p>
-        {wa && <a className="btn yel" href={waLink(wa, "Hello, I need help with an admission notice.")} target="_blank" rel="noopener noreferrer"><Icon n="chat" />WhatsApp us<span className="sr-only"> (opens in a new tab)</span></a>}
+        {wa && <a className="btn yel" href={waLink(wa, "Hello, I need help with an admission notice.")} target="_blank" rel="noopener noreferrer"><Icon n="wa-b" />WhatsApp us<span className="sr-only"> (opens in a new tab)</span></a>}
         {phone && <a className="btn out" href={telLink(phone)}><Icon n="phone" />Call {phone}</a>}
       </section>
     </>

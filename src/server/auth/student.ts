@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * Student authentication (identity shared by all 3 sites): mobile or email + password, with OTP verification
  * of the mobile at sign-up. Cookie `student_session`. Lockout: 5 wrong passwords => locked 15 min.
@@ -6,16 +7,17 @@ import { and, eq, isNull, ne, or, sql } from "drizzle-orm";
 import { db } from "../db/client";
 import { studentSiteProfiles, students } from "../db/schema";
 import { ApiError, badRequest, conflict, forbidden, unauthorized } from "../api/errors";
-import { assertRateLimit } from "../api/ratelimit";
+import { assertRateLimit, rateLimit } from "../api/ratelimit";
 import { issueOtp, verifyOtp } from "./otp";
-import { fakeVerify, hashPassword, passwordProblem, verifyPassword } from "./password";
+import { accountLockMinutes, assertIpNotBlocked, auditAccountLocked, lockedError, recordIpFailure } from "./throttle";
+import { fakeVerify, hashPassword, needsRehash, passwordProblem, verifyPassword } from "./password";
 import { STUDENT_COOKIE, STUDENT_TTL_SEC, clearSessionCookie, readCookie, type CookieSource, setSessionCookie, signSession, verifySession } from "./session";
 
 export type StudentRow = typeof students.$inferSelect;
 export type StudentSession = { studentId: string; name: string; mobile: string; email: string | null; mobileVerified: boolean; emailVerified: boolean };
 
 const MAX_FAILED = 5;
-const LOCK_MINUTES = 15;
+const LOCK_MINUTES = 15; // base; escalates on repeated lockouts (throttle.ts)
 
 /** Normalise an Indian mobile number to 10 digits; null when invalid. */
 export function normalizeMobile(input: string): string | null {
@@ -37,10 +39,10 @@ export type RegisterInput = { name: string; mobile: string; email?: string | nul
  * 409 if the mobile/email already belongs to a verified account. Finish with verifySignupOtp().
  */
 export async function registerStudent(input: RegisterInput, ip = "unknown"): Promise<{ studentId: string; devCode?: string }> {
-  await assertRateLimit(`register:${ip}`, { limit: 10, windowSec: 3600 });
+  await assertRateLimit(`register:${ip}`, { limit: 10, windowSec: 3600, failClosed: true });
   const mobile = normalizeMobile(input.mobile);
   if (!mobile) throw badRequest("Enter a valid 10-digit mobile number");
-  const problem = passwordProblem(input.password);
+  const problem = passwordProblem(input.password, { context: [input.mobile, input.email, input.name] });
   if (problem) throw badRequest(problem);
   const email = input.email ? normalizeEmail(input.email) : null;
   const name = input.name.trim();
@@ -68,15 +70,15 @@ export async function registerStudent(input: RegisterInput, ip = "unknown"): Pro
       .onConflictDoUpdate({ target: [studentSiteProfiles.studentId, studentSiteProfiles.siteId], set: { profile: input.profile ?? {} } });
     return id;
   });
-  const otp = await issueOtp({ channel: "mobile", target: mobile, purpose: "signup" });
+  const otp = await issueOtp({ channel: "mobile", target: mobile, purpose: "signup" }, ip);
   return { studentId, devCode: otp.devCode };
 }
 
 /** Step 2: verify the signup OTP; marks the mobile verified. Returns the student (call startStudentSession next). */
-export async function verifySignupOtp(mobileInput: string, code: string): Promise<StudentRow> {
+export async function verifySignupOtp(mobileInput: string, code: string, ip = "unknown"): Promise<StudentRow> {
   const mobile = normalizeMobile(mobileInput);
   if (!mobile) throw badRequest("Invalid mobile number");
-  const ok = await verifyOtp({ channel: "mobile", target: mobile, purpose: "signup" }, code);
+  const ok = await verifyOtp({ channel: "mobile", target: mobile, purpose: "signup" }, code, ip);
   if (!ok) throw badRequest("Invalid or expired code");
   const [s] = await db.update(students).set({ mobileVerifiedAt: new Date() }).where(and(eq(students.mobile, mobile), isNull(students.deletedAt))).returning();
   if (!s) throw badRequest("Account not found");
@@ -84,31 +86,49 @@ export async function verifySignupOtp(mobileInput: string, code: string): Promis
 }
 
 /** Re-send the signup OTP (rate limited inside issueOtp). */
-export async function resendSignupOtp(mobileInput: string): Promise<{ devCode?: string }> {
+export async function resendSignupOtp(mobileInput: string, ip = "unknown"): Promise<{ devCode?: string }> {
   const mobile = normalizeMobile(mobileInput);
   if (!mobile) throw badRequest("Invalid mobile number");
   const [s] = await db.select().from(students).where(and(eq(students.mobile, mobile), isNull(students.deletedAt), isNull(students.mobileVerifiedAt))).limit(1);
   if (!s) return {}; // do not reveal whether the number exists
-  return issueOtp({ channel: "mobile", target: mobile, purpose: "signup" });
+  return issueOtp({ channel: "mobile", target: mobile, purpose: "signup" }, ip);
 }
 
-/** Verify mobile-or-email + password. 403 (details.needsVerification) when the mobile is unverified. */
+/** Verify mobile-or-email + password. 403 (details.needsVerification) when the mobile is unverified. Same limits as admin login (see throttle.ts). */
 export async function authenticateStudent(identifier: string, password: string, ip = "unknown"): Promise<StudentRow> {
-  await assertRateLimit(`login:student:${ip}`, { limit: 20, windowSec: 900 });
+  await assertIpNotBlocked("student", ip);
+  await assertRateLimit(`login:student:${ip}`, { limit: 60, windowSec: 900, failClosed: true });
   const id = identifier.trim();
   const mobile = normalizeMobile(id);
   const where = id.includes("@") ? eq(students.email, normalizeEmail(id)) : mobile ? eq(students.mobile, mobile) : undefined;
   const [s] = where ? await db.select().from(students).where(and(where, isNull(students.deletedAt))).limit(1) : [];
-  if (!s) { await fakeVerify(); throw unauthorized("Invalid login or password"); }
-  if (s.lockedUntil && s.lockedUntil.getTime() > Date.now()) throw new ApiError(429, "RATE_LIMITED", "Account temporarily locked. Try again later.");
+  const idKey = id.toLowerCase().slice(0, 120);
+  await assertRateLimit(`login:student:id:${idKey}`, { limit: 30, windowSec: 3600, failClosed: true });
+  const fail = async (err: Error): Promise<never> => { await recordIpFailure("student", ip); throw err; };
+  if (!s) {
+    // Same lock behaviour for unknown identifiers: the lock message must not reveal whether an account exists.
+    await fakeVerify();
+    const r = await rateLimit(`login:student:unknown:${idKey}`, { limit: MAX_FAILED, windowSec: LOCK_MINUTES * 60, failClosed: true });
+    if (!r.ok) return fail(lockedError(r.retryAfterSec / 60));
+    return fail(unauthorized("Invalid login or password"));
+  }
+  if (s.lockedUntil && s.lockedUntil.getTime() > Date.now()) {
+    await fakeVerify();
+    return fail(lockedError((s.lockedUntil.getTime() - Date.now()) / 60000));
+  }
   if (!(await verifyPassword(password, s.passwordHash))) {
-    const fails = s.failedAttempts + 1;
-    await db.update(students).set({ failedAttempts: fails >= MAX_FAILED ? 0 : fails, lockedUntil: fails >= MAX_FAILED ? new Date(Date.now() + LOCK_MINUTES * 60000) : null }).where(eq(students.id, s.id));
-    throw unauthorized("Invalid login or password");
+    const [row] = await db.update(students).set({ failedAttempts: sql`failed_attempts + 1` }).where(eq(students.id, s.id)).returning({ n: students.failedAttempts });
+    if (row && row.n >= MAX_FAILED) {
+      const minutes = await accountLockMinutes("student", s.id);
+      await db.update(students).set({ failedAttempts: 0, lockedUntil: new Date(Date.now() + minutes * 60000) }).where(eq(students.id, s.id));
+      await auditAccountLocked("student", s.id, ip, minutes);
+    }
+    return fail(unauthorized("Invalid login or password"));
   }
   if (s.status !== "active") throw forbidden("This account is blocked. Please contact support.");
   if (!s.mobileVerifiedAt) throw new ApiError(403, "FORBIDDEN", "Please verify your mobile number first", { needsVerification: true, mobile: s.mobile });
   await db.update(students).set({ failedAttempts: 0, lockedUntil: null, lastLoginAt: new Date() }).where(eq(students.id, s.id));
+  if (needsRehash(s.passwordHash)) await db.update(students).set({ passwordHash: await hashPassword(password) }).where(eq(students.id, s.id)).catch(() => {});
   return s;
 }
 
@@ -146,20 +166,20 @@ export async function requireStudent(req?: CookieSource): Promise<StudentSession
 }
 
 /** Forgot password via mobile OTP: step 1 (always responds the same way). */
-export async function requestStudentPasswordOtp(mobileInput: string): Promise<{ devCode?: string }> {
+export async function requestStudentPasswordOtp(mobileInput: string, ip = "unknown"): Promise<{ devCode?: string }> {
   const mobile = normalizeMobile(mobileInput);
   if (!mobile) throw badRequest("Enter a valid 10-digit mobile number");
   const [s] = await db.select().from(students).where(and(eq(students.mobile, mobile), isNull(students.deletedAt))).limit(1);
   if (!s) return {};
-  return issueOtp({ channel: "mobile", target: mobile, purpose: "reset" });
+  return issueOtp({ channel: "mobile", target: mobile, purpose: "reset" }, ip);
 }
 
 /** Forgot password via mobile OTP: step 2. Revokes existing sessions. */
-export async function resetStudentPasswordWithOtp(mobileInput: string, code: string, newPassword: string): Promise<void> {
+export async function resetStudentPasswordWithOtp(mobileInput: string, code: string, newPassword: string, ip = "unknown"): Promise<void> {
   const mobile = normalizeMobile(mobileInput);
   const problem = passwordProblem(newPassword);
   if (!mobile) throw badRequest("Invalid mobile number");
   if (problem) throw badRequest(problem);
-  if (!(await verifyOtp({ channel: "mobile", target: mobile, purpose: "reset" }, code))) throw badRequest("Invalid or expired code");
+  if (!(await verifyOtp({ channel: "mobile", target: mobile, purpose: "reset" }, code, ip))) throw badRequest("Invalid or expired code");
   await db.update(students).set({ passwordHash: await hashPassword(newPassword), failedAttempts: 0, lockedUntil: null, tokenVersion: sql`token_version + 1` }).where(eq(students.mobile, mobile));
 }

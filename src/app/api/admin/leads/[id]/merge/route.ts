@@ -2,6 +2,7 @@ import { and, eq, inArray, isNull, ne } from "drizzle-orm";
 import { z } from "zod";
 import { audit, badRequest, notFound, route } from "../../../_lib/deps";
 import { assertRowAccess, idParams } from "../../../_lib/util";
+import { assertAdminCan } from "@/server/api";
 import { leadNotes, leads } from "@/server/db/schema";
 import { db } from "@/server/db";
 import { addLeadNote } from "@/server/services/leads";
@@ -12,6 +13,7 @@ export const POST = route(
   async ({ params, body, admin, ip, requestId }) => {
     const [primary] = await db.select().from(leads).where(and(eq(leads.id, params.id), isNull(leads.deletedAt))).limit(1);
     if (!primary) throw notFound("Lead not found");
+    assertAdminCan(admin, primary.siteId, "leads", "edit", "Lead");
     await assertRowAccess(admin, primary.siteId, "leads", "edit");
     const dups = await db.select().from(leads).where(and(inArray(leads.id, body.mergeIds), ne(leads.id, primary.id), eq(leads.siteId, primary.siteId), isNull(leads.deletedAt)));
     if (!dups.length) throw badRequest("No mergeable duplicates found (must be on the same site)");

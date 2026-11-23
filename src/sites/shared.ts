@@ -1,5 +1,6 @@
 import type { SiteConfig, ParticipatingInstitute, CourseDept, NavItem, MegaColumn, CatalogScope, ScholarshipStrip, Testimonial } from "./types";
 import { deptInScope, scopeSlug } from "@/lib/catalog-scope";
+import { shortCourse } from "@/lib/short-course";
 
 /** Department slugs used across /courses#<slug> and /colleges?dept=<slug>. Keep in sync with the courses/colleges data. */
 export const DEPT = {
@@ -13,6 +14,12 @@ export const DEPT = {
   design: "design-architecture",
 } as const;
 
+const SHORT_DEPT: Record<string, string> = {
+  "Engineering & Technology": "Engineering", "Medical & Allied Sciences": "Medical & Allied", "Computer Applications & IT": "Computer & IT", "Design & Architecture": "Design & Arch.",
+  "Hospitality & Tourism": "Hospitality", "Journalism & Media": "Media & Journalism",
+};
+const shortDept = (t: string) => SHORT_DEPT[t] ?? t;
+
 const BRANCHES: [string, string][] = [
   ["CSE", "cse"], ["IT", "it"], ["ECE", "ece"], ["EEE", "eee"], ["Mechanical", "mechanical"], ["Civil", "civil"], ["AI & DS", "ai-ds"],
 ];
@@ -22,7 +29,7 @@ export type NavCatalog = {
   departments: { title: string; slug: string; courses: { name: string; level?: string }[] }[];
   cities: { name: string; slug: string; count: number }[];
   topColleges: { name: string; slug: string }[];
-  exams: { slug: string; name: string; group: string }[];
+  exams: { slug: string; name: string; group: string; level?: string }[];
 };
 
 const D = (title: string, courses: string[]) => ({ title, slug: scopeSlug(title), courses: courses.map((name) => ({ name, level: "UG" })) });
@@ -70,56 +77,74 @@ function catalogueMenus(cat: NavCatalog, scope: CatalogScope | undefined, cityPa
       cols: 4,
       columns: [
         {
-          title: "By category",
+          title: "By category", hint: "Type of college",
           links: [
-            { label: "IPU Affiliated Colleges", href: `/colleges?group=ipu${dq}` },
-            { label: "Delhi-NCR Private Colleges", href: `/colleges?group=ncr${dq}` },
+            { label: "IPU Colleges", href: `/colleges?group=ipu${dq}` },
+            { label: "Delhi-NCR Private", href: `/colleges?group=ncr${dq}` },
             { label: "Deemed Universities", href: `/colleges?group=deemed${dq}` },
           ],
         },
         {
-          title: "By department",
-          links: depts.slice(0, 9).map((d) => ({
-            label: d.title, href: `/colleges?dept=${d.slug}`,
-            sub: isEng(d.slug) ? BRANCHES.map(([l, b]) => ({ label: l, href: `/colleges?dept=${d.slug}&branch=${b}` })) : undefined,
-          })),
+          title: "By department", hint: "Field of study", chips: true,
+          links: depts.slice(0, 9).map((d) => ({ label: shortDept(d.title), href: `/colleges?dept=${d.slug}` })),
         },
         {
-          title: "By city",
+          title: "By city", hint: "Where you want to study", chips: true,
           links: cat.cities.slice(0, 8).map((c) => ({ label: c.name, href: cityPages && c.count >= 3 ? `/colleges/city/${c.slug}` : `/colleges?city=${encodeURIComponent(c.name)}${dq}` })),
         },
-        ...(cat.topColleges.length ? [{ title: "Top colleges", links: cat.topColleges.slice(0, 8).map((c) => ({ label: c.name, href: `/colleges/${c.slug}` })) }] : []),
+        ...(cat.topColleges.length ? [{ title: "Top colleges", hint: "Most viewed", links: cat.topColleges.slice(0, 7).map((c) => ({ label: c.name, href: `/colleges/${c.slug}` })) }] : []),
+        ...(depts.find((d) => isEng(d.slug)) ? [{
+          title: "B.Tech branches", hint: "Popular engineering branches", chips: true, wide: true,
+          links: BRANCHES.map(([l, b]) => ({ label: l === "Mechanical" ? "Mech" : l, href: `/colleges?dept=${depts.find((d) => isEng(d.slug))!.slug}&branch=${b}` })),
+        }] : []),
       ],
       foot: [{ label: "View all colleges", href: "/colleges" }, { label: "Check eligibility by exam", href: "/exams" }],
     },
   };
 
-  // Few departments (e.g. JEE = engineering only): spread the courses of each over several columns instead of one thin column.
+  // Courses: UG / PG tabs, one boxed card per department with short, pronounceable course names (B.Tech CSE, BBA, BCA ...).
+  const pgName = (n: string) => /^(PG\b|M\.|M\.?Sc|MA\b|MCA|MBA|MJMC|PGDM|Executive|LL\.?M|LLM|LE\b)/i.test(n.trim()) || (/\bMBA\b/i.test(n) && !/^B/i.test(n.trim()));
+  const isPgCourse = (c: { name: string; level?: string }) => c.level === "PG" || c.level === "PhD" || pgName(c.name);
+  const TABS: [string, (c: { name: string; level?: string }) => boolean][] = [["UG Courses", (c) => !isPgCourse(c)], ["PG Courses", isPgCourse]];
   const courseCols: MegaColumn[] = [];
-  const few = depts.length <= 3;
-  const chunk = few ? 6 : 5;
-  for (const d of depts.slice(0, 9)) {
-    const links = d.courses.slice(0, few ? 18 : 5).map((c) => ({ label: c.name, href: `/colleges?course=${encodeURIComponent(c.name)}` }));
-    for (let i = 0; i < Math.max(links.length, 1); i += chunk) courseCols.push({ title: i === 0 ? d.title : "", href: `/courses#${d.slug}`, links: links.slice(i, i + chunk) });
+  const usedTabs: string[] = [];
+  for (const [tab, pick] of TABS) {
+    const cols: MegaColumn[] = [];
+    for (const d of depts.slice(0, 9)) {
+      const seen = new Set<string>();
+      const links = d.courses
+        .filter((c) => pick(c) && !/\(\s*(2nd|second) shift\s*\)/i.test(c.name))
+        .map((c) => ({ label: shortCourse(c.name), href: `/colleges?course=${encodeURIComponent(c.name)}` }))
+        .filter((l) => (seen.has(l.label) ? false : (seen.add(l.label), true)))
+        .slice(0, 7);
+      if (links.length) cols.push({ title: shortDept(d.title), href: `/courses#${d.slug}`, chips: true, tab, links });
+    }
+    if (cols.length) { usedTabs.push(tab); courseCols.push(...cols); }
   }
+  const maxPerTab = Math.max(...usedTabs.map((t) => courseCols.filter((c) => c.tab === t).length), 1);
   const courses: NavItem = {
     label: "Courses", href: "/courses",
-    mega: { cols: few ? Math.min(courseCols.length, 3) || 1 : 3, columns: courseCols, foot: [{ label: "All courses", href: "/courses" }, { label: "Find colleges by course", href: "/colleges" }] },
+    mega: { cols: maxPerTab > 8 ? 5 : maxPerTab > 3 ? 4 : maxPerTab, tabs: usedTabs.length > 1 ? usedTabs : undefined, columns: courseCols, foot: [{ label: "All courses", href: "/courses" }, { label: "Find colleges by course", href: "/colleges" }] },
   };
 
-  const byGroup = new Map<string, { slug: string; name: string }[]>();
   const allowed = cat.exams.filter((e) => {
     const ds = EXAM_DEPTS[e.group];
     if (scope?.departments?.length && ds && !ds.some((x) => deptInScope(x, scope))) return false;
     if (scope?.levels?.length && !scope.levels.some((l) => l.toLowerCase() === "pg") && /(^|-)pg(-|$)/.test(e.slug)) return false;
     return true;
   });
-  for (const e of allowed) byGroup.set(e.group, [...(byGroup.get(e.group) ?? []), { slug: e.slug, name: e.name }]);
+  const isPg = (e: { slug: string; level?: string }) => /(^|-)pg(-|$)/.test(e.slug) || /postgrad|\bPG\b|MBA|LL\.?M/i.test(e.level ?? "");
+  const isUg = (e: { slug: string; level?: string }) => !isPg(e) || /undergrad|\bUG\b/i.test(e.level ?? "");
+  const examLinks = (list: typeof allowed) => list.slice(0, 12).map((e) => ({ label: e.name, href: `/exams/${e.slug}` }));
+  const ug = allowed.filter(isUg), pg = allowed.filter(isPg);
   const exams: NavItem = {
     label: "Exams", href: "/exams",
     mega: {
-      cols: 4,
-      columns: [...byGroup.entries()].map(([g, list]) => ({ title: EXAM_COLUMN[g] ?? g, links: list.slice(0, 7).map((e) => ({ label: e.name, href: `/exams/${e.slug}` })) })),
+      cols: pg.length ? 2 : 1,
+      columns: [
+        { title: "UG exams", hint: "After Class 12", chips: true, links: examLinks(ug) },
+        ...(pg.length ? [{ title: "PG exams", hint: "After graduation", chips: true, links: examLinks(pg) }] : []),
+      ],
       foot: [{ label: "All exams", href: "/exams" }],
     },
   };

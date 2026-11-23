@@ -1,4 +1,6 @@
-import { env } from "../env";
+import "server-only";
+import { env, isProd } from "../env";
+import { PROD_HOSTS, STAGING_HOSTS } from "../../lib/seo/hosts";
 import { ApiError } from "../api/errors";
 
 const SAFE = new Set(["GET", "HEAD", "OPTIONS"]);
@@ -27,4 +29,17 @@ export function assertSameOrigin(req: Request): void {
   }
   const sfs = h.get("sec-fetch-site");
   if (sfs && sfs !== "same-origin" && sfs !== "none") throw new ApiError(403, "FORBIDDEN", "Cross-site request blocked");
+}
+
+/**
+ * Origin to put in emailed links (reset/invite). Never trust a client-supplied Host header for this (host-header poisoning
+ * would let an attacker mail victims a reset link to their own domain): prefer NEXT_PUBLIC_APP_URL, else only known hosts.
+ */
+export function trustedOrigin(req: Request): string {
+  if (env.appUrl) return env.appUrl.replace(/\/+$/, "");
+  const u = new URL(req.url);
+  const h = u.host.toLowerCase();
+  const known = new Set([...env.allowedOrigins.map(hostOf), ...Object.keys(PROD_HOSTS), ...Object.keys(STAGING_HOSTS)]);
+  if (isProd() && !known.has(h.replace(/^www\./, ""))) throw new ApiError(500, "INTERNAL", "NEXT_PUBLIC_APP_URL is not configured");
+  return u.origin;
 }

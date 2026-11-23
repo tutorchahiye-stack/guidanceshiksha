@@ -68,6 +68,9 @@ export function BannerSlider({ banners }: { banners: Banner[] }) {
                   {b.subtitle && <p>{b.subtitle}</p>}
                 </div>
               )}
+              {b.image && (external
+                ? <a className="bn-hit" href={b.href} target="_blank" rel="noopener noreferrer" tabIndex={cur ? 0 : -1} aria-label={`${b.cta ?? "Know more"}: ${b.alt}`} />
+                : <Link className="bn-hit" href={b.href} tabIndex={cur ? 0 : -1} aria-label={`${b.cta ?? "Know more"}: ${b.alt}`} />)}
               <div className={b.image ? "bcta on-img" : "bcta"}>
                 {external
                   ? <a className={cls} href={b.href} target="_blank" rel="noopener noreferrer" tabIndex={cur ? 0 : -1}>{label}</a>

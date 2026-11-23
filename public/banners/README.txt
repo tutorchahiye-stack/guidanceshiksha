@@ -1,8 +1,8 @@
 Home banner images
 ------------------
 Folder : banners/<site>_banners/   (site = guidance | jee | cuet)
-Names  : <site>-banner-N-desktop.webp  (1920x600, 16:5)
-         <site>-banner-N-mobile.webp   (800x1000, 4:5; used below 768px)
+Names  : <site>-banner-N-desktop.webp  (1920x480, 4:1)
+         <site>-banner-N-mobile.webp   (800x800, 1:1; used below 768px)
 Current: guidance 1-4, jee 1-3, cuet 1-3.
 Text   : the headline + sub-line are BAKED into the image (white text, left on desktop, top on mobile).
          The site overlays only a CTA button in the calm lower-left area, so keep that area free of text/faces.

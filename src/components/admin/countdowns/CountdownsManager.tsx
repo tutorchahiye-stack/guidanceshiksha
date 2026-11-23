@@ -39,6 +39,7 @@ function Inner() {
   const { can } = useAdmin();
   const toast = useToast();
   const ws = useWorkSite();
+  const { siteName } = useAdmin();
   const res = useApi<Data>("countdowns", { site: ws.key });
   const [edit, setEdit] = useState<Partial<Item> | null>(null);
   const [confirm, dialog] = useConfirm();
@@ -67,7 +68,7 @@ function Inner() {
       <div className="mb-3"><Help title="How to use">Add a countdown, choose where it appears and the deadline. If you have several, put the one you want visitors to see first at the top (use the arrows). A timer switches itself off after its end time.</Help></div>
       {res.error && <p role="alert" style={{ color: "var(--a-bad)" }}>{res.error}</p>}
       {!res.loading && items.length === 0 ? (
-        <div className="a-card"><EmptyState title="No countdowns yet" hint="Add the first deadline to show a timer on the home page." action={canCreate ? <button type="button" className="a-btn a-btn-primary" onClick={() => setEdit({ placement: "home_strip", priority: 50, active: true, tone: "default" })}>New countdown</button> : undefined} /></div>
+        <div className="a-card"><EmptyState title={`No countdowns yet for ${siteName(ws.key)}`} hint="Add the first deadline to show a timer on the home page." action={canCreate ? <button type="button" className="a-btn a-btn-primary" onClick={() => setEdit({ placement: "home_strip", priority: 50, active: true, tone: "default" })}>New countdown</button> : undefined} /></div>
       ) : (
         <ul className="flex flex-col gap-3">
           {items.map((c, i) => (

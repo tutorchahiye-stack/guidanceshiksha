@@ -3,12 +3,12 @@ import { createHash } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { badRequest, forbidden, notFound } from "./deps";
-import { adminUsers, passwordResetTokens, roles, userSiteRoles } from "@/server/db/schema";
+import { adminUsers, passwordResetTokens, rolePermissions, roles, userSiteRoles } from "@/server/db/schema";
 import { db, type DbOrTx } from "@/server/db";
 import { randomToken } from "@/server/auth/password";
 import { getEmailProvider } from "@/server/providers/email";
 import { env, isProd } from "@/server/env";
-import { requirePermission, type AdminSession } from "@/server/rbac";
+import { requirePermission, scopeSites, type AdminSession } from "@/server/rbac";
 import { getSiteByKey, listSites } from "@/server/services/sites";
 
 export const accessInput = z.array(z.object({ siteKey: z.string().max(32), roleKey: z.string().max(40) })).max(10);
@@ -27,6 +27,8 @@ export async function resolveGrants(admin: AdminSession, grants: AccessInput, ac
     if (g.roleKey === "super_admin") throw badRequest("Super Admin is an account flag, not a per-site role");
     const [role] = await db.select().from(roles).where(eq(roles.key, g.roleKey)).limit(1);
     if (!role) throw badRequest(`Unknown role "${g.roleKey}"`);
+    // no privilege escalation: a non-super admin can only grant roles whose permissions they hold themselves on that site
+    if (!admin.isSuperAdmin && !(await subsetOfMine(admin, site.id, role.id))) throw forbidden("You cannot grant a role with more permissions than your own");
     out.push({ siteId: site.id, siteKey: site.key, roleId: role.id, roleKey: role.key });
   }
   return out;
@@ -75,4 +77,33 @@ export async function sendSetupLink(user: { id: string; email: string; name: str
 
 export function assertSelfSafe(admin: AdminSession, targetId: string, what: string): void {
   if (admin.userId === targetId) throw forbidden(`You cannot ${what} your own account`);
+}
+
+async function permsOfRole(roleId: string): Promise<Set<string>> {
+  const rows = await db.select({ f: rolePermissions.feature, a: rolePermissions.action }).from(rolePermissions).where(eq(rolePermissions.roleId, roleId));
+  return new Set(rows.map((r) => `${r.f}:${r.a}`));
+}
+async function subsetOfMine(admin: AdminSession, siteId: string, roleId: string): Promise<boolean> {
+  const mine = admin.access[siteId]?.permissions;
+  if (!mine) return false;
+  for (const p of await permsOfRole(roleId)) if (!mine.has(p as never)) return false;
+  return true;
+}
+
+/**
+ * IDOR / hierarchy guard for /team/users/[id]. A non-super admin may only touch users who have a role on a site where the admin
+ * holds `users:<action>`, and never a user whose role there is more powerful than their own. Super admins are unrestricted.
+ */
+export async function assertCanManage(admin: AdminSession, target: { id: string; isSuperAdmin: boolean }, action: "view" | "edit" | "delete" = "edit"): Promise<void> {
+  if (admin.isSuperAdmin) return;
+  if (target.isSuperAdmin) throw forbidden("Only a Super Admin can manage a Super Admin");
+  const mine = new Set(scopeSites(admin, "users", action));
+  const acc = (await accessOf([target.id])).get(target.id) ?? [];
+  const shared = acc.filter((a) => mine.has(a.siteId));
+  if (!shared.length) throw notFound("User not found");
+  if (action === "view" || admin.userId === target.id) return;
+  for (const a of shared) {
+    const [role] = await db.select({ id: roles.id }).from(roles).where(eq(roles.key, a.roleKey)).limit(1);
+    if (role && !(await subsetOfMine(admin, a.siteId, role.id))) throw forbidden("You cannot manage a user with a higher role than yours");
+  }
 }

@@ -1,7 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { audit, badRequest, forbidden, route } from "../../../_lib/deps";
-import { accessInput, accessOf, assertSelfSafe, loadUser, publicUser, resolveGrants } from "../../../_lib/team";
+import { accessInput, accessOf, assertCanManage, assertSelfSafe, loadUser, publicUser, resolveGrants } from "../../../_lib/team";
 import { idParams } from "../../../_lib/util";
 import { adminUsers, userSiteRoles } from "@/server/db/schema";
 import { db } from "@/server/db";
@@ -9,6 +9,7 @@ import { can, scopeSites } from "@/server/rbac";
 
 export const GET = route({ auth: "admin", permission: { feature: "users", action: "view" }, params: idParams }, async ({ params, admin }) => {
   const u = await loadUser(params.id);
+  await assertCanManage(admin, u, "view");
   return { ...publicUser(u), access: (await accessOf([u.id])).get(u.id) ?? [] , canEdit: can(admin, "all", "users", "edit") };
 });
 
@@ -16,6 +17,7 @@ const body = z.object({ name: z.string().trim().min(2).max(120).optional(), stat
 
 export const PATCH = route({ auth: "admin", permission: { feature: "users", action: "edit" }, params: idParams, body }, async ({ params, body: b, admin, ip, requestId }) => {
   const u = await loadUser(params.id);
+  await assertCanManage(admin, u, "edit");
   if (u.isSuperAdmin && !admin.isSuperAdmin) throw forbidden("Only a Super Admin can change a Super Admin");
   if (b.isSuperAdmin !== undefined && b.isSuperAdmin !== u.isSuperAdmin) {
     if (!admin.isSuperAdmin) throw forbidden("Only a Super Admin can change Super Admin status");
@@ -54,6 +56,7 @@ export const PATCH = route({ auth: "admin", permission: { feature: "users", acti
 
 export const DELETE = route({ auth: "admin", permission: { feature: "users", action: "delete" }, params: idParams }, async ({ params, admin, ip, requestId }) => {
   const u = await loadUser(params.id);
+  await assertCanManage(admin, u, "delete");
   assertSelfSafe(admin, u.id, "delete");
   if (u.isSuperAdmin && !admin.isSuperAdmin) throw forbidden("Only a Super Admin can delete a Super Admin");
   await db.update(adminUsers).set({ deletedAt: new Date(), status: "disabled", tokenVersion: u.tokenVersion + 1 }).where(eq(adminUsers.id, u.id));

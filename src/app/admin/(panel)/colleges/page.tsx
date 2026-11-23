@@ -54,6 +54,7 @@ function Colleges() {
         </>} />
       <FilterBar activeCount={Object.values(L.filters).filter(Boolean).length} onClear={() => { for (const k of Object.keys(L.filters)) L.setFilter(k, ""); L.setQ(""); }}>
         <SearchInput value={L.q} onChange={L.setQ} placeholder="Search name, city, pincode, affiliation, IPU code" />
+        <FilterSelect label="Visible on" all="Visible on: any site" value={L.filters.visibleOn ?? ""} onChange={(v) => L.setFilter("visibleOn", v)} options={[{ value: "guidance", label: "Guidance" }, { value: "jee", label: "JEE" }, { value: "cuet", label: "CUET" }]} />
         <FilterSelect label="Category" all="All categories" value={L.filters.category ?? ""} onChange={(v) => L.setFilter("category", v)} options={Object.entries(CAT_LABEL).map(([value, label]) => ({ value, label }))} />
         <FilterSelect label="Ownership" all="Any ownership" value={L.filters.ownership ?? ""} onChange={(v) => L.setFilter("ownership", v)} options={["Private", "Government", "Deemed", "Aided"]} />
         <FilterSelect label="City" all="All cities" value={L.filters.cityId ?? ""} onChange={(v) => L.setFilter("cityId", v)} options={cityOpts} />

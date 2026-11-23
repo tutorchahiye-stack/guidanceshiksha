@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
 import { Guard, useAdmin } from "@/components/admin/AdminProvider";
-import { APP_FLOW, APP_LABEL, AppBadge, DocBadge, SiteBadge } from "@/components/admin/badges";
-import { api, errMsg, useApi } from "@/components/admin/api";
+import { APP_FLOW, APP_LABEL, AppBadge, DocBadge, SiteBadge, siteCols, useScope } from "@/components/admin/badges";
+import { api, errMsg, openAdminUrl, useApi } from "@/components/admin/api";
 import { useList } from "@/components/admin/useList";
-import { DataTable, Drawer, Field, FilterSelect, FormField, Icon, Modal, PageHeader, SearchInput, fmtDate, fmtDateTime, inrPaise, useToast, type Column } from "@/components/admin/ui";
+import { EmptyState, DataTable, Drawer, Field, FilterSelect, FormField, Icon, Modal, PageHeader, SearchInput, fmtDate, fmtDateTime, inrPaise, useToast, type Column } from "@/components/admin/ui";
 import { PayBadge } from "@/components/admin/badges";
 
 type Row = {
@@ -14,7 +14,7 @@ type Row = {
 type Doc = { id: string; type: string; fileName: string | null; mimeType: string | null; sizeBytes: number | null; status: string; remarks: string | null; verifiedAt: string | null };
 type Detail = Row & {
   student: { name: string; mobile: string; email: string | null } | null; assigneeName: string | null; assignedTo: string | null; remarks: string | null; canEdit: boolean;
-  documents: Doc[]; payments: { id: string; amountPaise: number; status: string; receiptNo: string | null; paidAt: string | null }[];
+  documents: Doc[]; payments: { id: string; amountPaise: number; status: string; receiptNo: string | null; invoiceNo?: string | null; txnId?: string | null; orderId?: string; paidAt: string | null }[];
   stepData: Record<string, unknown> & { adminFields?: Record<string, string | number | boolean> };
 };
 
@@ -33,6 +33,7 @@ function Apps() {
   const { can, sites, me } = useAdmin();
   const [view, setView] = useState<"pipeline" | "table">("pipeline");
   const L = useList<Row>("applications", { sort: "updatedAt", pageSize: view === "pipeline" ? 100 : 25 });
+  const scope = useScope();
   const [openId, setOpenId] = useState<string | null>(null);
   const counts = ((L.meta?.statusCounts ?? {}) as Record<string, number>);
 
@@ -49,12 +50,13 @@ function Apps() {
   return (
     <>
       <PageHeader title="Registrations & Applications" subtitle="New → Docs pending → Verified → Payment done → Admitted / Rejected"
-        actions={
+        actions={<>
+          {can("applications", "export") && <button type="button" className="a-btn" onClick={() => openAdminUrl("applications/export", { ...L.query, page: undefined, pageSize: undefined }, true)}><Icon name="download" size={16} />Export CSV</button>}
           <div className="flex rounded-lg border p-0.5" style={{ borderColor: "var(--a-border)" }} role="group" aria-label="View">
             {(["pipeline", "table"] as const).map((v) => (
               <button key={v} type="button" className="a-btn a-btn-sm a-btn-ghost" aria-pressed={view === v} style={view === v ? { background: "var(--a-accent-soft)", color: "var(--a-accent)" } : undefined} onClick={() => setView(v)}>{v === "pipeline" ? "Pipeline" : "Table"}</button>
             ))}
-          </div>
+          </div></>
         } />
       <div className="mb-3 flex flex-wrap gap-2">
         <SearchInput value={L.q} onChange={L.setQ} placeholder="Search applicant, application no., mobile" />
@@ -63,7 +65,7 @@ function Apps() {
       {L.error && <p role="alert" className="mb-2" style={{ color: "var(--a-bad)" }}>{L.error}</p>}
 
       {view === "table" ? (
-        <DataTable caption="Applications" rows={L.rows} columns={cols} getId={(a) => a.id} onRowClick={(a) => setOpenId(a.id)} server={L.server} />
+        <DataTable caption="Applications" rows={L.rows} columns={siteCols(cols, scope.all)} getId={(a) => a.id} onRowClick={(a) => setOpenId(a.id)} server={L.server} empty={<EmptyState title={`No applications${scope.where}`} hint={scope.all ? "Try changing the filters or search." : `Nothing for ${scope.name} with these filters. Switch the site at the top to look elsewhere.`} />} />
       ) : (
         <>
           <div className="a-kanban" role="list" aria-label="Application pipeline">
@@ -95,7 +97,7 @@ function Apps() {
 }
 
 function AppDrawer({ id, onClose, onChanged, canEdit }: { id: string | null; onClose: () => void; onChanged: () => void; canEdit: boolean }) {
-  const { user } = useAdmin();
+  const { user, can } = useAdmin();
   const toast = useToast();
   const d = useApi<Detail>(id ? `applications/${id}` : null);
   const open = d.data && d.data.id === id ? d.data : null;
@@ -196,7 +198,12 @@ function AppDrawer({ id, onClose, onChanged, canEdit }: { id: string | null; onC
                 <ul className="m-0 flex list-none flex-col gap-2 p-0">
                   {open.payments.map((p) => (
                     <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg p-2.5" style={{ background: "var(--a-surface2)" }}>
-                      <span><b>{inrPaise(p.amountPaise)}</b> <span className="a-muted text-[12px]">{p.receiptNo ?? ""}</span></span><PayBadge s={p.status} />
+                      <span><b>{inrPaise(p.amountPaise)}</b> <span className="a-muted text-[12px]">{p.invoiceNo ?? p.receiptNo ?? ""}{p.txnId ? ` - ${p.txnId}` : ""}</span></span>
+                      <span className="flex items-center gap-2"><PayBadge s={p.status} />
+                        {can("payments", "view") && (p.status === "paid" || p.status === "refunded") && (<>
+                          <button type="button" className="a-btn a-btn-sm" onClick={() => openAdminUrl(`payments/${p.id}/invoice`, { print: "1" })}>Invoice</button>
+                          <button type="button" className="a-btn a-btn-sm" onClick={() => openAdminUrl(`payments/${p.id}/receipt`, { print: "1" })}>Receipt</button></>)}
+                      </span>
                     </li>
                   ))}
                 </ul>

@@ -2,35 +2,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ROLES, ROLE_LABEL, primaryRole, roleLabelOf, type Feature, type SiteScope } from "@/lib/rbac";
-import { useAdmin } from "./AdminProvider";
+import { ROLES, ROLE_LABEL, primaryRole, roleLabelOf, type SiteScope } from "@/lib/rbac";
+import { SITE_DOT, useAdmin } from "./AdminProvider";
 import { ChangePassword } from "./ChangePassword";
-import { Icon, type IconName } from "./ui/Icon";
+import { Icon } from "./ui/Icon";
 import { Badge } from "./ui/primitives";
+import { NAV } from "./nav";
 
-type NavItem = { href: string; label: string; icon: IconName; feature?: Feature; anyOf?: Feature[]; group: string; mobile?: boolean };
-const NAV: NavItem[] = [
-  { href: "/admin", label: "Dashboard", icon: "dashboard", group: "Today", mobile: true },
-  { href: "/admin/quick", label: "Quick Updates", icon: "plus", anyOf: ["content", "leads", "colleges"], group: "Today", mobile: true },
-  { href: "/admin/leads", label: "Leads", icon: "leads", feature: "leads", group: "Leads & Students", mobile: true },
-  { href: "/admin/students", label: "Students", icon: "students", feature: "students", group: "Leads & Students" },
-  { href: "/admin/applications", label: "Applications", icon: "apps", feature: "applications", group: "Leads & Students" },
-  { href: "/admin/payments", label: "Payments", icon: "pay", feature: "payments", group: "Leads & Students" },
-  { href: "/admin/blog", label: "Blog & Notices", icon: "content", feature: "content", group: "Content" },
-  { href: "/admin/content", label: "Pages & SEO", icon: "eye", feature: "content", group: "Content" },
-  { href: "/admin/countdowns", label: "Countdowns", icon: "bell", feature: "content", group: "Content" },
-  { href: "/admin/media", label: "Media Library", icon: "image", feature: "content", group: "Content" },
-  { href: "/admin/colleges", label: "Colleges", icon: "college", feature: "colleges", group: "Catalog", mobile: true },
-  { href: "/admin/courses", label: "Courses", icon: "apps", feature: "colleges", group: "Catalog" },
-  { href: "/admin/exams", label: "Exams", icon: "audit", feature: "colleges", group: "Catalog" },
-  { href: "/admin/institutes", label: "Institutes", icon: "college", feature: "colleges", group: "Catalog" },
-  { href: "/admin/locations", label: "Locations", icon: "globe", feature: "colleges", group: "Catalog" },
-  { href: "/admin/settings", label: "Site Settings", icon: "settings", feature: "settings", group: "Site" },
-  { href: "/admin/integrations", label: "Integrations", icon: "link", feature: "settings", group: "Site" },
-  { href: "/admin/legal", label: "Legal Pages", icon: "shield", feature: "content", group: "Site" },
-  { href: "/admin/team", label: "Team", icon: "team", feature: "users", group: "Team & Audit" },
-  { href: "/admin/audit", label: "Activity Log", icon: "audit", feature: "audit", group: "Team & Audit" },
-];
+const SHORT_NAME: Record<string, string> = { guidance: "Guidance", jee: "JEE", cuet: "CUET" };
+function greeting() { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; }
 
 function useOutside(ref: React.RefObject<HTMLElement | null>, on: () => void, active: boolean) {
   useEffect(() => {
@@ -50,7 +30,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [menu, setMenu] = useState(false);
-  const [closed, setClosed] = useState<string[]>([]);
+  const [open, setOpen] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   useOutside(menuRef, () => setMenu(false), menu);
 
@@ -63,20 +43,22 @@ export function AdminShell({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("keydown", k);
   }, [drawer]);
 
-  const toggleGroup = (g: string) => setClosed((c) => (c.includes(g) ? c.filter((x) => x !== g) : [...c, g]));
+  const toggleGroup = (g: string) => setOpen((o) => (o === g ? null : g));
   const toggleCollapse = () => { setCollapsed((c) => { try { localStorage.setItem("adm.collapsed", c ? "0" : "1"); } catch { /* ignore */ } return !c; }); };
   const items = NAV.filter((n) => (n.anyOf ? n.anyOf.some((x) => a.can(x, "view")) : !n.feature || a.can(n.feature, "view")));
   const groups = Array.from(new Set(items.map((i) => i.group)));
   const best = items.map((i) => i.href.split("?")[0]).filter((h) => (h === "/admin" ? path === "/admin" : path === h || path.startsWith(h + "/"))).sort((x, y) => y.length - x.length)[0];
   const active = (href: string) => href.split("?")[0] === best && !href.includes("?");
+  const bestGroup = items.find((i) => i.href.split("?")[0] === best)?.group;
+  useEffect(() => { setOpen(bestGroup ?? null); }, [bestGroup]);
   const role = primaryRole(a.me);
   const realRole = primaryRole(a.me);
   void realRole;
 
   const Nav = ({ compact }: { compact: boolean }) => (
-    <nav aria-label="Admin" className="flex flex-1 flex-col gap-3 overflow-y-auto px-2 py-3">
+    <nav aria-label="Admin" className="flex flex-1 flex-col gap-1 overflow-y-auto px-2 py-3">
       {groups.map((g) => {
-        const shut = !compact && closed.includes(g) && !items.some((i) => i.group === g && active(i.href));
+        const shut = !compact && open !== g;
         return (
           <div key={g}>
             {!compact && (
@@ -101,15 +83,15 @@ export function AdminShell({ children }: { children: ReactNode }) {
   );
   const Brand = ({ compact }: { compact: boolean }) => (
     <div className="flex h-14 items-center gap-2.5 border-b px-4" style={{ borderColor: "var(--a-border)" }}>
-      <span className="grid h-8 w-8 flex-none place-items-center rounded-lg text-[13px] font-bold" style={{ background: "var(--a-accent)", color: "var(--a-accent-fg)" }}>E</span>
-      {!compact && <span className="truncate font-semibold">Edu Admin</span>}
+      <span className="a-logo">G</span>
+      {!compact && <span className="min-w-0"><span className="block truncate font-bold leading-tight">Guidance Shiksha</span><span className="a-muted block truncate text-[11px] leading-tight">Admin</span></span>}
     </div>
   );
 
   return (
     <div className="flex h-full">
       {/* desktop sidebar */}
-      <aside className="hidden flex-none flex-col border-r md:flex" style={{ width: collapsed ? 64 : 232, background: "var(--a-surface)", borderColor: "var(--a-border)", transition: "width .15s" }}>
+      <aside className="a-side hidden flex-none flex-col border-r md:flex" style={{ width: collapsed ? 64 : 240, borderColor: "var(--a-border)", transition: "width .15s" }}>
         <Brand compact={collapsed} />
         <Nav compact={collapsed} />
       </aside>
@@ -117,7 +99,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       {drawer && (
         <>
           <div className="a-scrim md:hidden" onClick={() => setDrawer(false)} aria-hidden="true" />
-          <aside className="fixed bottom-0 left-0 top-0 z-[61] flex w-[272px] max-w-[85vw] flex-col md:hidden" style={{ background: "var(--a-surface)" }} role="dialog" aria-modal="true" aria-label="Navigation menu">
+          <aside className="a-side fixed bottom-0 left-0 top-0 z-[61] flex w-[272px] max-w-[85vw] flex-col md:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
             <div className="flex items-center justify-between border-b pr-2" style={{ borderColor: "var(--a-border)" }}>
               <Brand compact={false} />
               <button type="button" className="a-btn a-btn-ghost a-btn-icon" onClick={() => setDrawer(false)} aria-label="Close menu"><Icon name="close" /></button>
@@ -128,25 +110,33 @@ export function AdminShell({ children }: { children: ReactNode }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 flex-none items-center gap-2 border-b px-3 sm:px-4" style={{ background: "var(--a-surface)", borderColor: "var(--a-border)" }}>
+        <header className="a-top flex h-14 flex-none items-center gap-2 border-b px-3 sm:px-4" style={{ borderColor: "var(--a-border)" }}>
           <button type="button" className="a-btn a-btn-ghost a-btn-icon md:hidden" onClick={() => setDrawer(true)} aria-label="Open menu"><Icon name="menu" /></button>
           <button type="button" className="a-btn a-btn-ghost a-btn-icon hidden md:inline-flex" onClick={toggleCollapse} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed}><Icon name="menu" /></button>
 
-          <div className="flex min-w-0 items-center gap-1.5">
-            <span className="a-muted hidden sm:inline"><Icon name="globe" size={16} /></span>
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="a-label hidden xl:inline">Showing</span>
+            <div className="a-seg hidden sm:inline-flex" role="radiogroup" aria-label="Site scope">
+              {([...(a.sites.length > 1 ? ["all"] : []), ...(["guidance", "jee", "cuet"] as const).filter((k) => a.me.sites.some((x) => x.key === k))] as SiteScope[]).map((k) => (
+                <button key={k} type="button" role="radio" aria-checked={a.site === k} className="a-seg-b" onClick={() => a.setSite(k)}>
+                  {k !== "all" && <span className="a-seg-dot" style={{ background: SITE_DOT[k] }} />}
+                  {k === "all" ? "All sites" : SHORT_NAME[k]}
+                </button>
+              ))}
+            </div>
             <label className="a-sr" htmlFor="site-switch">Site</label>
-            <select id="site-switch" className="a-select" style={{ width: "auto", maxWidth: "46vw", fontWeight: 600 }} value={a.site} onChange={(e) => a.setSite(e.target.value as SiteScope)}>
+            <select id="site-switch" className="a-select sm:hidden" style={{ width: "auto", maxWidth: "52vw", fontWeight: 600 }} value={a.site} onChange={(e) => a.setSite(e.target.value as SiteScope)}>
               {a.sites.length > 1 && <option value="all">All sites</option>}
               {a.me.sites.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}
             </select>
           </div>
 
+          <p className="a-muted ml-2 hidden truncate lg:block">{greeting()}, <b style={{ color: "var(--a-text)" }}>{a.user.name.split(" ")[0]}</b></p>
           <div className="ml-auto flex items-center gap-1.5">
             <span className="hidden sm:inline-flex"><Badge tone="accent">{roleLabelOf(role)}</Badge></span>
-            <button type="button" className="a-btn a-btn-ghost a-btn-icon" aria-label="Toggle dark mode" onClick={() => a.setTheme(a.theme === "dark" ? "light" : "dark")}><Icon name="moon" /></button>
             <div className="relative" ref={menuRef}>
               <button type="button" className="a-btn a-btn-ghost" style={{ padding: "0 6px" }} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
-                <span className="grid h-7 w-7 place-items-center rounded-full text-[12px] font-bold" style={{ background: "var(--a-accent-soft)", color: "var(--a-accent)" }}>{a.user.name.split(" ").map((p) => p[0]).join("")}</span>
+                <span className="a-avatar">{a.user.name.split(" ").map((p) => p[0]).join("")}</span>
                 <span className="hidden max-w-[110px] truncate sm:inline">{a.user.name}</span>
                 <Icon name="chevD" size={16} />
               </button>

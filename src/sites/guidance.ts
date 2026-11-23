@@ -39,10 +39,10 @@ export const guidance: SiteConfig = {
   enquiryCourses: ["B.Tech / B.E.", "BBA", "MBA", "BCA", "MCA", "Law (BA LLB / LLB)", "Journalism & Media (BJMC)", "B.Ed", "Pharmacy", "Other / Not sure yet"],
   home: {
     banners: [
-      { image: "/banners/guidance_banners/guidance-banner-1-desktop.webp", mobileImage: "/banners/guidance_banners/guidance-banner-1-mobile.webp", alt: "Admissions 2027 Are Open. Free counselling for IPU and Delhi-NCR colleges", href: "/registration", cta: "Register Now" },
-      { image: "/banners/guidance_banners/guidance-banner-2-desktop.webp", mobileImage: "/banners/guidance_banners/guidance-banner-2-mobile.webp", alt: "IPU Affiliated Colleges. Compare courses, locations and eligibility", href: "/colleges?group=ipu", cta: "Explore Colleges" },
-      { image: "/banners/guidance_banners/guidance-banner-3-desktop.webp", mobileImage: "/banners/guidance_banners/guidance-banner-3-mobile.webp", alt: "B.Tech, BBA, BCA, MBA, Law. Find the right course after 12th", href: "/courses", cta: "Explore Courses" },
-      { image: "/banners/guidance_banners/guidance-banner-4-desktop.webp", mobileImage: "/banners/guidance_banners/guidance-banner-4-mobile.webp", alt: "CUET and JEE Scholarship Tests. Merit-based scholarship opportunities", href: "/scholarships", cta: "Know More" },
+      { image: "/banners/guidance_banners/Guidance_Shiksha_1_desktop_1920x480.webp", mobileImage: "/banners/guidance_banners/Guidance_Shiksha_1_mobile_800x800.webp", alt: "Admissions 2027 Are Open. Free counselling for IPU and Delhi-NCR colleges", href: "/registration", cta: "Register Now" },
+      { image: "/banners/guidance_banners/Guidance_Shiksha_2_desktop_1920x480.webp", mobileImage: "/banners/guidance_banners/Guidance_Shiksha_2_mobile_800x800.webp", alt: "IPU Affiliated Colleges. Compare courses, locations and eligibility", href: "/colleges?group=ipu", cta: "Explore Colleges" },
+      { image: "/banners/guidance_banners/Guidance_Shiksha_3_desktop_1920x480.webp", mobileImage: "/banners/guidance_banners/Guidance_Shiksha_3_mobile_800x800.webp", alt: "B.Tech, BBA, BCA, MBA, Law. Find the right course after 12th", href: "/courses", cta: "Explore Courses" },
+      { image: "/banners/guidance_banners/Guidance_Shiksha_4_desktop_1920x480.webp", mobileImage: "/banners/guidance_banners/Guidance_Shiksha_4_mobile_800x800.webp", alt: "CUET and JEE Scholarship Tests. Merit-based scholarship opportunities", href: "/scholarships", cta: "Know More" },
     ],
     countdown: {
       label: "Admissions 2027 close in",

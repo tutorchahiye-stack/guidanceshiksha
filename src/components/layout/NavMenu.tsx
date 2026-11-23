@@ -24,6 +24,7 @@ export function NavMenu({ nav, cta, phone, whatsapp }: Props) {
   const [drawer, setDrawer] = useState(false);
   const [openKey, setOpenKey] = useState<string | null>(null); // desktop open panel
   const [acc, setAcc] = useState<string | null>(null); // mobile accordion
+  const [tabSel, setTabSel] = useState<Record<string, string>>({}); // active tab of mega menus that have tabs (UG / PG)
   const navRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const burger = useRef<HTMLButtonElement>(null);
@@ -149,14 +150,22 @@ export function NavMenu({ nav, cta, phone, whatsapp }: Props) {
   const renderPanel = (it: NavItem, id: string) => {
     if (it.mega) {
       const m = it.mega;
-      const cols = Math.max(1, Math.min(m.cols ?? m.columns.length, 4));
+      const curTab = m.tabs ? (tabSel[id] && m.tabs.includes(tabSel[id]) ? tabSel[id] : m.tabs[0]) : null;
+      const shownCols = curTab ? m.columns.filter((c) => c.tab === curTab) : m.columns;
+      const cols = Math.max(1, Math.min(m.cols ?? shownCols.length, 5));
       return (
         <div id={id} className="hd-panel hd-mega" style={{ ["--mc" as string]: cols }}>
           <p className="hd-all"><Link href={it.href}>All {it.label.toLowerCase()} <Icon n="arrow" /></Link></p>
+          {m.tabs && (
+            <div className="hd-tabs" role="tablist" aria-label={`${it.label} level`}>
+              {m.tabs.map((t) => <button type="button" role="tab" key={t} aria-selected={t === curTab} className={t === curTab ? "on" : ""} onClick={() => setTabSel((p) => ({ ...p, [id]: t }))}>{t}</button>)}
+            </div>
+          )}
           <div className="hd-cols">
-            {m.columns.map((c, ci) => (
-              <div className="hd-col" key={c.title + ci}>
+            {shownCols.map((c, ci) => (
+              <div className={`hd-col${c.chips ? " pills" : ""}${c.wide ? " wide" : ""}`} key={c.title + ci}>
                 {c.title ? <p className="hd-ct">{c.href ? <Link href={c.href}>{c.title}</Link> : c.title}</p> : <p className="hd-ct ghost" aria-hidden="true">&nbsp;</p>}
+                {c.hint && <p className="hd-hint">{c.hint}</p>}
                 <ul>
                   {c.links.map((l) => (
                     <li key={l.href + l.label}>
@@ -257,7 +266,7 @@ export function NavMenu({ nav, cta, phone, whatsapp }: Props) {
           {(phone || whatsapp) && (
             <div className="hd-dcall">
               {phone && <a href={tel}><Icon n="phone" /> Call us</a>}
-              {whatsapp && <a className="wa" href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener"><Icon n="chat" /> WhatsApp</a>}
+              {whatsapp && <a className="wa" href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener"><Icon n="wa-w" /> WhatsApp</a>}
             </div>
           )}
         </div>

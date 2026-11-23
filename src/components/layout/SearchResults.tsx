@@ -12,8 +12,10 @@ export function SearchResults() {
   const sp = useSearchParams();
   const q = (sp.get("q") ?? "").trim();
   const { items, ready } = useSearchIndex(true);
-  const [type, setType] = useState<SearchType | "all">("all");
-  const results = useMemo(() => (q ? searchItems(items, q, 200) : []), [items, q]);
+  const qType = sp.get("type");
+  const city = sp.get("city") ?? "";
+  const [type, setType] = useState<SearchType | "all">(qType && TYPE_ORDER.includes(qType as SearchType) ? (qType as SearchType) : "all");
+  const results = useMemo(() => (q ? searchItems(items, q, 300).filter((r) => !city || r.t !== "college" || (r.sub.split(" | ")[0] ?? "").trim() === city) : []), [items, q, city]);
   const counts = useMemo(() => TYPE_ORDER.map((t) => [t, results.filter((r) => r.t === t).length] as const).filter(([, n]) => n > 0), [results]);
   const list = type === "all" ? results : results.filter((r) => r.t === type);
   return (

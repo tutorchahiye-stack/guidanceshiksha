@@ -41,12 +41,20 @@ async function loadBanners(key: SiteKey): Promise<BannerRow[] | null> {
   }));
 }
 /** Active banners inside their start/end window (tag `site:<key>:banners`). */
+/** Old banner files were replaced by the light 1920x480 / 800x800 set: rows saved in the DB with the old paths keep working. */
+const NEW_BANNER = { guidance: "Guidance_Shiksha", jee: "JEE_Scholarship", cuet: "CUET_Scholarship" } as const;
+function modernBannerPath(url: string | undefined): string | undefined {
+  const m = url?.match(/^\/banners\/(guidance|jee|cuet)_banners\/\1-banner-(\d)-(desktop|mobile)\.webp$/);
+  if (!m) return url;
+  const [, site, n, kind] = m;
+  return `/banners/${site}_banners/${NEW_BANNER[site as keyof typeof NEW_BANNER]}_${n}_${kind}_${kind === "desktop" ? "1920x480" : "800x800"}.webp`;
+}
 export async function getBanners(key: SiteKey): Promise<Banner[]> {
   const rows = await orFallback<BannerRow[]>("banners", () => cached(["banners", key], () => loadBanners(key), { tags: [siteTag(key, "banners")] }), () => SITES_STATIC[key].home.banners);
   const now = Date.now();
   return rows
     .filter((b) => (!b.startsAt || Date.parse(b.startsAt) <= now) && (!b.endsAt || Date.parse(b.endsAt) >= now))
-    .map((b) => { const { startsAt: _s, endsAt: _e, ...rest } = b; return rest; });
+    .map((b) => { const { startsAt: _s, endsAt: _e, ...rest } = b; return { ...rest, image: modernBannerPath(rest.image), mobileImage: modernBannerPath(rest.mobileImage) }; });
 }
 
 // ------------------------------------------------------------------------------------------------ posts

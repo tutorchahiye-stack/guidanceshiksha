@@ -46,7 +46,7 @@ export function SignUp() {
         <Field name="name" label="Candidate Name" icon="user" extra={{ autoComplete: "name" }} />
         <Field name="mobile" label="Mobile No (+91)" type="tel" pattern="[0-9]{10}" placeholder="10-digit mobile number" icon="phone" extra={{ inputMode: "numeric", maxLength: 10, autoComplete: "tel-national", title: "Enter a 10-digit mobile number" }} />
         <Field name="email" label="Email Id (your login id)" type="email" icon="mail" full extra={{ inputMode: "email", autoComplete: "email" }} />
-        <Field name="pw" label="Choose Password" type="password" placeholder="Minimum 8 characters" extra={{ minLength: 8, autoComplete: "new-password" }} icon="lock" />
+        <Field name="pw" label="Choose Password" type="password" placeholder="Minimum 8 characters" extra={{ minLength: 8, autoComplete: "new-password" }} icon="lock" strength />
         <Field name="pw2" label="Confirm Password" type="password" icon="lock" extra={{ autoComplete: "new-password" }} />
         <PinBox pin={pin} onRefresh={refresh} />
         <button className="btn full" type="submit" disabled={busy}>{busy ? "Sending OTP…" : "Send OTP"}</button>

@@ -39,7 +39,7 @@ export type CrudCfg = {
   prepare?: (data: any, c: { admin: AdminSession; existing?: any }) => any | Promise<any>;
   extraGet?: (row: any) => Promise<Record<string, unknown>>;
   /** Extra list/export filter built from the raw query (e.g. EXISTS sub-queries). */
-  extraWhere?: (q: Record<string, unknown>) => SQL | undefined;
+  extraWhere?: (q: Record<string, unknown>) => SQL | undefined | Promise<SQL | undefined>;
   /** CSV export (GET .../export, permission feature:export). `example` is shown by ?template=1. */
   csv?: { filename: string; columns: (CsvColumn<any> & { example?: string })[]; enrich?: (rows: any[]) => Promise<any[]> };
   afterWrite?: (tx: Tx, row: any, data: any) => Promise<void>;
@@ -67,18 +67,18 @@ export function makeCrud(cfg: CrudCfg): CrudHandlers {
   const live = (id: string) => and(eq(t.id, id), cfg.soft ? isNull(t.deletedAt) : undefined);
   const withExtra = async (row: any) => ({ ...row, ...(cfg.extraGet ? await cfg.extraGet(row) : {}) });
 
-  const buildWhere = (q: Record<string, unknown>, sites: string[]) => where(
+  const buildWhere = async (q: Record<string, unknown>, sites: string[]) => where(
     cfg.scoped ? siteCond(t.siteId, sites, !!cfg.nullableSite) : undefined,
     cfg.soft ? isNull(t.deletedAt) : undefined,
     searchAny(cfg.search, q.q as string | undefined),
     ...Object.entries(cfg.filters ?? {}).map(([k, col]) => (qs(q[k]) ? eq(col, qs(q[k])!) : undefined)),
     ...Object.entries(cfg.boolFilters ?? {}).map(([k, col]) => (qs(q[k]) ? eq(col, qs(q[k]) === "true") : undefined)),
-    cfg.extraWhere?.(q),
+    await cfg.extraWhere?.(q),
   );
 
   const list = route({ auth: "admin", permission: { feature: cfg.feature, action: "view" }, query: listQ }, async ({ query, sites }) => {
     const q = query as Record<string, unknown> & z.output<typeof listQuery>;
-    const w = buildWhere(q, sites);
+    const w = await buildWhere(q, sites);
     const [{ n }] = await db.select({ n: count() }).from(t).where(w);
     const rows = await db.select().from(t).where(w)
       .orderBy(orderBy(cfg.sorts, q.sort, q.order, cfg.sorts[cfg.defaultSort]))
@@ -87,11 +87,11 @@ export function makeCrud(cfg: CrudCfg): CrudHandlers {
     return paged(rows.map((r: any) => out(r, keys)), pageMeta(q, n));
   });
 
-  const exportH = route({ auth: "admin", permission: { feature: cfg.feature, action: "export" }, query: listQ }, async ({ query, sites, admin, ip, requestId }) => {
+  const exportH = route({ auth: "admin", permission: { feature: cfg.feature, action: "export" }, query: listQ, rateLimit: { key: "admin-export", limit: 30, windowSec: 600 } }, async ({ query, sites, admin, ip, requestId }) => {
     if (!cfg.csv) throw notFound("Export is not available for this resource");
     const q = query as Record<string, unknown> & z.output<typeof listQuery>;
     if (qs(q.template)) return csvResponse(`${cfg.csv.filename}-template.csv`, toCsv([{}], cfg.csv.columns.map((c) => ({ header: c.header, value: () => c.example ?? "" }))));
-    let rows: any[] = await db.select().from(t).where(buildWhere(q, sites)).orderBy(orderBy(cfg.sorts, q.sort, q.order, cfg.sorts[cfg.defaultSort])).limit(20000);
+    let rows: any[] = await db.select().from(t).where(await buildWhere(q, sites)).orderBy(orderBy(cfg.sorts, q.sort, q.order, cfg.sorts[cfg.defaultSort])).limit(20000);
     if (cfg.csv.enrich) rows = await cfg.csv.enrich(rows);
     await audit({ admin, ip, requestId }, { action: `${cfg.entity}.export`, entity: cfg.entity, after: { rows: rows.length } });
     return csvResponse(`${cfg.csv.filename}-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(rows, cfg.csv.columns));

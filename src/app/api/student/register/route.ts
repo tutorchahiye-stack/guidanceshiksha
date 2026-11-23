@@ -25,7 +25,7 @@ const body = z.object({
 });
 
 /** Step 1 of sign-up: creates the (unverified) candidate and sends the mobile OTP. `devOtp` is present only with the mock SMS provider outside production. */
-export const POST = route({ body, rateLimit: { key: "student-register", limit: 20, windowSec: 3600 } }, async ({ body: b, site, ip, req }) => {
+export const POST = route({ body, rateLimit: { key: "student-register", limit: 20, windowSec: 3600, failClosed: true } }, async ({ body: b, site, ip, req }) => {
   const profile: Record<string, unknown> = {};
   for (const k of ["father", "mother", "dob", "gender"] as const) if (b[k]) profile[k] = b[k];
   const r = await registerStudent({ name: b.name, mobile: b.mobile, email: b.email, password: b.password, siteId: site.id, profile }, ip);

@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * Central, typed access to environment variables. Read lazily (functions/getters) so scripts can load .env first.
  * Never log values from here. See .env.example for the full list.

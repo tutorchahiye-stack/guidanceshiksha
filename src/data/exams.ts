@@ -54,7 +54,7 @@ export const EXAMS: Record<ScholarshipKey, ExamInfo> = {
       { name: "Chemistry", topics: ["Some basic concepts and atomic structure", "Chemical bonding and thermodynamics", "Equilibrium and electrochemistry", "Chemical kinetics and surface chemistry", "Periodic table and p, d, f block elements", "Coordination compounds", "Organic chemistry: basics, hydrocarbons, functional groups", "Biomolecules and polymers"] },
       { name: "Mathematics", topics: ["Sets, relations and functions", "Algebra: complex numbers, quadratic equations, matrices, determinants", "Permutations, combinations and binomial theorem", "Sequences and series", "Coordinate geometry", "Calculus: limits, differentiation, integration", "Vectors and 3D geometry", "Probability and statistics"] },
     ],
-    fee: "Rs. 1,450 (inclusive of GST), payable online",
+    fee: "Registration fee, payable online",
     eligibility: [
       "Indian citizen.",
       "Passed Class 12, or appearing in Class 12 in 2026.",
@@ -118,7 +118,7 @@ export function getFaqs(key: ScholarshipKey): Faq[] {
     { q: "Who is eligible?", a: `An Indian citizen who has passed Class 12 or is appearing in 2026 and is aspiring for ${e.programmeLabel} admission. Students already enrolled may use the Scholarship-Only option. See the Eligibility page for details.` },
     { q: "What information do I need before starting?", a: "Your Class 10 and Class 12 details, a valid email address and mobile number, your address, and the documents listed on the Eligibility page." },
     { q: "Which documents and images do I need to upload?", a: "A recent passport-size photograph and a scanned signature are required in the application. Keep Aadhaar or school ID and your latest marksheet ready for verification." },
-    { q: "What is the application fee?", a: key === "jee" ? "The fee is Rs. 1,450 inclusive of GST. Please confirm the amount on the payment page before paying." : "The fee amount will be announced by the organisers. It is shown on the payment page before you pay." },
+    { q: "What is the application fee?", a: key === "jee" ? "There is a registration fee, payable online. The amount is shown in the instructions and on the payment page before you pay." : "The fee amount will be announced by the organisers. It is shown on the payment page before you pay." },
     { q: "Which payment modes are accepted?", a: "Net banking, debit/credit cards and UPI through the online payment gateway." },
     { q: "My payment failed. What should I do?", a: "Wait a few minutes, check your bank statement and then retry. If the amount was not debited, you can safely pay again." },
     { q: "Can I change my details after submitting the form?", a: "Details cannot normally be edited after final submission, so review every field carefully before submitting. For genuine corrections, write to us with your application number." },

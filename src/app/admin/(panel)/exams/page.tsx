@@ -22,7 +22,7 @@ function Exams() {
       { key: "order", header: "Order", sortKey: "sortOrder", render: (r) => r.sortOrder },
       { key: "pub", header: "Status", render: (r) => <Badge tone={r.published ? "ok" : "neutral"}>{r.published ? "Active" : "Hidden"}</Badge> },
     ],
-    filters: [{ key: "published", label: "Status", all: "Status: any", options: [{ value: "true", label: "Active" }, { value: "false", label: "Hidden" }] }],
+    filters: [{ key: "visibleOn", label: "Visible on", all: "Visible on: any site", options: [{ value: "guidance", label: "Guidance" }, { value: "jee", label: "JEE" }, { value: "cuet", label: "CUET" }] }, { key: "published", label: "Status", all: "Status: any", options: [{ value: "true", label: "Active" }, { value: "false", label: "Hidden" }] }],
     fields: [
       { name: "name", label: "Short name", req: true, placeholder: "JEE Main" }, { name: "fullName", label: "Full name" },
       { name: "examGroup", label: "Group", placeholder: "Engineering / University Admissions / Management" }, { name: "conductingBody", label: "Conducting body", placeholder: "NTA" },

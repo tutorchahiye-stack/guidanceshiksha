@@ -15,6 +15,9 @@ import {
 } from "@/server/db/schema";
 import { COLLEGE_CATEGORIES } from "@/server/db/enums";
 import { db } from "@/server/db";
+import { getSiteSettings } from "@/server/content/settings";
+import { defaultCatalogScope } from "@/server/content/catalog-scope";
+import type { SiteKey } from "@/server/db/enums";
 import type { Tx } from "@/server/db";
 import { plainAliases, topOf, withTop } from "@/components/admin/catalog/top";
 
@@ -145,6 +148,32 @@ const COLLEGE_COLS = [
 
 const likeAny = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : undefined);
 
+/**
+ * "Visible on <site>": catalogue items are global; a site shows an item per its site_settings.catalog_scope (departments + levels, empty = everything)
+ * or, for courses, when the course category lists the site (course_categories.site_keys).
+ */
+const SITE_KEYS = ["guidance", "jee", "cuet"];
+const visKey = (q: Record<string, unknown>): string | undefined => { const v = likeAny(q.visibleOn); return v && SITE_KEYS.includes(v) ? v : undefined; };
+const slugSql = (expr: SQL) => sql`trim(both '-' from regexp_replace(lower(replace(${expr}, '&', 'and')), '[^a-z0-9]+', '-', 'g'))`;
+const inList = (expr: SQL, list: string[]) => sql`${expr} in (${sql.join(list.map((x) => sql`${x}`), sql`, `)})`;
+const scopeSlugOf = (x: string) => x.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+async function siteScope(key: string): Promise<{ depts: string[]; levels: string[] }> {
+  let sc: { departments?: string[]; levels?: string[] } | undefined;
+  try { sc = (await getSiteSettings(key as SiteKey)).catalogScope ?? defaultCatalogScope(key as SiteKey); } catch { sc = defaultCatalogScope(key as SiteKey); }
+  return { depts: (sc?.departments ?? []).map(scopeSlugOf).filter(Boolean), levels: (sc?.levels ?? []).map((l) => l.toLowerCase()) };
+}
+/** Course visible on the site: dept/level within scope, or its category lists the site. `c` = the courses table alias in the surrounding query. */
+const courseVisible = (key: string, sc: { depts: string[]; levels: string[] }, c: string) => {
+  const col = (n: string) => sql.raw(`${c}.${n}`);
+  if (!sc.depts.length && !sc.levels.length) return sql`true`;
+  const byScope = and(
+    sc.depts.length ? sql`exists (select 1 from departments d where d.id = ${col("department_id")} and (d.slug in (${sql.join(sc.depts.map((x) => sql`${x}`), sql`, `)}) or ${inList(slugSql(sql`d.title`), sc.depts)}))` : undefined,
+    sc.levels.length ? inList(sql`lower(${col("level")})`, sc.levels) : undefined,
+  );
+  return sql`(${byScope} or exists (select 1 from course_categories cc where cc.id = ${col("category_id")} and cc.site_keys @> ${JSON.stringify([key])}::jsonb))`;
+};
+
+
 // ============================================================================================ registries
 export const DIRECTORY: Record<string, CrudHandlers> = {
   colleges: makeCrud({
@@ -154,7 +183,7 @@ export const DIRECTORY: Record<string, CrudHandlers> = {
     filters: { category: colleges.category, city: colleges.city, ownership: colleges.ownership, cityId: colleges.cityId, stateId: colleges.stateId, areaId: colleges.areaId },
     boolFilters: { featured: colleges.featured, hidden: colleges.hidden, verified: colleges.verified },
     create: collegeCreate, bulkFields: ["featured", "hidden", "verified", "category", "ownership"],
-    extraWhere: (q) => {
+    extraWhere: async (q) => {
       const parts: (SQL | undefined)[] = [];
       const dept = likeAny(q.departmentId);
       if (dept) parts.push(sql`exists (select 1 from college_programmes cp left join courses c on c.id = cp.course_id left join departments d on d.id = ${dept} where cp.college_id = ${colleges.id} and (c.department_id = ${dept} or cp.dept = d.title))`);
@@ -162,6 +191,11 @@ export const DIRECTORY: Record<string, CrudHandlers> = {
       if (course) parts.push(sql`exists (select 1 from college_programmes cp where cp.college_id = ${colleges.id} and cp.course_id = ${course})`);
       const exam = likeAny(q.examId);
       if (exam) parts.push(sql`exists (select 1 from college_exams ce where ce.college_id = ${colleges.id} and ce.exam_id = ${exam})`);
+      const vis = visKey(q);
+      if (vis) {
+        const sc = await siteScope(vis);
+        if (sc.depts.length || sc.levels.length) parts.push(sql`exists (select 1 from college_programmes cp left join courses c on c.id = cp.course_id where cp.college_id = ${colleges.id} and cp.deleted_at is null and (${courseVisible(vis, sc, "c")} or (cp.course_id is null and ${and(sc.depts.length ? inList(slugSql(sql`cp.dept`), sc.depts) : undefined, sc.levels.length ? inList(sql`lower(cp.level)`, sc.levels) : undefined)})))`);
+      }
       if (likeAny(q.noSource) === "true") parts.push(sql`(${colleges.website} is null or ${colleges.website} = '' or ${colleges.approxFeeSourceUrl} is null)`);
       return parts.length ? and(...parts) : undefined;
     },
@@ -232,10 +266,13 @@ export const COURSES: Record<string, CrudHandlers> = {
     search: [courses.name, courses.shortName, courses.slug, courses.ipuProgrammeCode],
     sorts: { sortOrder: courses.sortOrder, name: courses.name, level: courses.level, updatedAt: courses.updatedAt, ipuProgrammeCode: courses.ipuProgrammeCode }, defaultSort: "name",
     filters: { level: courses.level, departmentId: courses.departmentId, stream: courses.stream, ipuProgrammeCode: courses.ipuProgrammeCode }, boolFilters: { active: courses.active },
-    extraWhere: (q) => {
-      if (likeAny(q.top) === "true") return sql`exists (select 1 from jsonb_array_elements_text(${courses.aliases}) a where a like '@top%')`;
-      if (likeAny(q.noDepartment) === "true") return isNull(courses.departmentId);
-      return undefined;
+    extraWhere: async (q) => {
+      const parts: (SQL | undefined)[] = [];
+      const vis = visKey(q);
+      if (vis) parts.push(courseVisible(vis, await siteScope(vis), "courses"));
+      if (likeAny(q.top) === "true") parts.push(sql`exists (select 1 from jsonb_array_elements_text(${courses.aliases}) a where a like '@top%')`);
+      if (likeAny(q.noDepartment) === "true") parts.push(isNull(courses.departmentId));
+      return parts.length ? and(...parts) : undefined;
     },
     create: courseCreate, bulkFields: ["active", "level", "stream"],
     prepare: async (d, { existing }) => {
@@ -270,6 +307,12 @@ export const COURSES: Record<string, CrudHandlers> = {
     entity: "exam", table: exams, feature: "colleges", scoped: false, soft: false, tag: "exams",
     search: [exams.name, exams.fullName, exams.slug, exams.conductingBody], sorts: { sortOrder: exams.sortOrder, name: exams.name, updatedAt: exams.updatedAt }, defaultSort: "sortOrder",
     filters: { examGroup: exams.examGroup, level: exams.level }, boolFilters: { published: exams.published },
+    extraWhere: async (q) => {
+      const vis = visKey(q);
+      if (!vis) return undefined;
+      const sc = await siteScope(vis);
+      return sc.depts.length || sc.levels.length ? sql`exists (select 1 from exam_courses ec join courses c on c.id = ec.course_id where ec.exam_id = ${exams.id} and ${courseVisible(vis, sc, "c")})` : undefined;
+    },
     create: examCreate, bulkFields: ["published"],
     prepare: async (d, { existing }) => {
       const out: any = { ...d };

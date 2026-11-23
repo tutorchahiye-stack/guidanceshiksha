@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useMemo, useRef, useState } from "react";
 import { useAdmin } from "../AdminProvider";
-import { api, errMsg } from "../api";
+import { api, errMsg, openAdminUrl } from "../api";
 import { MediaPicker } from "../media/MediaPicker";
 import { Button, ConfirmDialog, Drawer, FormRow, Tabs, useToast, useUnsavedWarning } from "../ui";
 import { BlockEditor } from "./BlockEditor";
@@ -73,11 +73,21 @@ function Editor({ edit, setEdit, canEdit, canDelete, canSeo, onSaved, onDelete }
     } catch (e) { setErr(errMsg(e)); }
   };
   const dis = !canEdit;
+  const [copyTo, setCopyTo] = useState("");
+  const duplicate = async (target?: string) => {
+    try {
+      const r = (await api<{ slug: string }>("blog/duplicate", { body: { id: edit.id, siteKey: target || undefined } })).data;
+      toast(`Copied as a draft: /${r.slug}`);
+      onSaved();
+    } catch (e) { setErr(errMsg(e)); }
+  };
+  const livePath = `/${edit.type === "news" ? "news" : "blog"}/${edit.slug}`;
 
   return (
     <Drawer open onClose={close} title={edit.id ? edit.title || "Post" : "New post"} subtitle={`${wordCount(content)} words - ${readMinutes(content)} min read - SEO score ${score}/100`}
       footer={<>
         {edit.id && canDelete && <button type="button" className="a-btn a-btn-danger mr-auto" onClick={() => onDelete(edit.id)}>Delete</button>}
+        {edit.id && <button type="button" className="a-btn" onClick={() => openAdminUrl("blog/preview", { id: edit.id })}>Preview{edit.status === "published" ? "" : " draft"}</button>}
         <Button variant="ghost" onClick={close}>Cancel</Button>
         {canEdit && <button type="button" className="a-btn" onClick={() => void save()}>Save</button>}
         {canEdit && edit.status !== "published" && <button type="button" className="a-btn a-btn-primary" onClick={() => void save("published")}>Publish now</button>}
@@ -105,6 +115,17 @@ function Editor({ edit, setEdit, canEdit, canDelete, canSeo, onSaved, onDelete }
             <FormRow label="Author name">{(id) => <input id={id} className="a-input" disabled={dis} value={edit.authorName ?? ""} onChange={(e) => set({ authorName: e.target.value })} placeholder="Guidance Shiksha Team" />}</FormRow>
             <FormRow label="Status">{(id) => <select id={id} className="a-select" disabled={dis} value={edit.status} onChange={(e) => set({ status: e.target.value })}>{STATUS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select>}</FormRow>
             {edit.status === "scheduled" && <FormRow label="Publish on *" help="The post goes live at this time.">{(id) => <input id={id} className="a-input" type="datetime-local" disabled={dis} value={toLocal(edit.scheduledAt)} onChange={(e) => set({ scheduledAt: e.target.value })} />}</FormRow>}
+            {edit.id && <div className="a-card flex flex-col gap-2 p-3">
+              <p className="a-label">Copy this post</p>
+              <div className="flex flex-wrap gap-2">
+                <select aria-label="Copy to site" className="a-select" style={{ width: "auto" }} value={copyTo} onChange={(e) => setCopyTo(e.target.value)}>
+                  <option value="">Same site</option>{siteOpts.filter((o) => o.value !== (edit.siteKey ?? "all")).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+                <button type="button" className="a-btn" onClick={() => void duplicate(copyTo)}>Duplicate as draft</button>
+              </div>
+              <p className="a-muted text-[12px]">Creates an unpublished copy with a new web address. Use it to show the same post on another site.</p>
+              {edit.status === "published" && <a className="underline text-[13px]" href={livePath} target="_blank" rel="noopener noreferrer">Open on the website</a>}
+            </div>}
             {edit.status === "published" && <FormRow label="Published date">{(id) => <input id={id} className="a-input" type="datetime-local" disabled={dis} value={toLocal(edit.publishedAt)} onChange={(e) => set({ publishedAt: e.target.value })} />}</FormRow>}
           </>}
           {tab === "seo" && <>

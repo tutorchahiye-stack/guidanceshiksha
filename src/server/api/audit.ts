@@ -1,3 +1,4 @@
+import "server-only";
 import { db, type DbOrTx } from "../db/client";
 import { auditLog } from "../db/schema";
 import type { AdminSession } from "../rbac";

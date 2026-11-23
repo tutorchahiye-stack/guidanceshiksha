@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
 import { Guard, useAdmin } from "@/components/admin/AdminProvider";
-import { LeadBadge, SiteBadge } from "@/components/admin/badges";
+import { LeadBadge, SiteBadge, siteCols, useScope } from "@/components/admin/badges";
 import { api, errMsg, openAdminUrl, useApi } from "@/components/admin/api";
 import { useList } from "@/components/admin/useList";
 import { DraftsTab } from "@/components/admin/leads/DraftsTab";
@@ -34,6 +34,7 @@ function Leads() {
   const toast = useToast();
   const [tab, setTab] = useState<Tab>("complete");
   const L = useList<Lead>("leads", { sort: "createdAt", extra: { tab: tab === "duplicates" ? "duplicates" : "complete" } });
+  const scope = useScope();
   const counts = useApi<Counts>("leads/counts", { site: L.query.site });
   const [importing, setImporting] = useState(false);
   const [views, setViews] = useState<{ name: string; filters: Record<string, string>; q: string }[]>(() => { try { return JSON.parse(localStorage.getItem(VIEWS_KEY) || "[]"); } catch { return []; } });
@@ -120,7 +121,7 @@ function Leads() {
       </div>
       {L.error && <p role="alert" className="mb-2" style={{ color: "var(--a-bad)" }}>{L.error}</p>}
 
-      <DataTable caption="Leads" rows={L.rows} columns={cols} getId={(l) => l.id} selectable selected={sel} onSelectedChange={setSel} onRowClick={(l) => setOpenId(l.id)} server={L.server}
+      <DataTable caption="Leads" rows={L.rows} columns={siteCols(cols, scope.all)} getId={(l) => l.id} selectable selected={sel} onSelectedChange={setSel} onRowClick={(l) => setOpenId(l.id)} server={L.server}
         bulk={<><select className="a-select" style={{ width: "auto" }} aria-label="Bulk assign" disabled={!canEdit} defaultValue="" onChange={(e) => { const v = e.target.value; e.target.value = ""; if (v) void bulk({ assignedTo: v === "-" ? null : v }, `Assigned ${sel.size} leads`); }}>
             <option value="">Assign to...</option><option value="-">Unassign</option>{(assignees.data ?? []).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
@@ -129,7 +130,7 @@ function Leads() {
           </select>
           {can("leads", "delete") && <Button size="sm" variant="danger" onClick={() => setDelBulk(true)}>Delete</Button>}</>}
         rowActions={(l) => [{ label: "Open details", onClick: () => setOpenId(l.id) }, { label: "Call", onClick: () => { window.location.href = `tel:${digits(l.mobile)}`; } }, { label: "WhatsApp", onClick: () => { window.open(waLink(l.mobile), "_blank", "noreferrer"); } }]}
-        empty={<EmptyState icon="leads" title="No leads match" hint="Try clearing the filters, or add a lead by hand." action={can("leads", "create") ? <Button variant="primary" icon="plus" onClick={() => setAdding(true)}>Add lead</Button> : undefined} />} />
+        empty={<EmptyState icon="leads" title={`No leads match${scope.where}`} hint={scope.all ? "Try clearing the filters, or add a lead by hand." : `Showing ${scope.name} only. Clear the filters, or switch the site at the top.`} action={can("leads", "create") ? <Button variant="primary" icon="plus" onClick={() => setAdding(true)}>Add lead</Button> : undefined} />} />
       <ConfirmDialog open={delBulk} danger title={`Delete ${sel.size} leads?`} message="They are hidden from every list." confirmLabel="Delete" onCancel={() => setDelBulk(false)} onConfirm={() => { setDelBulk(false); void bulk({ delete: true }, `Deleted ${sel.size} leads`); }} />
       </>}
 

@@ -18,6 +18,7 @@ function Inner() {
   const { can } = useAdmin();
   const toast = useToast();
   const ws = useWorkSite();
+  const { siteName } = useAdmin();
   const res = useApi<{ items: Item[] }>("institutes", { site: ws.key });
   const [edit, setEdit] = useState<Partial<Item> | null>(null);
   const [bulk, setBulk] = useState(false);
@@ -40,7 +41,7 @@ function Inner() {
         actions={<>{ws.picker}{canCreate && <button type="button" className="a-btn" onClick={() => setBulk(true)}>Add many</button>}{canCreate && <button type="button" className="a-btn a-btn-primary" onClick={() => setEdit({ active: true })}><Icon name="plus" size={16} />Add institute</button>}</>} />
       <div className="mb-3"><Help>Use the arrows to change the order. Hide an institute to remove it from the website without deleting it. Logos are optional: the name is shown without one.</Help></div>
       {res.error && <p role="alert" style={{ color: "var(--a-bad)" }}>{res.error}</p>}
-      {!res.loading && items.length === 0 ? <div className="a-card"><EmptyState title="No institutes yet" hint="Add them one by one, or paste many names at once with Add many." /></div> : (
+      {!res.loading && items.length === 0 ? <div className="a-card"><EmptyState title={`No institutes yet for ${siteName(ws.key)}`} hint="Add them one by one, or paste many names at once with Add many." /></div> : (
         <ul className="flex flex-col gap-2">
           {items.map((c, i) => (
             <li key={c.id} className="a-card flex flex-wrap items-center gap-3 p-3" style={c.active ? undefined : { opacity: 0.65 }}>

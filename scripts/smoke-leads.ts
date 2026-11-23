@@ -1,5 +1,5 @@
 /**
- * Run: npx tsx scripts/smoke-leads.ts
+ * Run: npx tsx --conditions=react-server scripts/smoke-leads.ts
  * Lead capture against the REAL route handlers on in-memory PGlite: partial drafts (merge, privacy, honeypot, gating),
  * conversion on submit (dedupe), UTM mirroring, outbox events, promote draft -> lead, abandoned sweep.
  */

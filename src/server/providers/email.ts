@@ -1,3 +1,4 @@
+import "server-only";
 /** Email provider: Resend (RESEND_API_KEY) or console/outbox mock. Use `getEmailProvider().send(...)`. */
 import { env, isProd } from "../env";
 

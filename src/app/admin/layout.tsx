@@ -5,7 +5,7 @@ import { inter, poppins } from "@/lib/fonts";
 import "@/app/globals.css";
 import "./admin.css";
 
-export const metadata: Metadata = { title: { absolute: "Admin | Edu Platform" }, robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: { absolute: "Guidance Shiksha Admin" }, robots: { index: false, follow: false } };
 
 /**
  * ROOT layout of the admin tree (separate from the public tree at src/app/sites/[site]). Always dynamic (cookie auth),

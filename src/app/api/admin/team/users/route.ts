@@ -1,5 +1,6 @@
+import { trustedOrigin } from "@/server/auth/csrf";
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 import { audit, badRequest, conflict, created, forbidden, listQuery, orderBy, pageMeta, pageWindow, paged, route, searchAny, where } from "../../_lib/deps";
 import { accessInput, accessOf, publicUser, resolveGrants, sendSetupLink } from "../../_lib/team";
@@ -10,13 +11,12 @@ import { hashPassword, passwordProblem, randomToken } from "@/server/auth/passwo
 
 const q = listQuery.catchall(z.any());
 
-export const GET = route({ auth: "admin", permission: { feature: "users", action: "view" }, query: q }, async ({ query, sites, admin }) => {
+export const GET = route({ auth: "admin", permission: { feature: "users", action: "view" }, query: q }, async ({ query, sites, site, admin }) => {
   const k = query as any;
   // Non-super admins only see (non super-admin) users who have a role on one of their sites.
-  const scope = admin.isSuperAdmin ? undefined : and(
-    eq(adminUsers.isSuperAdmin, false),
-    inArray(adminUsers.id, db.select({ id: userSiteRoles.userId }).from(userSiteRoles).where(inArray(userSiteRoles.siteId, sites))),
-  );
+  const onSites = inArray(adminUsers.id, db.select({ id: userSiteRoles.userId }).from(userSiteRoles).where(inArray(userSiteRoles.siteId, sites)));
+  // A selected site narrows the list to people with a role there (super admins have access everywhere, so they stay).
+  const scope = admin.isSuperAdmin ? (site ? or(eq(adminUsers.isSuperAdmin, true), onSites) : undefined) : and(eq(adminUsers.isSuperAdmin, false), onSites);
   const w = where(isNull(adminUsers.deletedAt), scope, searchAny([adminUsers.name, adminUsers.email], k.q), qs(k.status) ? eq(adminUsers.status, qs(k.status) as "active" | "disabled") : undefined);
   const [{ n }] = await db.select({ n: count() }).from(adminUsers).where(w);
   const rows = await db.select().from(adminUsers).where(w)
@@ -36,7 +36,7 @@ export const POST = route({ auth: "admin", permission: { feature: "users", actio
   if (b.isSuperAdmin && !admin.isSuperAdmin) throw forbidden("Only a Super Admin can create another Super Admin");
   if (!b.isSuperAdmin && !b.access.length) throw badRequest("Give the user a role on at least one site");
   const grants = await resolveGrants(admin, b.access, "create");
-  if (b.password) { const p = passwordProblem(b.password); if (p) throw badRequest(p); }
+  if (b.password) { const p = passwordProblem(b.password, { min: 10, context: [b.email, b.name] }); if (p) throw badRequest(p); }
   const email = b.email.toLowerCase();
   const [dupe] = await db.select({ id: adminUsers.id }).from(adminUsers).where(and(eq(adminUsers.email, email), isNull(adminUsers.deletedAt))).limit(1);
   if (dupe) throw conflict("A user with this e-mail already exists");
@@ -45,7 +45,7 @@ export const POST = route({ auth: "admin", permission: { feature: "users", actio
     if (grants.length) await tx.insert(userSiteRoles).values(grants.map((g) => ({ userId: u.id, siteId: g.siteId, roleId: g.roleId })));
     return u;
   });
-  const inviteUrl = b.password ? undefined : await sendSetupLink(user, new URL(req.url).origin, "invite");
+  const inviteUrl = b.password ? undefined : await sendSetupLink(user, trustedOrigin(req), "invite");
   await audit({ admin, ip, requestId }, { action: "user.create", entity: "admin_user", entityId: user.id, after: { email, name: b.name, isSuperAdmin: !!b.isSuperAdmin, access: grants.map((g) => `${g.siteKey}:${g.roleKey}`) } });
   return created({ ...publicUser(user), access: grants.map((g) => ({ siteKey: g.siteKey, roleKey: g.roleKey })), ...(inviteUrl ? { inviteUrl } : {}) });
 });

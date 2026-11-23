@@ -40,9 +40,10 @@ export const cuet: SiteConfig = {
   enquiryCourses: ["BBA", "BA", "B.Com", "BCA", "B.Sc", "Other UG programme", "Not sure yet"],
   home: {
     banners: [
-      { image: "/banners/cuet_banners/cuet-banner-1-desktop.webp", mobileImage: "/banners/cuet_banners/cuet-banner-1-mobile.webp", alt: "CUET Scholarship Test 2026. Register now for UG admission and scholarship", href: "/registration", cta: "Register Now" },
-      { image: "/banners/cuet_banners/cuet-banner-2-desktop.webp", mobileImage: "/banners/cuet_banners/cuet-banner-2-mobile.webp", alt: "BBA, BCA, B.Com, BA, B.Sc. Admission plus scholarship through one test", href: "/eligibility", cta: "View Details" },
-      { image: "/banners/cuet_banners/cuet-banner-3-desktop.webp", mobileImage: "/banners/cuet_banners/cuet-banner-3-mobile.webp", alt: "Free Admission Counselling by Guidance Shiksha experts", href: "https://guidanceshiksha.in", cta: "Get Free Counselling" },
+      { image: "/banners/cuet_banners/CUET_Scholarship_1_desktop_1920x480.webp", mobileImage: "/banners/cuet_banners/CUET_Scholarship_1_mobile_800x800.webp", alt: "CUET Admission cum Scholarship Test for undergraduate (UG) courses", href: "/registration", cta: "Register Now" },
+      { image: "/banners/cuet_banners/CUET_Scholarship_2_desktop_1920x480.webp", mobileImage: "/banners/cuet_banners/CUET_Scholarship_2_mobile_800x800.webp", alt: "BBA, BCA, B.Com, BA, B.Sc. Courses you can reach through CUET", href: "/eligibility", cta: "View Details" },
+      { image: "/banners/cuet_banners/CUET_Scholarship_3_desktop_1920x480.webp", mobileImage: "/banners/cuet_banners/CUET_Scholarship_3_mobile_800x800.webp", alt: "Score well, save more. Merit-based scholarship at partner institutes", href: "/registration", cta: "Register Now" },
+      { image: "/banners/cuet_banners/CUET_Scholarship_4_desktop_1920x480.webp", mobileImage: "/banners/cuet_banners/CUET_Scholarship_4_mobile_800x800.webp", alt: "Free counselling by experts. Choose the right college with confidence", href: "https://guidanceshiksha.in", cta: "Get Free Counselling" },
     ],
     promo: { name: "Guidance Shiksha - Admission Consultancy", text: "Not sure which college or course to choose? Talk to our admission counsellors.", cta: { label: "Get free admission counselling", href: "https://guidanceshiksha.in" }, external: true, image: "/promo/cuet-guidance-counselling-strip-desktop.webp", mobileImage: "/promo/cuet-guidance-counselling-strip-mobile.webp", alt: "Need help choosing a college? Get free admission counselling from Guidance Shiksha" },
     countdown: {
@@ -78,10 +79,10 @@ export const cuet: SiteConfig = {
       imageLabel: "CUET Scholarship | Test 2026",
     },
     stats: [
-      { icon: "clock", value: "3 hrs", label: "Test duration" },
-      { icon: "file", value: "90", label: "Multiple-choice questions" },
+      { icon: "award", value: "Merit", label: "Scholarship based" },
       { icon: "bank", value: "", label: "Institutes listed", auto: "colleges" },
-      { icon: "award", value: "To be announced", label: "Scholarship slabs" },
+      { icon: "users", value: "Free", label: "Guidance and counselling" },
+      { icon: "check", value: "Online", label: "Simple registration" },
     ],
     ipuHeading: { title: "IPU Affiliated Colleges" },
     ncrHeading: { title: "Delhi-NCR Private Colleges" },

@@ -10,10 +10,22 @@ const DAY = 86400_000;
 const day = (col: any) => sql<string>`to_char(${col} at time zone 'UTC', 'YYYY-MM-DD')`;
 
 /** Dashboard aggregates (last 30 days vs the 30 before) per the admin's sites; each block only for features the admin may view. */
-export const GET = route({ auth: "admin" }, async ({ sites, site, admin }) => {
+const cache = new Map<string, { at: number; v: any }>();
+export const GET = route({ auth: "admin" }, async (ctx) => {
+  const { sites, site, admin } = ctx;
+  const ck = `${(admin as any).id ?? (admin as any).user?.id ?? ""}|${site?.key ?? "all"}|${sites.join(",")}`;
+  const hit = cache.get(ck);
+  if (hit && Date.now() - hit.at < 15_000) return hit.v;
+  const v = await build(ctx as any);
+  cache.set(ck, { at: Date.now(), v });
+  if (cache.size > 200) cache.clear();
+  return v;
+});
+
+async function build({ sites, site, admin }: any) {
   const allowed = (f: "leads" | "students" | "applications" | "payments") => {
     const ok = scopeSites(admin, f, "view");
-    return sites.filter((s) => ok.includes(s));
+    return (sites as string[]).filter((s) => (ok as string[]).includes(s));
   };
   const L = allowed("leads"), S = allowed("students"), A = allowed("applications"), P = allowed("payments");
   const now = new Date();
@@ -30,21 +42,32 @@ export const GET = route({ auth: "admin" }, async ({ sites, site, admin }) => {
 
   if (L.length) {
     const base = and(inArray(leads.siteId, L), isNull(leads.deletedAt), isNull(leads.duplicateOf));
-    const [cur] = await db.select({ n: count() }).from(leads).where(and(base, gte(leads.createdAt, since)));
-    const [prev] = await db.select({ n: count() }).from(leads).where(and(base, gte(leads.createdAt, prevSince), lt(leads.createdAt, since)));
-    const [today] = await db.select({ n: count() }).from(leads).where(and(base, gte(leads.createdAt, start)));
-    const trend = await db.select({ d: day(leads.createdAt), n: count() }).from(leads).where(and(base, gte(leads.createdAt, since))).groupBy(day(leads.createdAt));
-    const bySite = await db.select({ siteId: leads.siteId, n: count() }).from(leads).where(and(base, gte(leads.createdAt, since))).groupBy(leads.siteId);
-    for (const r of bySite) bump(r.siteId, "Leads", r.n);
-    const byStatus = await db.select({ status: leads.status, n: count() }).from(leads).where(and(inArray(leads.siteId, L), isNull(leads.deletedAt))).groupBy(leads.status);
-    const sources = await db.select({ v: leads.source, n: count() }).from(leads).where(and(base, gte(leads.createdAt, since))).groupBy(leads.source).orderBy(desc(count())).limit(8);
+    const since7 = new Date(start.getTime() - 6 * DAY);
+    const w30 = and(base, gte(leads.createdAt, since));
     const utmSrc = sql<string>`coalesce(nullif(${leads.utm}->>'utm_source', ''), '(none)')`;
-    const utm = await db.select({ v: utmSrc, n: count() }).from(leads).where(and(base, gte(leads.createdAt, since))).groupBy(utmSrc).orderBy(desc(count())).limit(8);
     const campaign = sql<string>`${leads.utm}->>'utm_campaign'`;
-    const campaigns = await db.select({ v: campaign, n: count() }).from(leads).where(and(base, gte(leads.createdAt, since), sql`${campaign} is not null and ${campaign} <> ''`)).groupBy(campaign).orderBy(desc(count())).limit(8);
-    const latest = await db.select({ id: leads.id, siteId: leads.siteId, name: leads.name, mobile: leads.mobile, course: leads.course, city: leads.city, source: leads.source, status: leads.status, createdAt: leads.createdAt })
-      .from(leads).where(and(inArray(leads.siteId, L), isNull(leads.deletedAt))).orderBy(desc(leads.createdAt)).limit(6);
-    out.leads = { value: cur.n, prev: prev.n, today: today.n, byStatus: Object.fromEntries(byStatus.map((s) => [s.status, s.n])) };
+    const top = (col: any) => db.select({ v: col, n: count() }).from(leads).where(and(w30, sql`${col} is not null and ${col} <> ''`)).groupBy(col).orderBy(desc(count())).limit(5);
+    const [[cur], [prev], [today], [d7], [conv], trend, bySite, byStatus, sources, utm, campaigns, courses, cities, latest] = await Promise.all([
+      db.select({ n: count() }).from(leads).where(w30),
+      db.select({ n: count() }).from(leads).where(and(base, gte(leads.createdAt, prevSince), lt(leads.createdAt, since))),
+      db.select({ n: count() }).from(leads).where(and(base, gte(leads.createdAt, start))),
+      db.select({ n: count() }).from(leads).where(and(base, gte(leads.createdAt, since7))),
+      db.select({ n: count() }).from(leads).where(and(w30, eq(leads.status, "converted"))),
+      db.select({ d: day(leads.createdAt), n: count() }).from(leads).where(w30).groupBy(day(leads.createdAt)),
+      db.select({ siteId: leads.siteId, n: count() }).from(leads).where(w30).groupBy(leads.siteId),
+      db.select({ status: leads.status, n: count() }).from(leads).where(and(w30)).groupBy(leads.status),
+      db.select({ v: leads.source, n: count() }).from(leads).where(w30).groupBy(leads.source).orderBy(desc(count())).limit(8),
+      db.select({ v: utmSrc, n: count() }).from(leads).where(w30).groupBy(utmSrc).orderBy(desc(count())).limit(8),
+      db.select({ v: campaign, n: count() }).from(leads).where(and(w30, sql`${campaign} is not null and ${campaign} <> ''`)).groupBy(campaign).orderBy(desc(count())).limit(8),
+      top(leads.course), top(leads.city),
+      db.select({ id: leads.id, siteId: leads.siteId, name: leads.name, mobile: leads.mobile, course: leads.course, city: leads.city, source: leads.source, status: leads.status, createdAt: leads.createdAt })
+        .from(leads).where(and(inArray(leads.siteId, L), isNull(leads.deletedAt))).orderBy(desc(leads.createdAt)).limit(6),
+    ]);
+    for (const r of bySite) bump(r.siteId, "Leads", r.n);
+    out.leadsBySite = bySite.map((r) => ({ label: keys.get(r.siteId) ?? r.siteId, value: r.n })).sort((x, y) => y.value - x.value);
+    out.topCourses = courses.map((r: any) => ({ label: r.v, value: r.n }));
+    out.topCities = cities.map((r: any) => ({ label: r.v, value: r.n }));
+    out.leads = { value: cur.n, prev: prev.n, today: today.n, last7: d7.n, converted: conv.n, byStatus: Object.fromEntries(byStatus.map((s) => [s.status, s.n])) };
     out.trend = { ...(out.trend ?? {}), leads: fill(trend as any) };
     out.sources = sources.map((s) => ({ label: s.v || "unknown", value: s.n }));
     out.utm = utm.map((s) => ({ label: s.v, value: s.n }));
@@ -83,7 +106,9 @@ export const GET = route({ auth: "admin" }, async ({ sites, site, admin }) => {
       .where(and(inArray(payments.siteId, P), eq(payments.status, "paid"), gte(payments.paidAt, from), to ? lt(payments.paidAt, to) : undefined));
     const [cur] = await paid(since);
     const [prev] = await paid(prevSince, since);
-    out.payments = { paise: cur.paise, count: cur.n, prevPaise: prev.paise };
+    const recent = await db.select({ id: payments.id, siteId: payments.siteId, amountPaise: payments.amountPaise, status: payments.status, receiptNo: payments.receiptNo, paidAt: payments.paidAt, createdAt: payments.createdAt })
+      .from(payments).where(and(inArray(payments.siteId, P), eq(payments.status, "paid"))).orderBy(desc(payments.paidAt)).limit(5);
+    out.payments = { paise: cur.paise, count: cur.n, prevPaise: prev.paise, recent: recent.map((p) => ({ ...p, siteKey: keys.get(p.siteId) ?? null })) };
   }
 
   const order = ["Leads", "Registrations", "Applications", "Verified", "Paid", "Admitted"];
@@ -91,4 +116,4 @@ export const GET = route({ auth: "admin" }, async ({ sites, site, admin }) => {
   const leadN = out.leads?.value ?? 0, regN = out.signups?.value ?? 0;
   out.conversion = { leadToRegistration: leadN ? Math.round((regN / leadN) * 100) : null, registrationToPaid: out.applications && regN ? Math.round(((out.payments?.count ?? 0) / Math.max(1, regN)) * 100) : null };
   return out;
-});
+}

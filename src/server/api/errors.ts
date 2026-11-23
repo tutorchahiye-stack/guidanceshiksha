@@ -1,3 +1,4 @@
+import "server-only";
 import { ZodError } from "zod";
 
 export type ApiErrorCode = "BAD_REQUEST" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL";

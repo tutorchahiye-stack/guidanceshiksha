@@ -21,7 +21,7 @@ export function leadWhere(q: Record<string, unknown> & { q?: string }, sites: st
   return where(
     siteCond(leads.siteId, sites),
     isNull(leads.deletedAt),
-    searchAny([leads.name, leads.mobile, leads.email, leads.city, leads.message], q.q),
+    searchAny([leads.name, leads.mobile, leads.email, leads.city], q.q) /* message is deliberately not searched: an unindexed OR column forces a sequential scan */,
     qs(q.status) ? eq(leads.status, qs(q.status) as any) : undefined,
     qs(q.source) ? eq(leads.source, qs(q.source)!) : undefined,
     qs(q.course) ? eq(leads.course, qs(q.course)!) : undefined,

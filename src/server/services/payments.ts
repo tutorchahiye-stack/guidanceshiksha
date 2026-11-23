@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "../db/client";
 import { applications, payments, siteSettings, sites, students } from "../db/schema";
 import { nextReceiptNo } from "../db/helpers";
@@ -9,6 +9,7 @@ import { env } from "../env";
 import { loadSiteInfo, renderReceiptHtml } from "../pdf/render";
 import { getPortalState } from "./student-portal";
 import { emitEvent } from "./outbox";
+import { ensureDocumentNumbers, invoiceOf, nextInvoiceNo } from "./invoices";
 
 export type PaymentRow = typeof payments.$inferSelect;
 
@@ -16,13 +17,11 @@ export type PaymentRow = typeof payments.$inferSelect;
  * Start a registration-fee payment for an application. Amount defaults to site_settings.registration_fee_paise
  * (400 when the fee is still "to be announced"). Creates the payment row (status "created") and the gateway order.
  */
-export async function createPaymentOrder(input: { applicationId: string; studentId: string; amountPaise?: number; purpose?: string }): Promise<{ payment: PaymentRow; order: GatewayOrder }> {
+export async function createPaymentOrder(input: { applicationId: string; studentId: string; amountPaise?: number; purpose?: string }): Promise<{ payment: PaymentRow; order: GatewayOrder; reused: boolean }> {
+  const purpose = input.purpose ?? "registration_fee";
   const [app] = await db.select().from(applications)
     .where(and(eq(applications.id, input.applicationId), eq(applications.studentId, input.studentId), isNull(applications.deletedAt))).limit(1);
   if (!app) throw notFound("Application not found");
-  const [already] = await db.select({ id: payments.id }).from(payments)
-    .where(and(eq(payments.applicationId, app.id), eq(payments.status, "paid"), eq(payments.purpose, input.purpose ?? "registration_fee"))).limit(1);
-  if (already) throw conflict("Payment already completed for this application");
   let amount = input.amountPaise;
   if (amount === undefined) {
     const [s] = await db.select({ fee: siteSettings.registrationFeePaise }).from(siteSettings).where(eq(siteSettings.siteId, app.siteId)).limit(1);
@@ -31,12 +30,27 @@ export async function createPaymentOrder(input: { applicationId: string; student
   }
   if (!Number.isInteger(amount) || amount <= 0) throw badRequest("Invalid amount");
   const gw = getPaymentGateway();
-  const order = await gw.createOrder({ amountPaise: amount, receipt: app.applicationNo, notes: { applicationNo: app.applicationNo } });
-  const [payment] = await db.insert(payments).values({
-    siteId: app.siteId, applicationId: app.id, studentId: app.studentId, gateway: order.gateway, orderId: order.orderId,
-    amountPaise: amount, currency: order.currency, purpose: input.purpose ?? "registration_fee", status: "pending", raw: { order: order.raw },
-  }).returning();
-  return { payment, order };
+  // Serialise per application: a double click / second tab cannot create two live orders or pay an already-paid application.
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${"pay:" + app.id}))`);
+    const [already] = await tx.select({ id: payments.id }).from(payments)
+      .where(and(eq(payments.applicationId, app.id), eq(payments.status, "paid"), eq(payments.purpose, purpose))).limit(1);
+    if (already) throw conflict("Payment already completed for this application");
+    // Re-use a still-fresh pending order for the same amount (refresh / retry) instead of piling up orders.
+    const [open] = await tx.select().from(payments).where(and(
+      eq(payments.applicationId, app.id), eq(payments.status, "pending"), eq(payments.purpose, purpose), eq(payments.gateway, gw.name),
+      eq(payments.amountPaise, amount!), gt(payments.createdAt, new Date(Date.now() - 20 * 60_000)),
+    )).orderBy(desc(payments.createdAt)).limit(1);
+    if (open) {
+      return { payment: open, reused: true, order: { gateway: gw.name, orderId: open.orderId, amountPaise: open.amountPaise, currency: open.currency, checkout: { keyId: gw.name === "razorpay" ? env.razorpayKeyId : undefined }, raw: {} } };
+    }
+    const order = await gw.createOrder({ amountPaise: amount!, receipt: app.applicationNo, notes: { applicationNo: app.applicationNo } });
+    const [payment] = await tx.insert(payments).values({
+      siteId: app.siteId, applicationId: app.id, studentId: app.studentId, gateway: order.gateway, orderId: order.orderId,
+      amountPaise: amount!, currency: order.currency, purpose, status: "pending", raw: { order: order.raw },
+    }).returning();
+    return { payment, order, reused: false };
+  });
 }
 
 /**
@@ -49,16 +63,20 @@ export async function markPaymentPaid(orderId: string, gateway: string, paymentI
     const [p] = await tx.select().from(payments).where(and(eq(payments.gateway, gateway), eq(payments.orderId, orderId))).for("update").limit(1);
     if (!p) throw notFound("Unknown payment order");
     if (p.status === "paid") return { payment: p, alreadyPaid: true };
+    // a refunded payment must never flip back to paid (duplicate / late webhook deliveries)
+    if (p.status === "refunded") return { payment: p, alreadyPaid: true };
     const [site] = await tx.select().from(sites).where(eq(sites.id, p.siteId)).limit(1);
-    const receiptNo = await nextReceiptNo(tx, p.siteId, site?.appNoPrefix ?? "RC");
+    const now = new Date();
+    const receiptNo = p.receiptNo ?? (await nextReceiptNo(tx, p.siteId, site?.appNoPrefix ?? "RC", now));
+    const invoice = invoiceOf(p) ?? (await nextInvoiceNo(tx, p.siteId, site?.key ?? "guidance", now));
     const [payment] = await tx.update(payments).set({
-      status: "paid", txnId: paymentId, paidAt: new Date(), receiptNo, failureReason: null, raw: { ...p.raw, confirmation: raw },
+      status: "paid", txnId: paymentId, paidAt: now, receiptNo, failureReason: null, raw: { ...p.raw, confirmation: raw, invoice },
     }).where(eq(payments.id, p.id)).returning();
     if (p.applicationId) {
       await tx.update(applications).set({ status: "payment_done" }).where(and(eq(applications.id, p.applicationId), inArray(applications.status, ["new", "verified"])));
     }
     await emitEvent({ siteId: p.siteId, type: "payment_success", aggregateType: "payment", aggregateId: payment.id, idempotencyKey: `payment_success:${payment.id}`,
-      payload: { applicationId: p.applicationId, studentId: p.studentId, amountPaise: payment.amountPaise, receiptNo, txnId: paymentId, purpose: payment.purpose } }, tx);
+      payload: { applicationId: p.applicationId, studentId: p.studentId, amountPaise: payment.amountPaise, receiptNo, invoiceNo: invoice.no, txnId: paymentId, purpose: payment.purpose } }, tx);
     return { payment, alreadyPaid: false };
   });
 }
@@ -108,4 +126,13 @@ ${site.name}`,
 export async function markPaymentFailed(orderId: string, gateway: string, reason?: string): Promise<void> {
   await db.update(payments).set({ status: "failed", failureReason: reason ?? null })
     .where(and(eq(payments.gateway, gateway), eq(payments.orderId, orderId), eq(payments.status, "pending")));
+}
+
+/** Admin "resend receipt": makes sure numbers exist, then re-sends the confirmation e-mail (with receipt) to the student. */
+export async function resendPaymentReceipt(paymentId: string): Promise<void> {
+  const p = await ensureDocumentNumbers(paymentId);
+  if (!p || p.status !== "paid") throw conflict("Only paid payments have a receipt");
+  const [student] = p.studentId ? await db.select({ email: students.email }).from(students).where(eq(students.id, p.studentId)).limit(1) : [];
+  if (!student?.email) throw badRequest("This student has no email address on file");
+  await sendPaymentConfirmation(p);
 }

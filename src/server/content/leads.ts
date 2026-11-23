@@ -8,6 +8,7 @@ import { createLead, type LeadRow } from "../services/leads";
 import type { SiteRow } from "../services/sites";
 import { getEmailProvider } from "../providers/email";
 import { env } from "../env";
+import { verifyCaptcha } from "../api/captcha";
 import type { SiteKey } from "../db/enums";
 import { getSiteSettings } from "./settings";
 
@@ -24,6 +25,8 @@ export const trackingFields = {
   /** Anonymous browser session + form key (links the final submit to the partial-form draft). */
   sessionId: z.string().trim().regex(/^[\w-]{8,64}$/).optional(),
   formKey: z.string().trim().max(40).optional(),
+  /** Turnstile token (only checked when TURNSTILE_SECRET_KEY is configured). */
+  captchaToken: z.string().max(2048).optional(),
 };
 
 export const leadBody = z.object({
@@ -61,6 +64,7 @@ async function notifySite(site: SiteRow, lead: LeadRow): Promise<void> {
  */
 export async function submitPublicLead(site: SiteRow, body: LeadBody, ip: string, defaults: { source?: string; message?: string } = {}): Promise<LeadRow | null> {
   if (body.website) return null;
+  await verifyCaptcha(body.captchaToken, ip);
   const mobile = normalizeMobile(body.mobile);
   if (!mobile) throw badRequest("Enter a valid 10-digit mobile number", [{ path: "mobile", message: "Enter a valid 10-digit mobile number" }]);
   await assertRateLimit(`lead:m:${site.id}:${mobile}`, { limit: 3, windowSec: 3600 });

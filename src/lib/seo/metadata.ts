@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { SiteConfig } from "@/sites/types";
 import { envAllowsIndexing, isPrivatePath } from "./hosts";
 import { absoluteUrl, canonicalPath, clampDescription, siteOrigin } from "./urls";
+import { getSeoConfig, pageSeoFor, resolvedOg } from "@/server/content/seo-config";
 
 export { absoluteUrl, canonicalPath, clampDescription, siteOrigin };
 
@@ -37,6 +38,8 @@ export type BuildMetadataInput = {
   modifiedTime?: string;
   /** Skip the " | Site name" template (title already contains the brand). */
   absoluteTitle?: boolean;
+  /** Explicit canonical URL/path (admin SEO override). Defaults to the clean page path. */
+  canonical?: string;
 };
 
 /** Pure builder; `indexable` comes from {@link requestIsIndexable}. */
@@ -44,7 +47,7 @@ export function composeMetadata(input: BuildMetadataInput, indexable: boolean): 
   const { site } = input;
   const path = canonicalPath(input.path);
   const isHome = path === "/";
-  const url = absoluteUrl(site, path);
+  const url = absoluteUrl(site, input.canonical || path);
   const description = clampDescription(input.description || site.seo.description || site.tagline || site.name);
   const rawTitle = input.title?.trim();
   const bare = !rawTitle;
@@ -88,7 +91,25 @@ export function composeMetadata(input: BuildMetadataInput, indexable: boolean): 
 
 /** Central per-page metadata. All pages (via pageMetadata) and the landing pages should go through this. */
 export async function buildMetadata(input: BuildMetadataInput): Promise<Metadata> {
-  return composeMetadata(input, await requestIsIndexable());
+  const indexable = await requestIsIndexable();
+  // Admin SEO centre: per-URL overrides + site defaults (cached per site, tag site:<key>:settings, so edits go live on save).
+  const cfg = await getSeoConfig(input.site.key);
+  const o = pageSeoFor(cfg, input.path);
+  const merged: BuildMetadataInput = { ...input };
+  if (o?.title) merged.title = o.title;
+  if (o?.description) merged.description = o.description;
+  if (o?.canonical) merged.canonical = o.canonical;
+  if (o?.ogImage) merged.image = resolvedOg(o.ogImage) ?? input.image;
+  else if (!input.image && cfg.defaults.ogImage && !DETAIL.test(canonicalPath(input.path))) merged.image = resolvedOg(cfg.defaults.ogImage);
+  if (o?.keywords?.length) merged.keywords = o.keywords;
+  if (o?.noindex) merged.noindex = true;
+  const tpl = cfg.defaults.titleTemplate.trim();
+  if (tpl && tpl.includes("%s") && merged.title && !merged.absoluteTitle && !merged.title.toLowerCase().includes(input.site.name.toLowerCase())) {
+    // site-wide title template (e.g. "%s - {site}"); skipped when the title already carries the brand
+    merged.title = tpl.replace("%s", merged.title).replace(/\{site\}/gi, input.site.name);
+    merged.absoluteTitle = true;
+  }
+  return composeMetadata(merged, indexable);
 }
 
 /** Search engine ownership tags. Per-site env wins (GOOGLE_SITE_VERIFICATION_JEE), then the shared one. */

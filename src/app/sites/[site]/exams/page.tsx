@@ -2,6 +2,7 @@ import Link from "next/link";
 import PageHero from "@/components/layout/PageHero";
 import { getSiteByKey, type SiteParams } from "@/lib/site";
 import { EXAM_GROUPS } from "@/data/exams-list";
+import { isPgExam, isUgExam } from "@/lib/exam-level";
 import { getExams } from "@/server/content/directory";
 import { getCollegeIndex } from "@/server/content/catalog-queries";
 import { JsonLd, breadcrumbLd, crumbs, pageMetadata, siteUrl } from "@/components/pages/meta";
@@ -40,13 +41,22 @@ export default async function ExamsPage({ params }: SiteParams) {
       <PageHero title="Entrance Exams" subtitle="Know which exam your course needs: eligibility, pattern, documents, official links and colleges accepting it." crumbs={crumbs({ label: "Exams" })} />
       <section style={{ paddingTop: 18 }}>
         <div className="cx-wrap">
-          <div className="eh">
-            {EXAM_GROUPS.map((g) => {
-              const items = list.filter((e) => e.group === g);
+          {[
+            { id: "ug", title: "UG exams", hint: "After Class 12", test: isUgExam },
+            { id: "pg", title: "PG exams", hint: "After graduation", test: isPgExam },
+          ].map((lv) => {
+            const levelList = list.filter(lv.test);
+            if (!levelList.length) return null;
+            return (
+              <div key={lv.id} className="eh-lv">
+                <h2 className="eh-lvh">{lv.title} <small>{lv.hint}</small></h2>
+                <div className="eh">
+                  {EXAM_GROUPS.map((g) => {
+              const items = levelList.filter((e) => e.group === g);
               if (!items.length) return null;
               return (
-                <section key={g} className="eh-c" aria-labelledby={`eh-${g.replace(/\W+/g, "")}`}>
-                  <h2 id={`eh-${g.replace(/\W+/g, "")}`}>{g}</h2>
+                <section key={g + lv.id} className="eh-c" aria-labelledby={`eh-${lv.id}-${g.replace(/\W+/g, "")}`}>
+                  <h2 id={`eh-${lv.id}-${g.replace(/\W+/g, "")}`}>{g}</h2>
                   <ul>
                     {items.slice(0, 6).map((e) => (
                       <li key={e.slug}><Link href={`/exams/${e.slug}`}><b>{e.name}</b><span>{e.body}</span></Link></li>
@@ -65,7 +75,10 @@ export default async function ExamsPage({ params }: SiteParams) {
                 </section>
               );
             })}
-          </div>
+                </div>
+              </div>
+            );
+          })}
           <p className="note" style={{ marginTop: 16 }}>
             Exam dates, patterns and eligibility change every year. We do not publish dates here; check the official website of each exam and our <Link href="/notices" className="font-semibold text-[var(--red)] underline">notices page</Link> for the latest updates.
           </p>

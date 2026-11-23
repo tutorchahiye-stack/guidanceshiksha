@@ -24,7 +24,7 @@ export function ThankYou() {
         <div><span>Receipt No.</span><b>{a.receiptNo}</b></div>
         <div><span>Amount Paid</span><b>₹ {formatRupees(a.amountPaise ?? 0)}</b></div>
       </div>
-      <p className="pt-mailed"><Icon name="mail" /> A confirmation email with your fee receipt has been sent to <b>{u.email}</b>.</p>
+      <p className="pt-mailed"><Icon name="mail" /> A confirmation email with your fee receipt is being sent to <b>{u.email}</b>. You can also download it below at any time.</p>
       <DocActions kind="form" label="Application" user={u} />
       <DocActions kind="slip" label="Fee Receipt" user={u} />
       <div className="pt-act c"><a className="btn" href="#/dashboard">Go to Dashboard <Icon name="arrow" /></a></div>

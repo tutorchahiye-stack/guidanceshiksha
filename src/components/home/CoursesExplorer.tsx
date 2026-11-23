@@ -1,29 +1,14 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
+import { shortCourse } from "@/lib/short-course";
 import "@/styles/home.css";
 
 export type CourseCard = { name: string; slug?: string | null; level?: string; duration?: string };
 export type DeptData = { slug: string; title: string; icon: string; courses: CourseCard[] };
 
-/** "Bachelor of Technology in Computer Science and Engineering" -> "B.Tech CSE" style short labels (plain text, no cards). */
-const SHORT: [RegExp, string][] = [
-  [/^bachelor of technology\s*(\(b\.?tech\))?\s*(in|-|:)?\s*/i, "B.Tech "], [/^b\.?\s?tech\.?\s*(in|-|:)?\s*/i, "B.Tech "], [/^b\.?\s?e\.?\s*(in|-|:)\s*/i, "B.E. "],
-  [/^bachelor of business administration/i, "BBA"], [/^bachelor of computer applications?/i, "BCA"], [/^bachelor of commerce/i, "B.Com"],
-  [/^bachelor of arts/i, "BA"], [/^bachelor of science/i, "B.Sc"], [/^master of business administration/i, "MBA"], [/^master of computer applications?/i, "MCA"],
-  [/^master of technology/i, "M.Tech"], [/^bachelor of laws?/i, "LLB"], [/^bachelor of pharmacy/i, "B.Pharm"], [/^bachelor of design/i, "B.Des"],
-];
-const ABBR: [RegExp, string][] = [
-  [/computer science (and|&) engineering/i, "CSE"], [/information technology/i, "IT"], [/electronics (and|&) communication(s)?( engineering)?/i, "ECE"],
-  [/electrical (and|&) electronics( engineering)?/i, "EEE"], [/electrical engineering/i, "EE"], [/mechanical( and automation)?( engineering)?/i, "ME"], [/civil engineering/i, "CE"],
-  [/artificial intelligence (and|&) data science/i, "AI & DS"], [/artificial intelligence (and|&) machine learning/i, "AI & ML"], [/cyber ?security/i, "Cyber Security"],
-  [/data science/i, "Data Science"], [/\s*engineering$/i, ""],
-];
-export function shortCourse(name: string): string {
-  let n = name.trim();
-  for (const [re, to] of SHORT) if (re.test(n)) { n = n.replace(re, to); break; }
-  for (const [re, to] of ABBR) n = n.replace(re, to);
-  return n.replace(/\s{2,}/g, " ").replace(/\s*\(\s*\)/g, "").trim() || name;
-}
+export { shortCourse };
+
+const POPULAR: RegExp[] = [/^B\.Tech CSE$/i, /^B\.Tech AI ?& ?ML/i, /^B\.Tech AI ?& ?DS/i, /^B\.Tech ECE/i, /^B\.Tech IT$/i, /^B\.Tech (ME|Mechanical)/i, /^B\.Tech (CE|Civil)/i, /^B\.Tech EEE/i, /^BBA$/i, /^BCA$/i, /^MBA$/i, /^B\.Com( \(Hons\))?$/i, /^BA LLB|^BA LL\.B/i, /^B\.Pharm/i, /^B\.Sc/i, /^BJMC|JMC/i, /^B\.Des/i, /^B\.Ed/i, /^M\.Tech/i, /^MCA/i, /^PGDM/i];
 
 type Item = { label: string; href: string };
 const hrefOf = (c: CourseCard) => (c.slug ? `/colleges/course/${c.slug}` : `/colleges?course=${encodeURIComponent(c.name)}`);
@@ -37,22 +22,29 @@ export function CoursesExplorer({ depts, siteKey }: { depts: DeptData[]; siteKey
   const flat: Item[] = [];
   const order = depts.map((d) => d.courses);
   const max = Math.max(...order.map((c) => c.length), 0);
-  const limit = siteKey === "guidance" ? 12 : 60;
+  const limit = siteKey === "guidance" ? 40 : 60;
   // round-robin across departments so the first items are a good mix (guidance), straight order otherwise
   const pick = siteKey === "guidance"
     ? Array.from({ length: max }, (_, i) => order.map((c) => c[i]).filter(Boolean)).flat()
     : order.flat();
+  const all: Item[] = [];
+  const noisy = (n: string) => /2nd shift|second shift|^LE[- ]|\(CS\) \(CS\)/i.test(n) || (siteKey !== "guidance" && /^(M\.|M\s|MBA|MCA|PG)/i.test(shortCourse(n)));
   for (const c of pick) {
+    if (noisy(c.name)) continue;
     const label = shortCourse(c.name);
-    if (seen.has(label.toLowerCase())) continue;
-    seen.add(label.toLowerCase());
-    flat.push({ label, href: hrefOf(c) });
-    if (flat.length >= limit) break;
+    const key = label.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    all.push({ label, href: hrefOf(c) });
   }
+  // most searched courses first (B.Tech CSE / AI & ML / AI & DS / ECE ..., MBA, BBA, BCA ...), the rest keeps catalogue order
+  const rank = (l: string) => { const i = POPULAR.findIndex((re) => re.test(l)); return i < 0 ? POPULAR.length : i; };
+  const sorted = siteKey === "guidance" || siteKey === "cuet" ? [...all].sort((x, y) => rank(x.label) - rank(y.label)) : all;
+  flat.push(...sorted.slice(0, limit));
   return (
     <div className="hm-cl2">
       <ul className="hm-pl">
-        {flat.map((c, i) => <li key={c.label} className={i >= 4 ? "x" : undefined}><Link href={c.href}>{c.label}</Link></li>)}
+        {flat.map((c, i) => <li key={c.label} className={i >= 8 ? "x" : undefined}><Link href={c.href}>{c.label}</Link></li>)}
       </ul>
       {siteKey === "guidance" && depts.length > 1 && (
         <p className="hm-dp"><b>By department:</b>{depts.map((d) => <Link key={d.slug} href={`/courses#${d.slug}`}>{d.title}</Link>)}</p>

@@ -6,7 +6,7 @@ import { meDto, sessionCookieFor } from "../../_lib/me";
 
 /** POST { email, password } sets the httpOnly admin_session cookie. 401 generic on bad credentials, 429 when locked. */
 export const POST = route(
-  { body: z.object({ email: z.string().trim().min(3).max(200), password: z.string().min(1).max(200) }), rateLimit: { key: "admin-login-ip", limit: 40, windowSec: 900 } },
+  { body: z.object({ email: z.string().trim().min(3).max(200), password: z.string().min(1).max(200) }), rateLimit: { key: "admin-login-ip", limit: 60, windowSec: 900, failClosed: true } },
   async ({ body, ip, requestId, req }) => {
     try {
       const u = await authenticateAdmin(body.email, body.password, ip);

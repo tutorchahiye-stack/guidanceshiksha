@@ -4,6 +4,7 @@ import { audit, conflict, notFound, route } from "../../_lib/deps";
 import { assertRowAccess, idParams, siteKeyMap } from "../../_lib/util";
 import { applications, payments, students } from "@/server/db/schema";
 import { db } from "@/server/db";
+import { ensureDocumentNumbers, invoiceOf } from "@/server/services/invoices";
 
 async function load(id: string, sites: string[]) {
   const [p] = await db.select().from(payments).where(and(eq(payments.id, id), inArray(payments.siteId, sites))).limit(1);
@@ -12,13 +13,14 @@ async function load(id: string, sites: string[]) {
 }
 
 export const GET = route({ auth: "admin", permission: { feature: "payments", action: "view" }, params: idParams }, async ({ params, sites }) => {
-  const p = await load(params.id, sites);
+  const p0 = await load(params.id, sites);
+  const p = (await ensureDocumentNumbers(p0.id)) ?? p0; // lazy backfill of receipt / invoice numbers
   const [st] = p.studentId ? await db.select({ id: students.id, name: students.name, mobile: students.mobile, email: students.email }).from(students).where(eq(students.id, p.studentId)).limit(1) : [];
   const [app] = p.applicationId ? await db.select({ id: applications.id, applicationNo: applications.applicationNo, status: applications.status }).from(applications).where(eq(applications.id, p.applicationId)).limit(1) : [];
   const keys = await siteKeyMap();
   // `raw` can carry gateway payloads: expose only refund info
   const refund = (p.raw as Record<string, unknown>).refund ?? null;
-  return { ...p, raw: undefined, refund, siteKey: keys.get(p.siteId) ?? null, student: st ?? null, application: app ?? null };
+  return { ...p, raw: undefined, refund, invoice: invoiceOf(p), siteKey: keys.get(p.siteId) ?? null, student: st ?? null, application: app ?? null };
 });
 
 /** Mark a paid payment as refunded (bookkeeping only: the actual gateway refund is done in the gateway dashboard). */

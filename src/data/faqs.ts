@@ -26,7 +26,7 @@ const ALL: FaqItem[] = [
   { cat: "Documents", q: "Do I need a category or EWS certificate?", a: "Only if you want to claim a category or EWS benefit where the process allows it. Keep a valid, recently issued certificate in the prescribed format." },
   // ---- Fees & Refund
   { cat: "Fees & Refund", sites: ["guidance"], q: "Is there a fee for registration or counselling?", a: "Registration and counselling fee details are To be announced. Any amount is shown on the registration or payment page before you pay." },
-  { cat: "Fees & Refund", sites: ["jee"], q: "What is the application fee?", a: "The fee is Rs. 1,450 inclusive of GST, paid online. Please confirm the amount on the payment page before paying." },
+  { cat: "Fees & Refund", sites: ["jee"], q: "What is the application fee?", a: "There is a registration fee, paid online. The amount is shown in the instructions and on the payment page before you pay." },
   { cat: "Fees & Refund", sites: ["cuet"], q: "What is the application fee?", a: "The fee amount is To be announced by the organisers. It is shown on the payment page before you pay." },
   { cat: "Fees & Refund", q: "Which payment modes are accepted?", a: "Net banking, debit/credit cards and UPI through the online payment gateway." },
   { cat: "Fees & Refund", q: "My payment failed or money was debited without confirmation. What now?", a: "Do not pay again immediately. Note the transaction reference and contact us with your application number and payment proof so that we can verify the status." },

@@ -29,6 +29,20 @@
       "when": 1795331267754,
       "tag": "0003_data_layer_v2",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795400000000,
+      "tag": "0004_perf_security_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795500000000,
+      "tag": "0005_rls_lockdown",
+      "breakpoints": true
     }
   ]
 }

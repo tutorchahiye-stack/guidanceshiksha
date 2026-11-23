@@ -11,6 +11,15 @@ export function SiteBadge({ site }: { site: string | null | undefined }) {
   if (!site) return <Badge tone="neutral">All sites</Badge>;
   return <Badge dot={SITE_DOT[site as SiteKey]}>{SHORT[site] ?? site}</Badge>;
 }
+/** Site-switcher state for list screens: `all` = no filter (show a Site column), `name` = selected site's name, `where` = " for JEE" style suffix for empty states. */
+export function useScope() {
+  const { site, siteName } = useAdmin();
+  const all = site === "all";
+  const name = all ? "All sites" : siteName(site);
+  return { all, site, name, where: all ? "" : ` for ${name}` };
+}
+/** Drop the Site column unless "All sites" is selected (it is redundant when the list is already one site). */
+export function siteCols<T>(cols: { key: string }[] & T[], all: boolean): T[] { return cols.filter((c) => all || (c.key !== "site" && c.key !== "sites")) as T[]; }
 export function SiteName({ site }: { site: string | null | undefined }) {
   return <>{useAdmin().siteName(site)}</>;
 }

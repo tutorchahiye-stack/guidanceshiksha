@@ -7,7 +7,7 @@ import { adminUsers, leads } from "@/server/db/schema";
 import { db } from "@/server/db";
 
 /** CSV export of the current filters (needs leads:export). Capped at 20,000 rows. */
-export const GET = route({ auth: "admin", permission: { feature: "leads", action: "export" }, query: leadListQuery }, async ({ query, sites, admin, ip, requestId }) => {
+export const GET = route({ auth: "admin", permission: { feature: "leads", action: "export" }, query: leadListQuery, rateLimit: { key: "admin-export", limit: 30, windowSec: 600 } }, async ({ query, sites, admin, ip, requestId }) => {
   const q = query as any;
   const rows = await db.select({ l: leads, assignee: adminUsers.name }).from(leads).leftJoin(adminUsers, eq(adminUsers.id, leads.assignedTo))
     .where(leadWhere(q, sites, admin.userId)).orderBy(orderBy(LEAD_SORTS, q.sort, q.order, leads.createdAt)).limit(20000);

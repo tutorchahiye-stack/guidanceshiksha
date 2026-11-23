@@ -1,5 +1,5 @@
 /**
- * Run: npx tsx scripts/smoke-student.ts
+ * Run: npx tsx --conditions=react-server scripts/smoke-student.ts
  * Candidate journey against the REAL route handlers on an in-memory PGlite database:
  * register -> OTP -> login -> save steps -> upload documents -> submit -> payment (mock) -> receipt -> email -> files -> password flows.
  */
@@ -244,7 +244,7 @@ async function main() {
   const r2 = await call(R.register, "POST", "/api/student/register", { body: p2 });
   const v2 = await call(R.verifyOtp, "POST", "/api/student/verify-otp", { body: { mobile: p2.mobile, code: r2.json.data.devOtp } });
   ok((await fget(v2.cookie)).status === 403, "another candidate cannot download it -> 403");
-  ok((await call(R.verifyPay, "POST", "/api/payments/verify", { cookie: v2.cookie, body: { orderId: order2.json.data.orderId, paymentId: "pay_x", signature: "forged-signature-value" } })).status === 403, "another candidate cannot verify my order");
+  ok((await call(R.verifyPay, "POST", "/api/payments/verify", { cookie: v2.cookie, body: { orderId: order2.json.data.orderId, paymentId: "pay_x", signature: "forged-signature-value" } })).status === 404, "another candidate cannot verify my order");
   const me2 = await call(R.me, "GET", "/api/student/me", { cookie: v2.cookie });
   ok(me2.json.data.app.docs && Object.keys(me2.json.data.app.docs).length === 0 && me2.json.data.app.paid === false, "other candidate sees only their own application");
   // admin permission

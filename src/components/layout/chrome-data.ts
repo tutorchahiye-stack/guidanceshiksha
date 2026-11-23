@@ -65,7 +65,7 @@ export async function getChromeData(site: SiteConfig): Promise<ChromeData> {
     departments: scopedDepts.length ? scopedDepts.map((d) => ({ title: d.dept, slug: scopeSlug(d.dept), courses: d.courses })) : DEFAULT_CATALOG.departments,
     cities: cities.length ? cities : DEFAULT_CATALOG.cities,
     topColleges: scopedColleges.slice(0, 8).map((c) => ({ name: c.shortName || c.name, slug: c.slug })),
-    exams: exams.length ? exams.map((e) => ({ slug: e.slug, name: e.name, group: e.group })) : DEFAULT_CATALOG.exams,
+    exams: exams.length ? exams.map((e) => ({ slug: e.slug, name: e.name, group: e.group, level: e.level })) : DEFAULT_CATALOG.exams,
   };
 
   return {

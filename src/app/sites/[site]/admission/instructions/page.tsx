@@ -33,6 +33,7 @@ export default async function InstructionsPage({ params }: SiteParams) {
           <div className="min-w-0">
             <h2 className={`${ui.h2} mb-3`}>Instructions</h2>
             <div className={ui.card}><Bullets items={INSTRUCTIONS} /></div>
+            {site.key === "jee" && <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-slate-800">Registration fee: Rs. 1,450 (inclusive of GST), payable online at the end of the form.</p>}
             <p className="mt-4 rounded-lg bg-slate-50 p-4 text-sm text-slate-600">The exact list can differ by university and programme. If the official notice asks for more, follow the notice.</p>
           </div>
         </div>

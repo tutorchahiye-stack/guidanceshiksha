@@ -246,3 +246,8 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 @media(min-width:1380px){.cd.has-rail{grid-template-columns:290px minmax(0,1fr) 320px}}
 @media(max-width:999px){.cd.has-rail>.side{order:2}.cd.has-rail>.cx-rail-in{order:3}}
 @media(min-width:1000px) and (max-width:1379px){.cd.has-rail>.cx-rail-in{grid-column:2}}
+
+/* exams page: UG / PG blocks */
+.eh-lv{margin-bottom:26px}
+.eh-lvh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding-left:12px;border-left:5px solid var(--yel);font-size:clamp(20px,2.4vw,26px)}
+.eh-lvh small{font:500 14px var(--f-body);color:var(--muted)}

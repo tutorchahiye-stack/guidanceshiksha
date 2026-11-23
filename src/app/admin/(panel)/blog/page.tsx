@@ -3,11 +3,11 @@
 import { useState } from "react";
 import { Guard, useAdmin } from "@/components/admin/AdminProvider";
 import { api, errMsg, openAdminUrl } from "@/components/admin/api";
-import { SiteBadge } from "@/components/admin/badges";
+import { SiteBadge, siteCols, useScope } from "@/components/admin/badges";
 import { normalizeBlocks } from "@/components/admin/blog/blocks";
 import { PostEditor, blankPost, type PostRow } from "@/components/admin/blog/PostEditor";
 import { useList } from "@/components/admin/useList";
-import { Badge, BulkBar, ConfirmDialog, CrudScreen, DataTable, FilterSelect, Icon, PageHeader, SearchInput, Tabs, fmtDate, useToast, type Column, type CrudCfg } from "@/components/admin/ui";
+import { EmptyState, Badge, BulkBar, ConfirmDialog, CrudScreen, Modal, DataTable, FilterSelect, Icon, PageHeader, SearchInput, Tabs, fmtDate, useToast, type Column, type CrudCfg } from "@/components/admin/ui";
 
 export default function BlogPage() {
   return <Guard feature="content"><Blog /></Guard>;
@@ -27,12 +27,14 @@ function Blog() {
 const STATUS_TONE: Record<string, "ok" | "warn" | "neutral" | "info"> = { published: "ok", scheduled: "info", draft: "warn", archived: "neutral" };
 
 function Posts() {
-  const { can, sites } = useAdmin();
+  const { can, sites, site } = useAdmin();
   const toast = useToast();
   const L = useList<any>("content/posts", { sort: "updatedAt" });
+  const scope = useScope();
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [delIds, setDelIds] = useState<string[] | null>(null);
   const [edit, setEdit] = useState<PostRow | null>(null);
+  const [imp, setImp] = useState(false);
   const canEdit = can("content", "edit");
   const open = async (r: any) => {
     try {
@@ -60,7 +62,8 @@ function Posts() {
         <FilterSelect label="Type" all="All types" value={L.filters.type ?? ""} onChange={(v) => L.setFilter("type", v)} options={[{ value: "blog", label: "Blog" }, { value: "news", label: "News" }]} />
         <FilterSelect label="Status" all="All statuses" value={L.filters.status ?? ""} onChange={(v) => L.setFilter("status", v)} options={["draft", "scheduled", "published", "archived"]} />
         {can("content", "export") && <button type="button" className="a-btn" onClick={() => openAdminUrl("blog/export", { type: L.filters.type, status: L.filters.status }, true)}><Icon name="download" size={16} />Export CSV</button>}
-        {can("content", "create") && <button type="button" className="a-btn a-btn-primary" onClick={() => setEdit(blankPost(sites.length === 1 ? sites[0] : "all"))}><Icon name="plus" size={16} />New post</button>}
+        {can("content", "create") && <button type="button" className="a-btn" onClick={() => setImp(true)}><Icon name="upload" size={16} />Import CSV</button>}
+        {can("content", "create") && <button type="button" className="a-btn a-btn-primary" onClick={() => setEdit(blankPost(site !== "all" ? site : sites.length === 1 ? sites[0] : "all"))}><Icon name="plus" size={16} />New post</button>}
       </div>
       {L.error && <p role="alert" className="mb-2" style={{ color: "var(--a-bad)" }}>{L.error}</p>}
       <BulkBar count={sel.size} onClear={() => setSel(new Set())}>
@@ -71,8 +74,9 @@ function Posts() {
         </>}
         {can("content", "delete") && <button type="button" className="a-btn a-btn-sm a-btn-danger" onClick={() => setDelIds(Array.from(sel))}>Delete</button>}
       </BulkBar>
-      <DataTable caption="Posts" rows={L.rows} columns={cols} getId={(r) => r.id} selectable={canEdit} selected={sel} onSelectedChange={setSel} onRowClick={(r) => void open(r)} server={L.server} />
+      <DataTable caption="Posts" rows={L.rows} columns={cols} getId={(r) => r.id} selectable={canEdit} selected={sel} onSelectedChange={setSel} onRowClick={(r) => void open(r)} server={L.server} empty={<EmptyState title={`No posts${scope.where}`} hint={scope.all ? "Try changing the filters or search." : `Nothing for ${scope.name} with these filters. Switch the site at the top to look elsewhere.`} />} />
       <ConfirmDialog open={!!delIds} danger title={`Delete ${delIds?.length ?? 0} post(s)?`} message="They are removed from the website. This cannot be undone." confirmLabel="Delete" onCancel={() => setDelIds(null)} onConfirm={() => delIds && void del(delIds)} />
+      {imp && <PostImport onClose={() => setImp(false)} onDone={() => { setImp(false); L.reload(); }} />}
       <PostEditor edit={edit} setEdit={setEdit} canEdit={edit?.id ? canEdit : can("content", "create")} canDelete={can("content", "delete")} canSeo={can("seo", "edit")} onSaved={() => { setEdit(null); L.reload(); }} onDelete={(id) => setDelIds([id])} />
     </>
   );
@@ -81,7 +85,7 @@ function Posts() {
 const toLocal = (iso?: string | null) => { if (!iso) return ""; const d = new Date(iso); const p = (n: number) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
 
 function Notices() {
-  const { sites, siteName } = useAdmin();
+  const { sites, siteName, site } = useAdmin();
   const own = (r: any) => !r.externalId;
   const cfg: CrudCfg = {
     noun: "notice", path: "content/notices", sort: "publishedAt", dir: "desc", search: "Search notices", subtitle: "The notice board on the home page and /notices", hideHeader: true, csv: false, feature: "content",
@@ -111,7 +115,34 @@ function Notices() {
       { name: "status", label: "Status", type: "select", req: true, options: [{ value: "published", label: "Shown" }, { value: "archived", label: "Hidden" }, { value: "draft", label: "Draft" }] },
       { name: "pinned", label: "Pin to the top of the notice board", type: "checkbox" },
     ],
-    blank: () => ({ siteKey: sites.length === 1 ? sites[0] : "", title: "", source: "Guidance", category: "General", url: "", status: "published", pinned: false, publishedAt: new Date().toISOString() }),
+    blank: () => ({ siteKey: site !== "all" ? site : sites.length === 1 ? sites[0] : "", title: "", source: "Guidance", category: "General", url: "", status: "published", pinned: false, publishedAt: new Date().toISOString() }),
   };
   return <CrudScreen cfg={cfg} />;
+}
+
+function PostImport({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+  const { sites, siteName } = useAdmin();
+  const toast = useToast();
+  const [text, setText] = useState("");
+  const [siteKey, setSiteKey] = useState(sites.length === 1 ? sites[0] : "");
+  const [busy, setBusy] = useState(false);
+  const [res, setRes] = useState<{ created: number; skipped: string[] } | null>(null);
+  const [err, setErr] = useState("");
+  const run = async () => {
+    setBusy(true); setErr("");
+    try { const r = (await api<{ created: number; skipped: string[] }>("blog/import", { body: { csv: text, siteKey } })).data; setRes(r); toast(`${r.created} post(s) imported as drafts`); if (!r.skipped.length) onDone(); } catch (e) { setErr(errMsg(e)); } finally { setBusy(false); }
+  };
+  return (
+    <Modal open onClose={onClose} title="Import posts from CSV" subtitle="Posts are created as drafts so you can review them. Existing web addresses are skipped."
+      footer={<><button type="button" className="a-btn" onClick={res ? onDone : onClose}>Close</button><button type="button" className="a-btn a-btn-primary" disabled={busy || !text.trim() || !siteKey} onClick={() => void run()}>Import</button></>}>
+      <div className="flex flex-col gap-3">
+        <p className="a-muted text-[13px]">Columns: title, slug, type (blog or news), category, tags (separate with |), excerpt, body, author, meta_title, meta_description, focus_keyword. In body, leave a blank line between paragraphs and start a heading line with ##. Up to 300 posts.</p>
+        <select aria-label="Show on" className="a-select" value={siteKey} onChange={(e) => setSiteKey(e.target.value)}><option value="">Show on...</option><option value="all">All sites</option>{sites.map((s) => <option key={s} value={s}>{siteName(s)}</option>)}</select>
+        <input type="file" accept=".csv,text/csv" aria-label="CSV file" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setText(await f.text()); }} />
+        <textarea className="a-textarea" rows={6} placeholder="...or paste CSV here (first line = column names)" value={text} onChange={(e) => setText(e.target.value)} />
+        {err && <p role="alert" style={{ color: "var(--a-bad)" }}>{err}</p>}
+        {res && <div className="a-card p-3 text-[13.5px]"><p className="font-semibold">{res.created} imported, {res.skipped.length} skipped</p>{res.skipped.length > 0 && <ul className="list-disc pl-5">{res.skipped.map((x) => <li key={x}>{x}</li>)}</ul>}</div>}
+      </div>
+    </Modal>
+  );
 }

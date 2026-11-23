@@ -26,3 +26,9 @@ Tokens live in `src/app/admin/admin.css` (`--a-s*` spacing, `--a-r*` radius, `--
 - `KeyValueList` - `<KeyValueList items=[{label,value}] />`
 - `ImageUpload` - wraps MediaPicker
 - `useUnsavedWarning(dirty)` - browser prompt before leaving with unsaved edits
+
+## Shell, nav and site scope
+- Brand: "Guidance Shiksha Admin". Light theme only (no dark mode, stored theme is cleared).
+- Sidebar = `src/components/admin/nav.ts` (`NAV` array, one line per screen: href, label, icon, feature/anyOf, group, mobile). Groups are an accordion, collapsed by default; the group of the current page opens itself.
+- Top-bar site switcher (All sites / Guidance / JEE / CUET) is global. In any screen: `const { key, param, withSite } = useSiteScope()` from `components/admin/site/useWorkSite` (`useApi("x", { site: param })` or `withSite("x?page=1")`). Persisted in localStorage; `?site=jee` presets it.
+- Dashboard (`/admin`): analytics first (KPIs, leads trend, by site/status/source/course/city, funnel, recent leads/payments), Quick Updates below. API `/api/admin/dashboard` is aggregated SQL, cached 15 s per admin and scope.

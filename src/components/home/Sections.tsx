@@ -47,7 +47,7 @@ export function UpdatesSection({ site, tabs, options }: { site: SiteConfig; tabs
 /* (d) About: premium split card, icon feature tiles, trust badges with count-up, brochure button */
 const isYear = (v: string) => /^(19|20)\d\d$/.test(v);
 const countable = (v: string) => /^\d{1,3}(,\d{3})*\+?$/.test(v) && !isYear(v);
-export function AboutSection({ about, stats, downloads }: { about: SiteConfig["home"]["about"]; stats: { icon: string; value: string; label: string; auto?: string }[]; downloads: { label: string; href: string }[] }) {
+export function AboutSection({ siteKey, about, stats, downloads }: { siteKey: string; about: SiteConfig["home"]["about"]; stats: { icon: string; value: string; label: string; auto?: string }[]; downloads: { label: string; href: string }[] }) {
   const badges = stats.map((s) => (s.auto ? { icon: "shield", value: "Verified", label: "Details from official college websites" } : s));
   if (!badges.some((b) => /free/i.test(b.value))) badges.push({ icon: "heart", value: "Free", label: "Counselling, no hidden charges" });
   const dl = downloads.find((d) => /brochure/i.test(d.label)) ?? downloads[0];
@@ -68,15 +68,17 @@ export function AboutSection({ about, stats, downloads }: { about: SiteConfig["h
             </div>
           </div>
           <div className="hm-ab-r">
-            {about.image && <div className="hm-aimg"><Image src={about.image} alt={about.imageLabel} fill sizes="(max-width:900px) 100vw, 480px" loading="lazy" style={{ objectFit: "cover" }} /></div>}
-            <div className="hm-trust">
+            <div className="hm-logo">
+              <Image src={`/brand/${siteKey}_brand/${siteKey}-logo.webp`} alt={about.imageLabel} fill sizes="(max-width:900px) 90vw, 440px" loading="lazy" style={{ objectFit: "contain" }} />
+            </div>
+            <dl className="hm-stats">
               {badges.slice(0, 4).map((b) => (
-                <div className="hm-tb" key={b.label}>
-                  <span className="ib"><Icon n={b.icon} /></span>
-                  <div><b {...(countable(b.value) ? { "data-count": b.value } : {})}>{b.value}</b><span>{b.label}</span></div>
+                <div className="hm-st" key={b.label}>
+                  <dt {...(countable(b.value) ? { "data-count": b.value } : {})}>{b.value}</dt>
+                  <dd>{b.label}</dd>
                 </div>
               ))}
-            </div>
+            </dl>
           </div>
         </div>
       </div>
@@ -105,8 +107,8 @@ export function PromoStrip({ promo }: { promo?: SiteConfig["home"]["promo"] }) {
 }
 
 /* (f-h) Colleges: no images; numbered rows, View details only, accent column headers, equal "View all" buttons. `focus` shows one column wide (jee/cuet: IPU). */
-type Col = { id: string; heading: Heading; colleges: HomeCollege[]; viewAll: string };
-export function CollegeColumns({ id = "colleges", title, subtitle, columns, limit = 8, focus }: { id?: string; title: string; subtitle?: string; columns: Col[]; limit?: number; focus?: string }) {
+type Col = { id: string; heading: Heading; colleges: HomeCollege[]; viewAll: string; limit?: number };
+export function CollegeColumns({ id = "colleges", title, subtitle, columns, limit = 10, focus }: { id?: string; title: string; subtitle?: string; columns: Col[]; limit?: number; focus?: string }) {
   const cols = columns.filter((c) => c.colleges.length);
   if (!cols.length) return null;
   const main = focus ? cols.find((c) => c.id === focus) : undefined;
@@ -137,7 +139,7 @@ export function CollegeColumns({ id = "colleges", title, subtitle, columns, limi
           {cols.map((c) => (
             <div className="hm-cp" key={c.id} id={c.id}>
               <h3 className="hm-ch"><span>{c.heading.title}</span></h3>
-              {list(c, limit)}
+              {list(c, c.limit ?? limit)}
               {more(c)}
             </div>
           ))}
@@ -316,11 +318,14 @@ export function NewsSection({ heading, posts }: { heading: Heading; posts: Post[
 /* (n) Social strip: official icons in official colours, no hover colour change */
 const SOC_ICON: Record<string, string> = { facebook: "fb-b", instagram: "ig-b", linkedin: "in-b", youtube: "yt-b", medium: "md-b" };
 export function SocialSection({ heading, social }: { heading: Heading; social: { name: string; url: string }[] }) {
-  if (!social.length) return null;
+  // Medium is not used; YouTube always shown (TODO(owner): set the real channel link in the site's social settings, this falls back to youtube.com).
+  const links = social.filter((s) => !/medium/i.test(s.name));
+  if (!links.some((s) => /youtube/i.test(s.name))) links.push({ name: "YouTube", url: "https://www.youtube.com/" });
+  if (!links.length) return null;
   return (
     <Section id="social" title={heading.title} subtitle={heading.subtitle}>
       <div className="hm-soc">
-        {social.map((s) => (
+        {links.map((s) => (
           <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer"><Icon n={SOC_ICON[s.name.toLowerCase()] ?? "chat"} />{s.name}</a>
         ))}
       </div>

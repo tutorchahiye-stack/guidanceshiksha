@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
 import { Guard, useAdmin } from "@/components/admin/AdminProvider";
-import { AppBadge, PayBadge, SiteBadge } from "@/components/admin/badges";
+import { AppBadge, PayBadge, SiteBadge, siteCols, useScope } from "@/components/admin/badges";
 import { api, errMsg, useApi } from "@/components/admin/api";
 import { useList } from "@/components/admin/useList";
-import { Badge, DataTable, Drawer, Field, FilterSelect, PageHeader, SearchInput, fmtDate, inrPaise, useToast, type Column } from "@/components/admin/ui";
+import { EmptyState, Badge, DataTable, Drawer, Field, FilterSelect, PageHeader, SearchInput, fmtDate, inrPaise, useToast, type Column } from "@/components/admin/ui";
 
 type Student = { id: string; name: string; mobile: string; email: string | null; status: "active" | "blocked"; siteKeys: string[]; city: string | null; course: string | null; stream: string | null; verified: boolean; applications: number; createdAt: string };
 type Detail = Student & {
@@ -20,6 +20,7 @@ export default function StudentsPage() {
 function Students() {
   const { sites, me, can } = useAdmin();
   const L = useList<Student>("students", { sort: "createdAt" });
+  const scope = useScope();
   const [openId, setOpenId] = useState<string | null>(null);
   const cities = ((L.meta?.facets ?? {}) as { cities?: string[] }).cities ?? [];
 
@@ -42,7 +43,7 @@ function Students() {
         <FilterSelect label="Status" all="Any status" value={L.filters.status ?? ""} onChange={(v) => L.setFilter("status", v)} options={[{ value: "active", label: "Active" }, { value: "blocked", label: "Blocked" }]} />
       </div>
       {L.error && <p role="alert" className="mb-2" style={{ color: "var(--a-bad)" }}>{L.error}</p>}
-      <DataTable caption="Students" rows={L.rows} columns={cols} getId={(s) => s.id} onRowClick={(s) => setOpenId(s.id)} server={L.server} />
+      <DataTable caption="Students" rows={L.rows} columns={siteCols(cols, scope.all)} getId={(s) => s.id} onRowClick={(s) => setOpenId(s.id)} server={L.server} empty={<EmptyState title={`No students${scope.where}`} hint={scope.all ? "Try changing the filters or search." : `Nothing for ${scope.name} with these filters. Switch the site at the top to look elsewhere.`} />} />
       <StudentDrawer id={openId} onClose={() => setOpenId(null)} canEdit={can("students", "edit")} onChanged={L.reload} />
     </>
   );

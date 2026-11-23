@@ -2,16 +2,17 @@ import { z } from "zod";
 import { route } from "../../_lib/deps";
 import { createPasswordReset } from "@/server/auth/reset";
 import { getEmailProvider } from "@/server/providers/email";
-import { env, isProd } from "@/server/env";
+import { isProd } from "@/server/env";
+import { trustedOrigin } from "@/server/auth/csrf";
 
 /** Always answers the same way (no account enumeration). In dev the reset link is also returned as devResetUrl. */
 export const POST = route(
-  { body: z.object({ email: z.string().trim().email().max(200) }), rateLimit: { key: "admin-forgot", limit: 10, windowSec: 3600 } },
+  { body: z.object({ email: z.string().trim().email().max(200) }), rateLimit: { key: "admin-forgot", limit: 10, windowSec: 3600, failClosed: true } },
   async ({ body, ip, req }) => {
     const r = await createPasswordReset("admin", body.email, ip);
     let devResetUrl: string | undefined;
     if (r?.email) {
-      const origin = env.appUrl ?? new URL(req.url).origin;
+      const origin = trustedOrigin(req);
       const link = `${origin}/admin/reset-password?token=${encodeURIComponent(r.token)}`;
       if (!isProd()) devResetUrl = link;
       await getEmailProvider().send({

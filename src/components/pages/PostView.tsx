@@ -155,7 +155,7 @@ export async function PostView({ siteKey, slug }: { siteKey: string; slug: strin
             <div className="card pv-help">
               <h3>Need help choosing?</h3>
               <p>Talk to a counsellor for free: shortlist by course, fee and exam score.</p>
-              {wa && <a className="btn yel" href={waLink(wa, "Hello, I need help choosing a college.")} target="_blank" rel="noopener noreferrer"><Icon n="chat" />Chat on WhatsApp<span className="sr-only"> (opens in a new tab)</span></a>}
+              {wa && <a className="btn yel" href={waLink(wa, "Hello, I need help choosing a college.")} target="_blank" rel="noopener noreferrer"><Icon n="wa-b" />Chat on WhatsApp<span className="sr-only"> (opens in a new tab)</span></a>}
             </div>
           </aside>
         </div>

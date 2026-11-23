@@ -15,10 +15,10 @@ export function Badge({ tone = "neutral", children, dot }: { tone?: Tone; childr
 
 export function StatCard({ label, value, delta, icon, hint }: { label: string; value: ReactNode; delta?: number; icon?: IconName; hint?: string }) {
   return (
-    <div className="a-card p-4">
+    <div className="a-card a-stat p-4">
       <div className="flex items-center justify-between gap-2">
         <span className="a-label">{label}</span>
-        {icon && <span className="a-muted"><Icon name={icon} size={16} /></span>}
+        {icon && <span className="a-stat-ico"><Icon name={icon} size={18} /></span>}
       </div>
       <div className="mt-1.5 text-2xl font-bold tracking-tight">{value}</div>
       <div className="mt-1 flex items-center gap-2 text-[12px]">
@@ -36,7 +36,7 @@ export function StatCard({ label, value, delta, icon, hint }: { label: string; v
 export function EmptyState({ title, hint, action, icon = "search" }: { title: string; hint?: string; action?: ReactNode; icon?: IconName }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 px-4 py-12 text-center">
-      <div className="a-muted rounded-full p-3" style={{ background: "var(--a-surface2)" }}><Icon name={icon} size={24} /></div>
+      <div className="a-empty-ico"><Icon name={icon} size={26} /></div>
       <p className="a-h2">{title}</p>
       {hint && <p className="a-muted max-w-sm">{hint}</p>}
       {action && <div className="mt-1">{action}</div>}

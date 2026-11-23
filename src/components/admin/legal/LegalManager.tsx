@@ -56,6 +56,7 @@ function Inner() {
   const { can } = useAdmin();
   const toast = useToast();
   const ws = useWorkSite();
+  const { siteName } = useAdmin();
   const res = useApi<ListData>("legal", { site: ws.key });
   const [openId, setOpenId] = useState<string | null>(null);
   const [newPage, setNewPage] = useState(false);
@@ -92,7 +93,7 @@ function Inner() {
             <button type="button" className="a-btn" disabled={!canCreate} onClick={() => void createStd(s)}>Create</button>
           </div>
         ))}
-        {!res.loading && !res.data?.items.length && !res.data?.missingStandard.length && <div className="a-card"><EmptyState title="No pages" /></div>}
+        {!res.loading && !res.data?.items.length && !res.data?.missingStandard.length && <div className="a-card"><EmptyState title={`No pages for ${siteName(ws.key)}`} /></div>}
       </div>
       {newPage && <NewPage site={ws.key} onClose={() => setNewPage(false)} onCreated={(id) => { setNewPage(false); setOpenId(id); }} />}
     </>

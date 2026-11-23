@@ -1,6 +1,6 @@
 /**
  * Sanity-check the JSON-LD builders: required fields present, no invented data, serialisation is script-safe.
- * Run: npx tsx scripts/check-jsonld.ts   (exit code 1 on failure)
+ * Run: npx tsx --conditions=react-server scripts/check-jsonld.ts   (exit code 1 on failure)
  */
 import { guidance } from "../src/sites/guidance";
 import { jee } from "../src/sites/jee";

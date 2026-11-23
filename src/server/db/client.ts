@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * Database client.
  *  - DATABASE_URL set  -> postgres-js (Supabase pooler friendly: prepare:false, small pool).
